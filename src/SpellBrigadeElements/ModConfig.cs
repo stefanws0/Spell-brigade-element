@@ -26,8 +26,10 @@ internal static class ModConfig
 
     public static ConfigEntry<bool> AnimatedArt = null!;
     public static ConfigEntry<bool> UnityEffects = null!;
+    public static ConfigEntry<bool> GameArt = null!;
     public static ConfigEntry<bool> LiveDust = null!;
     public static ConfigEntry<bool> TestHotkeys = null!;
+    public static ConfigEntry<bool> DumpSprites = null!;
     public static ConfigEntry<bool> VerboseLog = null!;
 
     public static void Init(ConfigFile cfg)
@@ -65,9 +67,11 @@ internal static class ModConfig
         MaxStacksDouble = cfg.Bind("Stoneskin", "MaxStacksDouble", 8,
             new ConfigDescription("Stack cap with Earth + Earth.", new AcceptableValueRange<int>(0, 50)));
 
+        GameArt = cfg.Bind("Visuals", "GameArt", true, "Dress the Earth effects in the game's own crack, smoke and rock art (found at runtime).");
         UnityEffects = cfg.Bind("Visuals", "UnityEffects", true, "Use the Unity-built particle effects for the crack and burst when this build has them.");
         AnimatedArt = cfg.Bind("Visuals", "AnimatedArt", true, "Use the rendered crack and burst animations. Off = the simple flat decals.");
         LiveDust = cfg.Bind("Visuals", "LiveDust", true, "Sand puffs and pebbles fly out of each burst.");
+        DumpSprites = cfg.Bind("Debug", "DumpSprites", true, "Write the brown Earth sprite copies (and their Fire sources) as PNGs to BepInEx/SpellBrigadeElements-debug.");
         TestHotkeys = cfg.Bind("Debug", "TestHotkeys", true,
             "Ctrl+E infuses one of your spells with Earth (solo or host, in a mission). Ctrl+Shift+E logs the game's element table.");
         VerboseLog = cfg.Bind("Debug", "VerboseLog", true, "Log the first few cracks, bursts and armor changes.");

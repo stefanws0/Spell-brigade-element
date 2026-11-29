@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Fixed the Unity effects never showing (the bundle loaded but its prefabs were collected; the Blender fallback showed instead).
+- Earth effects now wear the game's own art, looked up at runtime: its crack and crater decals, shockwave and smoke flipbooks, and the Hydra boss's rock spikes and rocks. Each crack gets a random turn, mirror and size; spikes and rocks pick random shapes.
+- Earth spell icons and frames are tinted brown on the game's own Fire art (no more generated copies, which looked foggy in the HUD).
+- Debug: brown sprite copies are dumped as PNGs to BepInEx/SpellBrigadeElements-debug.
+
 ## 0.3.0
 
 - Earth crack and burst are now real Unity particle effects (built with the game's Unity 6000.0.74f1 from unity/EarthVfx): glowing cracks with rising embers and hopping pebbles, then a flash, sand shockwave, rock spikes punching up, tumbling rock chunks, dust clouds and embers.

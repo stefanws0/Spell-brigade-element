@@ -43,6 +43,15 @@ public class ElementsRunner : MonoBehaviour
 
         try
         {
+            EarthSprites.Tick();
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("tint", ex, Time.unscaledTime);
+        }
+
+        try
+        {
             TestHotkeys.Update();
         }
         catch (Exception ex)

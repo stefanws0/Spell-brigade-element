@@ -15,10 +15,13 @@ internal static class EarthBundle
 {
     private static bool _tried;
     private static AssetBundle? _bundle;
-    private static GameObject? _crack, _burst;
+    private static byte[]? _bytes;            // kept alive: the bundle reads from this memory
+    private static string[] _crackNames = Array.Empty<string>();
+    private static string[] _burstNames = Array.Empty<string>();
     private static Transform? _parent;
+    private static readonly System.Random Rnd = new();
 
-    public static bool Ready => _crack != null && _burst != null;
+    public static bool Ready => _bundle != null && _crackNames.Length > 0 && _burstNames.Length > 0;
 
     public static bool TryLoad(Transform parent)
     {
@@ -41,42 +44,73 @@ internal static class EarthBundle
             }
             using var ms = new MemoryStream();
             s.CopyTo(ms);
-            _bundle = AssetBundle.LoadFromMemory(ms.ToArray());
+            _bytes = ms.ToArray();
+            ModLog.Step("Effects: AssetBundle.LoadFromMemory");
+            _bundle = AssetBundle.LoadFromMemory(_bytes);
             if (_bundle == null) throw new InvalidDataException("AssetBundle.LoadFromMemory returned null (Unity version mismatch?)");
-            _crack = Load("EarthCrack");
-            _burst = Load("EarthBurst");
-            ModLog.Info($"Effects: Unity effect bundle loaded ({ms.Length / 1024} KB): crack {(_crack != null)}, burst {(_burst != null)}.");
+            _bundle.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            ModLog.Step("Effects: listing bundle assets");
+            var names = _bundle.GetAllAssetNames();
+            var cracks = new System.Collections.Generic.List<string>();
+            var bursts = new System.Collections.Generic.List<string>();
+            foreach (var n in names)
+            {
+                var file = Path.GetFileNameWithoutExtension(n).ToLowerInvariant();
+                if (file.StartsWith("earthcrack")) cracks.Add(n);
+                else if (file.StartsWith("earthburst")) bursts.Add(n);
+            }
+            _crackNames = cracks.ToArray();
+            _burstNames = bursts.ToArray();
+            ModLog.Info($"Effects: Unity effect bundle loaded ({_bytes.Length / 1024} KB): {_crackNames.Length} crack and {_burstNames.Length} burst variant(s).");
         }
         catch (Exception ex)
         {
-            _crack = _burst = null;
-            ModLog.Warn($"Effects: Unity effect bundle failed ({ex.GetType().Name}: {ex.Message}); using the rendered animations.");
+            _bundle = null;
+            ModLog.Warn($"Effects: Unity effect bundle failed; using the rendered animations. {ex}");
         }
         return Ready;
     }
 
-    private static GameObject? Load(string name)
+    // Assets are fetched on every spawn instead of cached: a cached wrapper can outlive its IL2CPP object.
+    private static GameObject? Prefab(string[] names)
     {
-        var o = _bundle!.LoadAsset(name, Il2CppType.Of<GameObject>());
-        var go = o == null ? null : o.TryCast<GameObject>();
-        if (go == null) ModLog.Warn($"Effects: bundle has no prefab '{name}'.");
-        return go;
+        if (_bundle == null || names.Length == 0) return null;
+        var o = _bundle.LoadAsset(names[Rnd.Next(names.Length)], Il2CppType.Of<GameObject>());
+        return o == null ? null : o.TryCast<GameObject>();
     }
 
     /// <summary>Crack that plays over <paramref name="delay"/> seconds (the prefab is timed for 1 s).</summary>
     public static GameObject? Crack(Vector3 at, float radius, float delay) =>
-        Spawn(_crack, at, radius, 1f / Mathf.Max(0.2f, delay), 1.6f * Mathf.Max(0.2f, delay) + 0.6f);
+        Spawn(Prefab(_crackNames), at, radius, 1f / Mathf.Max(0.2f, delay), 1.6f * Mathf.Max(0.2f, delay) + 0.6f, true);
 
-    public static GameObject? Burst(Vector3 at, float radius) => Spawn(_burst, at, radius, 1f, 2.0f);
+    public static GameObject? Burst(Vector3 at, float radius) => Spawn(Prefab(_burstNames), at, radius, 1f, 2.0f, false);
 
     public static void End(GameObject? go)
     {
         if (go != null) Object.Destroy(go);
     }
 
-    private static GameObject? Spawn(GameObject? prefab, Vector3 at, float radius, float speed, float life)
+    private static GameObject? Spawn(GameObject? prefab, Vector3 at, float radius, float speed, float life, bool crack)
     {
         if (prefab == null) return null;
+        try
+        {
+            var go = SpawnUnsafe(prefab, at, radius, speed, life);
+            if (ModConfig.GameArt.Value)
+            {
+                if (crack) GameArt.RestyleCrack(go); else GameArt.RestyleBurst(go);
+            }
+            return go;
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("bundle-spawn", ex, Time.time, 30f);
+            return null;
+        }
+    }
+
+    private static GameObject SpawnUnsafe(GameObject prefab, Vector3 at, float radius, float speed, float life)
+    {
         var yaw = UnityEngine.Random.Range(0f, 360f);
         var go = Object.Instantiate(prefab, at, Quaternion.Euler(0f, yaw, 0f), _parent);
         go.transform.localScale = new Vector3(radius, radius, radius);

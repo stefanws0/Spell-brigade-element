@@ -20,6 +20,7 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "/tmp/earth_vfx"
 WHICH = argv[1] if len(argv) > 1 else "all"
 PX = int(argv[2]) if len(argv) > 2 else 256
+SEED = int(argv[3]) if len(argv) > 3 else 7  # crack pattern variant
 FRAMES = 16
 
 # Earth palette (matches the mod's ochre UI colour B07A3D)
@@ -157,7 +158,7 @@ def crack_paths(seed=7):
         t1 = min(1.0, t0 + 0.55 + 0.3 * rnd.random())
         paths.append((pts, t0, t1, width))
 
-    arms = 7
+    arms = rnd.randint(5, 8)
     for i in range(arms):
         a = i * 2 * math.pi / arms + rnd.uniform(-0.3, 0.3)
         walk(Vector((math.cos(a), math.sin(a), 0)) * 0.08, a, rnd.uniform(0.55, 0.85), 0.032, 0.0, 0)
@@ -194,7 +195,7 @@ def render_crack():
     glow_sock = groove.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
 
     grow_end = 6  # frames over which the ground splits open
-    for n, (pts, t0, t1, w) in enumerate(crack_paths()):
+    for n, (pts, t0, t1, w) in enumerate(crack_paths(SEED)):
         rim_o = make_curve(f"rim{n}", pts, w * 1.5, rim, -0.03)
         core_o = make_curve(f"core{n}", pts, w * 0.6, groove, 0.0)
         for o in (rim_o, core_o):

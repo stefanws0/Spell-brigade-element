@@ -63,6 +63,7 @@ internal static class EarthSprites
 
         var px = copy.GetPixels32();
         int n = px.Length;
+        Dump(src.name + "_src", w, h, px);
         for (int i = 0; i < n; i++)
         {
             var c = px[i];
@@ -71,6 +72,7 @@ internal static class EarthSprites
             px[i] = new Color32(nr, ng, nb, c.a);
         }
         copy.SetPixels32(px);
+        Dump(src.name + "_earth", w, h, px);
         copy.wrapMode = TextureWrapMode.Clamp;
         copy.filterMode = tex.filterMode;
         copy.Apply(false, false);
@@ -84,47 +86,91 @@ internal static class EarthSprites
         return sprite;
     }
 
+    private static void Dump(string name, int w, int h, Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Color32> px)
+    {
+        if (!ModConfig.DumpSprites.Value) return;
+        try
+        {
+            var n = px.Length;
+            var bytes = new byte[n * 4];
+            long a = 0, rgb = 0;
+            int opaque = 0;
+            for (var i = 0; i < n; i++)
+            {
+                var c = px[i];
+                bytes[i * 4] = c.r; bytes[i * 4 + 1] = c.g; bytes[i * 4 + 2] = c.b; bytes[i * 4 + 3] = c.a;
+                a += c.a;
+                rgb += c.r + c.g + c.b;
+                if (c.a > 250) opaque++;
+            }
+            var dir = System.IO.Path.Combine(BepInEx.Paths.BepInExRootPath, "SpellBrigadeElements-debug");
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, name + ".png"), SpellBrigadeElements.Core.PngWriter.Encode(w, h, bytes));
+            ModLog.Info($"Sprite dump '{name}': mean alpha {a / (float)n:0}, mean rgb {rgb / (3f * n):0}, opaque {100f * opaque / n:0}%.");
+        }
+        catch (Exception e)
+        {
+            ModLog.Warn($"Sprite dump '{name}' failed: {e.Message}");
+        }
+    }
+
     // ---- spell frames ----
-    // Each spell slot has its own SpellFrameVisualizer; for an Earth spell it shows the Fire frame
-    // (stand-in) and we swap that frame's images to brown copies. Swaps are undone the next time
-    // the same visualizer shows anything, so Fire spells keep their real look.
-    private static readonly Dictionary<IntPtr, List<(Image img, Sprite orig)>> Swaps = new();
+    // Each spell slot has its own SpellFrameVisualizer; for an Earth spell it shows the Fire frame (stand-in).
+    // Its images (icon, rings, glows) keep the game's own Fire sprites and are tinted brown through Image.color,
+    // which is exactly how UI Default multiplies colour: no texture copies, so nothing can lose alpha or contrast.
+    // The tint is re-applied every frame (the game animates some alphas) and removed the next time the same
+    // visualizer shows anything else.
+    private static readonly Color Tint = new(0.80f, 0.56f, 0.34f, 1f);
+    private static readonly Dictionary<IntPtr, List<(Image img, Color orig)>> Tinted = new();
 
     public static void Restore(SpellFrameVisualizer vis)
     {
-        if (!Swaps.TryGetValue(vis.Pointer, out var list)) return;
+        if (!Tinted.TryGetValue(vis.Pointer, out var list)) return;
         foreach (var (img, orig) in list)
-            if (img != null) img.sprite = orig;
-        Swaps.Remove(vis.Pointer);
+            if (img != null) img.color = new Color(orig.r, orig.g, orig.b, img.color.a);
+        Tinted.Remove(vis.Pointer);
     }
 
     public static void Paint(SpellFrameVisualizer vis)
     {
         var frame = vis.GetCurrent();
         if (frame == null) return;
-        var list = new List<(Image, Sprite)>();
-        var icon = frame.spellIcon;
+        var list = new List<(Image, Color)>();
         foreach (var img in frame.GetComponentsInChildren<Image>(true))
         {
             if (img == null || img.sprite == null) continue;
-            if (icon != null && img.Pointer == icon.Pointer) continue; // icon comes brown from GetIcon
             var spriteName = img.sprite.name ?? "";
             if (_paintLogs < 4 && ModConfig.VerboseLog.Value)
             {
                 var mat = img.material;
                 ModLog.Info($"Frame image '{img.gameObject.name}': sprite '{spriteName}', type {img.type}, material '{(mat == null ? "-" : mat.name)}' / shader '{(mat == null || mat.shader == null ? "-" : mat.shader.name)}', colour {img.color}.");
             }
-            // Only the Fire-specific art gets a brown copy; shared overlays (orb, glow, level badge) stay as they are.
+            // Only the Fire-coloured art is tinted; shared parts (dark slot, cooldown orb, level badge, background glow) stay.
             if (spriteName.IndexOf("fire", StringComparison.OrdinalIgnoreCase) < 0) continue;
-            var brown = Brown(img.sprite);
-            if (brown == null || brown.Pointer == img.sprite.Pointer) continue;
-            list.Add((img, img.sprite));
-            img.sprite = brown;
+            if (spriteName.StartsWith("ui_spell_slot_fire", StringComparison.OrdinalIgnoreCase)) continue; // dark disc
+            var c = img.color;
+            list.Add((img, c));
+            img.color = new Color(c.r * Tint.r, c.g * Tint.g, c.b * Tint.b, c.a);
         }
-        if (list.Count > 0) Swaps[vis.Pointer] = list;
+        if (list.Count > 0) Tinted[vis.Pointer] = list;
         if (_paintLogs < 4 && ModConfig.VerboseLog.Value)
-            ModLog.Info($"Painted Earth frame '{Path(vis.transform)}': {list.Count} image(s) swapped. Colour space {QualitySettings.activeColorSpace}.");
+            ModLog.Info($"Painted Earth frame '{Path(vis.transform)}': {list.Count} image(s) tinted. Colour space {QualitySettings.activeColorSpace}.");
         _paintLogs++;
+    }
+
+    /// <summary>Every frame: keep the tint on (the game rewrites some colours, e.g. glow alpha pulses).</summary>
+    public static void Tick()
+    {
+        if (Tinted.Count == 0) return;
+        foreach (var list in Tinted.Values)
+            foreach (var (img, orig) in list)
+            {
+                if (img == null) continue;
+                var c = img.color;
+                var want = new Color(orig.r * Tint.r, orig.g * Tint.g, orig.b * Tint.b, c.a);
+                if (Math.Abs(c.r - want.r) > 0.01f || Math.Abs(c.g - want.g) > 0.01f || Math.Abs(c.b - want.b) > 0.01f)
+                    img.color = want;
+            }
     }
 
     private static int _paintLogs;
@@ -142,6 +188,6 @@ internal static class EarthSprites
             if (s != null && Made.Contains(s.Pointer)) Object.Destroy(s);
         Cache.Clear();
         Made.Clear();
-        Swaps.Clear();
+        Tinted.Clear();
     }
 }

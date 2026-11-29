@@ -49,8 +49,9 @@ internal static class Hooks
         Patch("icon", typeof(ElementIconsResource), nameof(ElementIconsResource.GetIconForElement),
             new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(BrownSpritePostfix));
         // UI lookups that switch on ElementType and throw (or return empty) for unknown elements.
+        // Spell icons: the Fire icon is returned and tinted brown on its Image by the frame painter (EarthSprites).
         Patch("spell-icon", typeof(SpellIconContainer), nameof(SpellIconContainer.GetIcon),
-            new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(BrownSpritePostfix));
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
         Patch("frame", typeof(SpellFrameVisualizer), nameof(SpellFrameVisualizer.Visualize),
             new[] { typeof(ElementType), typeof(Sprite), typeof(int) }, prefix: nameof(FramePrefix), postfix: nameof(FramePostfix));
         Patch("frame-2", typeof(SpellFrameVisualizer), nameof(SpellFrameVisualizer.Visualize),
