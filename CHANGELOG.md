@@ -1,0 +1,7 @@
+# Changelog
+
+## 0.1.0 (test build)
+
+- Earth element: Aftershock cracks and bursts, Stoneskin armor stacks, Earth + Earth bursts twice.
+- Earth in the infusion shop (always unlocked for now), Ctrl+E test hotkey.
+- Placeholder art: code-drawn crack and burst ring; damage numbers and the shop card borrow Fire's look.

@@ -1,0 +1,9 @@
+{
+  "name": "Elements",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/stefanws0/Spell-brigade-elements",
+  "description": "New elements for spell infusions. 0.1.0 adds Earth: hits crack the ground, then burst, and give you armor.",
+  "dependencies": [
+    "BepInEx-BepInExPack_IL2CPP-6.0.788"
+  ]
+}

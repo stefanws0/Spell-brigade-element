@@ -1,0 +1,37 @@
+namespace SpellBrigadeElements.Core;
+
+/// <summary>Earth's numbers, filled from the config. Defaults are first guesses, to be tuned in game.</summary>
+public sealed class EarthTuning
+{
+    /// <summary>Seconds from the hit to the crack's burst.</summary>
+    public float CrackDelay { get; set; } = 1.0f;
+
+    /// <summary>Burst radius in world units, around the cracked enemy's position.</summary>
+    public float BurstRadius { get; set; } = 2.5f;
+
+    /// <summary>Burst damage as a share of the hit that made the crack.</summary>
+    public float BurstDamageFactor { get; set; } = 0.6f;
+
+    /// <summary>Earth + Earth: seconds between the first and the second burst.</summary>
+    public float SecondBurstDelay { get; set; } = 0.5f;
+
+    /// <summary>Earth + Earth: the second burst's damage as a share of the first.</summary>
+    public float SecondBurstFactor { get; set; } = 0.75f;
+
+    /// <summary>The same enemy gets at most one new crack per this many seconds (fast spells would stack dozens).</summary>
+    public float PerEnemyCooldown { get; set; } = 0.5f;
+
+    /// <summary>At most this many cracks waiting at once, across all enemies.</summary>
+    public int MaxPendingCracks { get; set; } = 40;
+
+    /// <summary>Armor added per Stoneskin stack.</summary>
+    public float ArmorPerStack { get; set; } = 2f;
+
+    /// <summary>How long one Stoneskin stack lasts, in seconds.</summary>
+    public float StackSeconds { get; set; } = 4f;
+
+    public int MaxStacks { get; set; } = 5;
+
+    /// <summary>Earth + Earth's higher stack cap.</summary>
+    public int MaxStacksDouble { get; set; } = 8;
+}
