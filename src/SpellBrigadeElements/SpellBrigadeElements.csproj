@@ -4,7 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>SpellBrigadeElements</AssemblyName>
     <RootNamespace>SpellBrigadeElements</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <!-- C# 10: newer versions emit extra compiler attributes that could clash with interop copies. -->
     <LangVersion>10</LangVersion>
     <!-- See CompilerAttributes.cs: the game's interop exposes a broken NullableAttribute. -->
@@ -33,6 +33,11 @@
     <Reference Include="$(BepInExDir)\core\Il2CppInterop.Runtime.dll" Private="false" />
     <Reference Include="$(BepInExDir)\core\Il2CppInterop.Common.dll" Private="false" />
     <Reference Include="$(BepInExDir)\interop\*.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Blender-rendered flipbooks, made by tools/vfx (see tools/vfx/README.md) -->
+    <EmbeddedResource Include="Assets\*.sheet" LogicalName="SpellBrigadeElements.Assets.%(Filename).sheet" />
   </ItemGroup>
 
   <Target Name="CheckGamePaths" BeforeTargets="ResolveAssemblyReferences">

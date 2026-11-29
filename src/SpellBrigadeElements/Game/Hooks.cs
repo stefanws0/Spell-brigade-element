@@ -47,14 +47,14 @@ internal static class Hooks
         Patch("popup", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreateEnemyDamagePopup),
             new[] { typeof(ElementType), typeof(bool) }, prefix: nameof(StandInPrefix));
         Patch("icon", typeof(ElementIconsResource), nameof(ElementIconsResource.GetIconForElement),
-            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+            new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(BrownSpritePostfix));
         // UI lookups that switch on ElementType and throw (or return empty) for unknown elements.
         Patch("spell-icon", typeof(SpellIconContainer), nameof(SpellIconContainer.GetIcon),
-            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+            new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(BrownSpritePostfix));
         Patch("frame", typeof(SpellFrameVisualizer), nameof(SpellFrameVisualizer.Visualize),
-            new[] { typeof(ElementType), typeof(Sprite), typeof(int) }, prefix: nameof(StandInPrefix));
+            new[] { typeof(ElementType), typeof(Sprite), typeof(int) }, prefix: nameof(FramePrefix), postfix: nameof(FramePostfix));
         Patch("frame-2", typeof(SpellFrameVisualizer), nameof(SpellFrameVisualizer.Visualize),
-            new[] { typeof(ElementType), typeof(Sprite) }, prefix: nameof(StandInPrefix));
+            new[] { typeof(ElementType), typeof(Sprite) }, prefix: nameof(FramePrefix), postfix: nameof(FramePostfix));
         Patch("stats-frame", typeof(SpellStatsEntry), nameof(SpellStatsEntry.SetFrame),
             new[] { typeof(Sprite), typeof(ElementType) }, prefix: nameof(StandInPrefix));
         Patch("stat-loc", typeof(SpellStatDetailsPanel), nameof(SpellStatDetailsPanel.GetLocalizationEntryFor),
@@ -175,6 +175,24 @@ internal static class Hooks
     private static void ColorPostfix(bool __state, ref Color __result)
     {
         if (__state) __result = EarthColor;
+    }
+
+    private static void BrownSpritePostfix(bool __state, ref Sprite __result)
+    {
+        if (__state) __result = EarthSprites.Brown(__result)!;
+    }
+
+    private static void FramePrefix(SpellFrameVisualizer __instance, ref ElementType element, out bool __state)
+    {
+        try { EarthSprites.Restore(__instance); } catch (Exception e) { ModLog.Warn($"[frame] {e.Message}"); }
+        __state = Elements.IsNew(element);
+        if (__state) element = Elements.StandIn(element);
+    }
+
+    private static void FramePostfix(SpellFrameVisualizer __instance, bool __state)
+    {
+        if (!__state) return;
+        try { EarthSprites.Paint(__instance); } catch (Exception e) { ModLog.Warn($"[frame] {e.Message}"); }
     }
 
     private static void HexPostfix(bool __state, ref string __result)

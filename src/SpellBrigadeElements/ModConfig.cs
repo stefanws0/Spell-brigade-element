@@ -24,6 +24,8 @@ internal static class ModConfig
     public static ConfigEntry<int> MaxStacks = null!;
     public static ConfigEntry<int> MaxStacksDouble = null!;
 
+    public static ConfigEntry<bool> AnimatedArt = null!;
+    public static ConfigEntry<bool> LiveDust = null!;
     public static ConfigEntry<bool> TestHotkeys = null!;
     public static ConfigEntry<bool> VerboseLog = null!;
 
@@ -62,6 +64,8 @@ internal static class ModConfig
         MaxStacksDouble = cfg.Bind("Stoneskin", "MaxStacksDouble", 8,
             new ConfigDescription("Stack cap with Earth + Earth.", new AcceptableValueRange<int>(0, 50)));
 
+        AnimatedArt = cfg.Bind("Visuals", "AnimatedArt", true, "Use the rendered crack and burst animations. Off = the simple flat decals.");
+        LiveDust = cfg.Bind("Visuals", "LiveDust", true, "Sand puffs and pebbles fly out of each burst.");
         TestHotkeys = cfg.Bind("Debug", "TestHotkeys", true,
             "Ctrl+E infuses one of your spells with Earth (solo or host, in a mission). Ctrl+Shift+E logs the game's element table.");
         VerboseLog = cfg.Bind("Debug", "VerboseLog", true, "Log the first few cracks, bursts and armor changes.");

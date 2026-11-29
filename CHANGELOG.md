@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- New animated Earth art rendered in Blender: the ground splits open and the cracks glow amber before the burst; the burst punches up rock spikes and throws shards with a sand shockwave.
+- Live sand puffs and pebbles fly out of every burst (config Visuals.LiveDust).
+- Earth spell icons, spell frames and element icons are now brown versions instead of borrowing Fire's look.
+- Config Visuals.AnimatedArt switches back to the simple decals.
+
 ## 0.1.1
 
 - Fixed the repeated "NotImplementedException" errors when Stoneskin stacks change or the stats panel opens with an Earth spell (spell icons and frames now use the stand-in look).
