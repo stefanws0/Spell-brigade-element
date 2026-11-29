@@ -6,3 +6,4 @@ obj/
 Build/
 *.csproj
 *.sln
+build.log
