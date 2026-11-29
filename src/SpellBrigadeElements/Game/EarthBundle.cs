@@ -53,7 +53,7 @@ internal static class EarthBundle
             if (!File.Exists(cacheFile) || new FileInfo(cacheFile).Length != _bytes.Length || !SameBytes(cacheFile, _bytes))
                 File.WriteAllBytes(cacheFile, _bytes);
             ModLog.Step($"Effects: AssetBundle.LoadFromFile {cacheFile}");
-            _bundle = AssetBundle.LoadFromFile(cacheFile);
+            _bundle = BundleCalls.LoadFromFile(cacheFile);
             if (_bundle == null) throw new InvalidDataException("AssetBundle.LoadFromFile returned null (Unity version mismatch?)");
             _bundle.hideFlags = HideFlags.DontUnloadUnusedAsset;
             ModLog.Step("Effects: listing bundle assets");
@@ -90,7 +90,7 @@ internal static class EarthBundle
     private static GameObject? Prefab(string[] names)
     {
         if (_bundle == null || names.Length == 0) return null;
-        var o = _bundle.LoadAsset(names[Rnd.Next(names.Length)], Il2CppType.Of<GameObject>());
+        var o = BundleCalls.LoadAsset(_bundle, names[Rnd.Next(names.Length)], Il2CppType.Of<GameObject>());
         return o == null ? null : o.TryCast<GameObject>();
     }
 

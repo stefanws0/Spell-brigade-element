@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.3.5
+
+- Actual root cause of the Earth effects never loading: in the game's generated interop, every AssetBundle call that takes a string (LoadFromFile, LoadFromMemory, LoadAsset) builds Unity 6's ManagedSpanWrapper through Il2CppSystem.ReadOnlySpan.GetPinnableReference, which doesn't exist, so they all throw MissingMethodException. The mod now builds the wrapper itself from a pinned string and calls Unity's native LoadFromFile/LoadAsset entry points directly (Game/BundleCalls.cs). A scan of the mod against the interop finds no other broken calls in use.
+
 ## 0.3.4
 
-- The real reason the Unity Earth effects never showed: the mod was compiled against an outdated copy of the game's generated interop (from before the latest game update). Calls into Unity's AssetBundle API hit methods that no longer exist in the current interop (MissingMethodException), so the effects always fell back. Now built against the current interop.
+- Built against the test profile's current interop (the Default profile's copy predates the game update). This alone did NOT fix the effects: the self-test still failed.
 - Debug.SelfTest (on): 10 s after start the mod loads the effects, spawns a crack and burst out of sight and logs PASSED or FAILED with what loaded.
 
 ## 0.3.3
