@@ -1,0 +1,958 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-stefa" at "2026-11-29T15:13:34.642778Z"
+Built from '6000.0/staging' branch; Version is '6000.0.74f1 (7685f01dc6be) revision 7767536'; Using compiler version '193933523'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Professional' Language: 'en' Physical Memory: 31874 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-29T15:13:34Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 20704, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.2.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              ae69908d9fd5474f8009db02b9f730fd
+  Correlation Id:          26f6ebc2924da094a65cde2ccc0664fc
+  External correlation Id: 6916511394082885940
+  Machine Id:              o6xYLmXXyzUnW+lmpHtcwpl5/CE=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-stefa" (connect: 0.00s, validation: 0.00s, handshake: 0.11s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-stefa-notifications" at "2026-11-29T15:13:34.7520469Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 9071262625159-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.12s
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx
+-executeMethod
+EarthVfxBuilder.BuildFromCommandLine
+-logFile
+C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\build.log
+Successfully changed project path to: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx
+C:/Users/stefa/Documents/Projects/spell-brigade-element/unity/EarthVfx
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [10752]  Target information:
+
+Player connection [10752]  * "[IP] 192.168.10.97 [Port] 55504 [Flags] 2 [Guid] 1339921485 [EditorId] 1339921485 [Version] 1048832 [Id] WindowsEditor(7,Stefan_Desktop) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [10752]  * "[IP] 192.168.10.136 [Port] 55504 [Flags] 2 [Guid] 1339921485 [EditorId] 1339921485 [Version] 1048832 [Id] WindowsEditor(7,Stefan_Desktop) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [10752] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [10752] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-45640" after 0.5 seconds.
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Artifact Garbage Collection - Removed 8 unused hashed content filesRefreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.0.74f1 (7685f01dc6be)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.0.74f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/stefa/Documents/Projects/spell-brigade-element/unity/EarthVfx/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4080 SUPER (ID=0x2702)
+    Vendor:   NVIDIA
+    VRAM:     16045 MB
+    Driver:   32.0.16.1088
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.0.74f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.0.74f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.0.74f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56640
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.0.74f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.006156 seconds.
+- Loaded All Assemblies, in  0.343 seconds
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.262 seconds
+Domain Reload Profiling: 602ms
+	BeginReloadAssembly (138ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (32ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (45ms)
+	LoadAllAssembliesAndSetupDomain (116ms)
+		LoadAssemblies (133ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (114ms)
+			TypeCache.Refresh (112ms)
+				TypeCache.ScanAssembly (102ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (263ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (234ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			SetLoadedEditorAssemblies (3ms)
+			BeforeProcessingInitializeOnLoad (46ms)
+			ProcessInitializeOnLoadAttributes (116ms)
+			ProcessInitializeOnLoadMethodAttributes (52ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 22 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.searcher@4.9.3 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.searcher@1e17ce91558d)
+    com.unity.burst@1.8.29 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.burst@6bb9aca3ef38)
+    com.unity.mathematics@1.3.2 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.mathematics@8017b507cc74)
+    com.unity.collections@2.6.5 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.collections@12999e356c23)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.4.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.test-framework.performance@aa81a99c4a75)
+  Built-in packages:
+    com.unity.render-pipelines.universal@17.0.4 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.render-pipelines.universal@28ea0a0a8ae3)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.render-pipelines.core@17.0.4 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.render-pipelines.core@d7b87cecdab8)
+    com.unity.shadergraph@17.0.4 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.shadergraph@bff931d63a7a)
+    com.unity.render-pipelines.universal-config@17.0.3 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.render-pipelines.universal-config@dd206bf35d04)
+    com.unity.ugui@2.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.ugui@47e51ce530b9)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.rendering.light-transport@1.0.1 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.rendering.light-transport@9bd588f963c0)
+    com.unity.test-framework@1.6.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.test-framework@082c24152fd4)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Library\PackageCache\com.unity.ext.nunit@031a54704bff)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.01 seconds
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:80
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 45.2905ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/stefa/Documents/Projects/spell-brigade-element/unity/EarthVfx
+DisplayProgressbar: Compiling Scripts
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.runtime.interopservices.windowsruntime has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.WindowsRuntime.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\NetStandard\Extensions\2.0.0\System.Runtime.InteropServices.WindowsRuntime.dll"
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.componentmodel.composition has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.ComponentModel.Composition.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\NetStandard\compat\2.1.0\shims\netfx\System.ComponentModel.Composition.dll"
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil, Version=0.11.6.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.burst@6bb9aca3ef38\Unity.Burst.CodeGen\Unity.Burst.Cecil.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Mono.Cecil, Version=0.11.5.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff\Mono.Cecil.dll
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc - - 200 - application/grpc 195.9062ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 129 defines and 286 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Collections, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with Library\Bee\artifacts\1900b0aE.dag\Unity.Collections.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEditor.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\Managed\UnityEngine\UnityEditor.CoreModule.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\Managed\UnityEngine\UnityEngine.CoreModule.dll
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil.Rocks, Version=0.11.6.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.burst@6bb9aca3ef38\Unity.Burst.CodeGen\Unity.Burst.Cecil.Rocks.dll
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 351.6468ms
+ExitCode: 0 Duration: 3s151ms
+[315/528    0s] WriteResponseFile Library/Bee/artifacts/rsp/4747638433968585886.rsp
+[427/528    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[524/528    2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[525/528    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 129 defines and 286 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[526/528    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[527/528    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+*** Tundra build success (3.10 seconds), 6 items updated, 528 evaluated
+AssetDatabase: script compilation time: 3.733039s
+Begin MonoManager ReloadAssembly
+Total cache size 31969020
+- Loaded All Assemblies, in  0.673 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.019 seconds
+Domain Reload Profiling: 2686ms
+	BeginReloadAssembly (265ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (9ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (133ms)
+	RebuildCommonClasses (32ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (27ms)
+	LoadAllAssembliesAndSetupDomain (332ms)
+		LoadAssemblies (326ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (92ms)
+			TypeCache.Refresh (68ms)
+				TypeCache.ScanAssembly (62ms)
+			BuildScriptInfoCaches (16ms)
+			ResolveRequiredComponents (6ms)
+	FinalizeReload (2019ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (1866ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (13ms)
+			SetLoadedEditorAssemblies (2ms)
+			BeforeProcessingInitializeOnLoad (93ms)
+			ProcessInitializeOnLoadAttributes (1701ms)
+			ProcessInitializeOnLoadMethodAttributes (48ms)
+			AfterProcessingInitializeOnLoad (10ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (11ms)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=899be05858f813640a2e0c5c93c987cc): Total: 7.079 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2345 ms
+		Asset DB Callback time: managed=267 ms, native=27 ms
+		Scripting: domain reloads=1, domain reload time=673 ms, compile time=3735 ms, other=30 ms
+		Project Asset Count: scripts=660, non-scripts=1303
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 20.772ms
+	ApplyChangesToAssetFolders: 0.855ms
+	Scan: 113.311ms
+	OnSourceAssetsModified: 1.540ms
+	CategorizeAssetsWithTransientArtifact: 21.815ms
+	ProcessAssetsWithTransientArtifactChanges: 29.456ms
+	CategorizeAssets: 43.456ms
+	ImportOutOfDateAssets: 2022.782ms (-1712.723ms without children)
+		CompileScripts: 3734.530ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 0.178ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.286ms
+		InitializingProgressBar: 0.001ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.509ms
+	PostProcessAllAssets: 271.890ms
+	Hotreload: 2.131ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.003ms
+	UnloadStreamsBegin: 1.309ms
+	PersistCurrentRevisions: 0.046ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 2.253ms
+	Untracked: 4549.784ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 19.581ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-EarthVfx
+Unloading 110 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3063 unused Assets / (4.4 MB). Loaded Objects now: 3756.
+Memory consumption went from 156.7 MB to 152.3 MB.
+Total: 6.442500 ms (FindLiveObjects: 0.267800 ms CreateObjectMapping: 0.078900 ms MarkObjects: 4.515600 ms  DeleteObjects: 1.579300 ms)
+
+Start importing Assets/Pipeline using Guid(ae5b1b53183cf1f448865e6dbb95393b) (DefaultImporter) -> (artifact id: 'b06b37966228a8619bb0024232de6b89') in 0.0181027 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e3ea33b63caaee549b068d6949f69497): Total: 0.102 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Pipeline/URP_Renderer.asset using Guid(798b71eef541dec4ab5f0ce39aee493b) (NativeFormatImporter) -> (artifact id: '98bc35722b31b60f92e821ac502a007f') in 0.0052919 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5b372943c92add7468d66fbd6c5830a5): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Pipeline/URP.asset using Guid(e53f2adad53fc2045bbfe5368d8e0220) (NativeFormatImporter) -> (artifact id: '33bd0bdb267360eccc4c274e09cb5904') in 0.0026045 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=80a0c0d4890723843beed55fe9bda857): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing ProjectSettings/QualitySettings.asset using Guid(00000000000000009000000000000000) (LibraryAssetImporter) -> (artifact id: '05c09068d219c065169fc68301b15b72') in 0.0048991 seconds
+Start importing ProjectSettings/GraphicsSettings.asset using Guid(00000000000000006100000000000000) (LibraryAssetImporter) -> (artifact id: 'be9261993f426743c734cac294b7f388') in 0.0027085 seconds
+Start importing Packages/com.unity.render-pipelines.core/Runtime/Debug/ProbeSamplingDebugMesh.fbx using Guid(20be25aac4e22ee49a7db76fb3df6de2) (FBXImporter) -> (artifact id: 'd00fb6994e195a2a1d97ec392f268325') in 0.0572392 seconds
+Start importing Packages/com.unity.render-pipelines.core/Runtime/RenderPipelineResources/Mesh/UnityMaterialBall.fbx using Guid(39857cfad1651644682ff5b772e6e697) (FBXImporter) -> (artifact id: '3cfca69d9911954a2c7d8dae5b40eac5') in 0.0819357 seconds
+Start importing Packages/com.unity.render-pipelines.core/Editor/Resources/DebugProbe.fbx using Guid(9e1c97fc44f9a8744b61b58f72c56de4) (FBXImporter) -> (artifact id: 'bf96d4ab2fbc5f05d489c6e4c73e6754') in 0.0235356 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=52e3e6937b7c03a4781f1f37b97db36b): Total: 0.237 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Textures/crack_sheet.png using Guid(48b9de4b62994c448860582db4548bf8) (TextureImporter) -> (artifact id: 'adb29510c492c723e0de924fd525c044') in 0.0687241 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=40f15c2a0c079594c99bfd7875683d7f): Total: 0.091 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Textures/crack_sheet.png using Guid(48b9de4b62994c448860582db4548bf8) (TextureImporter) -> (artifact id: 'adb29510c492c723e0de924fd525c044') in 0.0467928 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7cf910026d094cf40bea1aa1a5810336): Total: 0.067 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/soft.png using Guid(3bc46ad863893b94e8d788899d5d5803) (TextureImporter) -> (artifact id: '5a8ebb7254add6e2c4800f63285705e8') in 0.0048605 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bdadad6563c9f404ab3600fe2857b409): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/soft.png using Guid(3bc46ad863893b94e8d788899d5d5803) (TextureImporter) -> (artifact id: '5a8ebb7254add6e2c4800f63285705e8') in 0.0047593 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4c0afbc61d172b248a226dabecb925c0): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/ring.png using Guid(8ad4df794617d57438397f308bac192b) (TextureImporter) -> (artifact id: '54f7b540aa8ca3f7130084909cea2c06') in 0.0065852 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4e2b153fe3a4b5942b3313278b6b1298): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/ring.png using Guid(8ad4df794617d57438397f308bac192b) (TextureImporter) -> (artifact id: '54f7b540aa8ca3f7130084909cea2c06') in 0.0059317 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0d1616aa9f14e574dafa7472dbcdcde7): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/glow.png using Guid(645fa6ec340f9da4c8aa7873669801a6) (TextureImporter) -> (artifact id: '39ee7b31cf0713b010b617d4f9edc006') in 0.0034763 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5c13cd2260a63a540a0c763a1a6b2d46): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/glow.png using Guid(645fa6ec340f9da4c8aa7873669801a6) (TextureImporter) -> (artifact id: '39ee7b31cf0713b010b617d4f9edc006') in 0.0028661 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d26b23abb2e35b14ab77e898606b2f04): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/spark.png using Guid(85424211adb93ca4db49b8ab94a1adb5) (TextureImporter) -> (artifact id: '45e67f8d4b631f5c8d41ccf87b13fc3e') in 0.0030766 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=074730ec51825a94e98ddf8c2c9b1ba8): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/spark.png using Guid(85424211adb93ca4db49b8ab94a1adb5) (TextureImporter) -> (artifact id: '45e67f8d4b631f5c8d41ccf87b13fc3e') in 0.0024441 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8927805bd5dc5ee43a7cc17b59460390): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/crack_glow.png using Guid(c43b639ce93c6ab48b7fdef2d8d780e5) (TextureImporter) -> (artifact id: 'ac26176f3983ab5b8e7f67e04aa86f6a') in 0.0055522 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9a05c634f365b16438cf5bfe46d4a918): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/crack_glow.png using Guid(c43b639ce93c6ab48b7fdef2d8d780e5) (TextureImporter) -> (artifact id: 'ac26176f3983ab5b8e7f67e04aa86f6a') in 0.0047781 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ceb0c07c3702abb4392dffc282eed6a0): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d6b13265927e01a41b0aedab8a71e16d): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4d491f0401b3bbd4d9408796d5dbd890): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ec36799afdd5f1b44b4164827bbe61c0): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9401032d160e9ee4e85da69574adfad8): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c7a011bd2fc99a74e8761de3ca1e4fe3): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4faa69c33f577074797d786eab1b7593): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e3bbe557db167d740a5fd368f80afd32): Total: 0.017 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_crack.mat using Guid(ead165bb7425cf945983b3addbef9870) (NativeFormatImporter) -> (artifact id: '6be5dc5a409b2d1a4e99a12a62075f0d') in 0.0016465 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=93c566bc5b87def449acc171c8621832): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ec79322b324d72241aec0b76f56fbf67): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_crack_glow.mat using Guid(ed7a0252beebf21489be9220b1e60a54) (NativeFormatImporter) -> (artifact id: '170b7af43b08d1d21d22a1dadf358e39') in 0.0020088 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=37c1d6830a6944848824e34b1718a0eb): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7d7a82f097372f14b93591a0220f73bc): Total: 0.016 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_dust.mat using Guid(ac99acaf944cb3e40987dda9b1c944b7) (NativeFormatImporter) -> (artifact id: 'af047c5730ea11120d038ad07070811d') in 0.0025603 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cbfc045b460094848b36b4df5d85ff91): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=aa2fe6495a3aa1d4bbf51d106bb72dbd): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_ring.mat using Guid(ec10dce29c8713d4e8f639a9f976fd48) (NativeFormatImporter) -> (artifact id: '916952c237c7b5e603901053cc049e9b') in 0.0023842 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=97d46cf2b7dba7441a37b131515024ad): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=065599be52603374698b5714c5e01806): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_flash.mat using Guid(f20b6c134c8272e4196b8cdb694465e4) (NativeFormatImporter) -> (artifact id: 'a199b243c601267f5fe0f77a7def0f6d') in 0.0015217 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=42af32c930d1e0c4f98b0b83cd8c94f6): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2a81b828cf89c044ca668a5fd2c4859b): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_ember.mat using Guid(eb4fabbdeca2c534b8f69e777f098cd6) (NativeFormatImporter) -> (artifact id: '232940c5d5567bb08a16cfacdb5aaa75') in 0.0022858 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=de7a24737858d1648bb552ed91731067): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=480fd2bfbedcd6145ba0876759ea06dd): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_rock.mat using Guid(82014ffc02b297748a1f5d3178c7040c) (NativeFormatImporter) -> (artifact id: '098adf49b7173570844e14ab5f239f47') in 0.0023098 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1062a33fb6acbf547bcce78608159991): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=75eb92d95da15dc42abd5f4f66910f80): Total: 0.025 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_rock_light.mat using Guid(c7303d7e027774f40af20f9a24e90f88) (NativeFormatImporter) -> (artifact id: '82a1a97a64c0758a5c747d319b01019e') in 0.0025646 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=880d432e358a92b45adbff393256005e): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=45148bc5a3b1def49ada2097c70ad056): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=6404b443f03b86a45a8fb0d0170ca696): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EarthVfx/earth_rock.mat using Guid(82014ffc02b297748a1f5d3178c7040c) (NativeFormatImporter) -> (artifact id: '24dfa8c0c716f9cf687b3a9c8a1252fd') in 0.0018258 seconds
+Start importing Assets/EarthVfx/earth_flash.mat using Guid(f20b6c134c8272e4196b8cdb694465e4) (NativeFormatImporter) -> (artifact id: '35a34331a6fdcadeda80578312bbcb7b') in 0.0021937 seconds
+Start importing Assets/EarthVfx/earth_rock_light.mat using Guid(c7303d7e027774f40af20f9a24e90f88) (NativeFormatImporter) -> (artifact id: 'e646f41aaeee633e2f95c7ddf5f1f2bd') in 0.0025322 seconds
+Start importing Assets/EarthVfx/earth_crack.mat using Guid(ead165bb7425cf945983b3addbef9870) (NativeFormatImporter) -> (artifact id: 'c36db196d6ec4965dbe9ed4d14007aec') in 0.0021367 seconds
+Start importing Assets/EarthVfx/earth_ember.mat using Guid(eb4fabbdeca2c534b8f69e777f098cd6) (NativeFormatImporter) -> (artifact id: '289b8e89f120e371842f907791e6c6cb') in 0.0023952 seconds
+Start importing Assets/EarthVfx/earth_dust.mat using Guid(ac99acaf944cb3e40987dda9b1c944b7) (NativeFormatImporter) -> (artifact id: '1965e29995af18d13531f1add922ae47') in 0.00297 seconds
+Start importing Assets/EarthVfx/earth_ring.mat using Guid(ec10dce29c8713d4e8f639a9f976fd48) (NativeFormatImporter) -> (artifact id: '211dadd1e206676247bb4025ef6af920') in 0.0030661 seconds
+Start importing Assets/EarthVfx/earth_crack_glow.mat using Guid(ed7a0252beebf21489be9220b1e60a54) (NativeFormatImporter) -> (artifact id: '53d3fea4e7f1e28703991ae426e48d74') in 0.0025576 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b3af30a0d8eaa5b42bb5449e21678213): Total: 0.054 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=b3b147460422db44d9c2054db8d4910d): Total: 0.014 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.5227ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aESkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: C:/Users/stefa/Documents/Projects/spell-brigade-element/unity/EarthVfx
+ExitCode: 0 Duration: 0s70ms
+*** Tundra build success (0.04 seconds), 0 items updated, 3 evaluated
+Asset Pipeline Refresh (id=c015d394323995e45b80d5b368cb00da): Total: 0.004 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
+BuildPlayer: start building target 19
+Total cache size 31969020
+Total cache size after purge 31969020, took 00:00:00.0539885
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.1916ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: C:/Users/stefa/Documents/Projects/spell-brigade-element/unity/EarthVfx
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      ALC ILPP context 1 is unloading
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.runtime.interopservices.windowsruntime has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.WindowsRuntime.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\NetStandard\Extensions\2.0.0\System.Runtime.InteropServices.WindowsRuntime.dll"
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.componentmodel.composition has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.ComponentModel.Composition.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.0.74f1\Editor\Data\NetStandard\compat\2.1.0\shims\netfx\System.ComponentModel.Composition.dll"
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil, Version=0.11.6.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.burst@6bb9aca3ef38\Unity.Burst.CodeGen\Unity.Burst.Cecil.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Mono.Cecil, Version=0.11.5.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff\Mono.Cecil.dll
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc - - 200 - application/grpc 25.8247ms
+ExitCode: 0 Duration: 0s905ms
+[300/416    0s] WriteResponseFile Library/Bee/artifacts/rsp/4747638433968585886.rsp
+[365/416    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[382/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Core.ShaderLibrary.dll
+[383/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipeline.Universal.ShaderLibrary.dll
+[384/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Universal.Shaders.dll
+[385/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.Burst.dll
+[386/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Core.Runtime.dll
+[387/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Universal.2D.Runtime.dll
+[388/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.dll
+[389/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Shared.dll
+[390/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.GPUDriven.Runtime.dll
+[391/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.Collections.dll
+[392/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.Rendering.LightTransport.Runtime.dll
+[393/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.TextMeshPro.dll
+[394/416    0s] CopyFiles Library/PlayerScriptAssemblies/UnityEngine.UI.dll
+[395/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll
+[396/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.Mathematics.dll
+[397/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Universal.Config.Runtime.dll
+[398/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.pdb
+[399/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.GPUDriven.Runtime.pdb
+[400/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Universal.Config.Runtime.pdb
+[401/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.Mathematics.pdb
+[402/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Core.Runtime.pdb
+[403/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Core.ShaderLibrary.pdb
+[404/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.Collections.pdb
+[405/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.pdb
+[406/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Shared.pdb
+[407/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.Burst.pdb
+[408/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipeline.Universal.ShaderLibrary.pdb
+[409/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.Rendering.LightTransport.Runtime.pdb
+[410/416    0s] CopyFiles Library/PlayerScriptAssemblies/UnityEngine.UI.pdb
+[411/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Universal.Shaders.pdb
+[412/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.TextMeshPro.pdb
+[413/416    0s] CopyFiles Library/PlayerScriptAssemblies/Unity.RenderPipelines.Universal.2D.Runtime.pdb
+*** Tundra build success (0.88 seconds), 34 items updated, 416 evaluated
+Total cache size 31969020
+Compiling shader "Hidden/Core/FallbackError" pass "" (vp)
+Total cache size after purge 31969020, took 00:00:00.0405360
+    Full variant space:         3
+    After settings filtering:   3
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.04 seconds
+    starting compilation...
+    finished in 0.02 seconds. Local cache hits 1 (0.02s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Core/FallbackError" pass "" (fp)
+    Full variant space:         3
+    After settings filtering:   3
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Core/FallbackError in 0.00s
+    d3d11 (total internal programs: 2, unique: 2)
+Compiling shader "Hidden/Universal Render Pipeline/FallbackError" pass "" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Universal Render Pipeline/FallbackError" pass "" (fp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Universal Render Pipeline/FallbackError in 0.00s
+    d3d11 (total internal programs: 2, unique: 2)
+Compiling shader "Universal Render Pipeline/Particles/Lit" pass "ForwardLit" (vp)
+    Full variant space:         10368
+    After settings filtering:   288
+    After built-in stripping:   12
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+    finished in 0.16 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.54s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Lit" pass "ForwardLit" (fp)
+    Full variant space:         3317760
+    After settings filtering:   576
+    After built-in stripping:   24
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+    finished in 0.67 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 8 variants (3.30s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Lit" pass "GBuffer" (vp)
+    Full variant space:         144
+    After settings filtering:   72
+    After built-in stripping:   12
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Lit" pass "DepthOnly" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.05 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Lit" pass "DepthOnly" (fp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.05 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Lit" pass "DepthNormals" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.06 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Lit" pass "DepthNormals" (fp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.05 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Lit" pass "Universal2D" (vp)
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Universal Render Pipeline/Particles/Lit in 0.00s
+    d3d11 (total internal programs: 20, unique: 20)
+Compiling shader "Universal Render Pipeline/Particles/Simple Lit" pass "ForwardLit" (vp)
+    Full variant space:         10368
+    After settings filtering:   288
+    After built-in stripping:   12
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.27s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Simple Lit" pass "ForwardLit" (fp)
+    Full variant space:         829440
+    After settings filtering:   576
+    After built-in stripping:   24
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+    finished in 0.50 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 8 variants (2.66s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Simple Lit" pass "GBuffer" (vp)
+    Full variant space:         432
+    After settings filtering:   72
+    After built-in stripping:   12
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Simple Lit" pass "DepthOnly" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.06 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Simple Lit" pass "DepthOnly" (fp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.04 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Simple Lit" pass "DepthNormals" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.05 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Simple Lit" pass "DepthNormals" (fp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.05 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Simple Lit" pass "Universal2D" (vp)
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Universal Render Pipeline/Particles/Simple Lit in 0.00s
+    d3d11 (total internal programs: 20, unique: 20)
+Compiling shader "Universal Render Pipeline/Particles/Unlit" pass "ForwardLit" (vp)
+    Full variant space:         72
+    After settings filtering:   24
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.07 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Unlit" pass "ForwardLit" (fp)
+    Full variant space:         576
+    After settings filtering:   48
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.06 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 3 variants (0.18s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Unlit" pass "DepthOnly" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.05 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Unlit" pass "DepthOnly" (fp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.04 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Unlit" pass "DepthNormalsOnly" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.05 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Universal Render Pipeline/Particles/Unlit" pass "DepthNormalsOnly" (fp)
+    Full variant space:         12
+    After settings filtering:   6
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.04 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Universal Render Pipeline/Particles/Unlit in 0.00s
+    d3d11 (total internal programs: 14, unique: 14)
+
+***Player size statistics***
+Total compressed size 440.7 KB. Total uncompressed size 1.9 MB.
+Asset Pipeline Refresh (id=029fc57b771c81f42a936f3555c9b30e): Total: 0.018 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 123 unused Assets / (0.6 MB). Loaded Objects now: 3797.
+Memory consumption went from 160.5 MB to 159.9 MB.
+Total: 7.966600 ms (FindLiveObjects: 0.266700 ms CreateObjectMapping: 0.066000 ms MarkObjects: 7.024000 ms  DeleteObjects: 0.608500 ms)
+
+
+***Player size statistics***
+Total compressed size 1.5 KB. Total uncompressed size 4.1 KB.
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 3799.
+Memory consumption went from 157.2 MB to 157.2 MB.
+Total: 6.544600 ms (FindLiveObjects: 0.251400 ms CreateObjectMapping: 0.059700 ms MarkObjects: 6.224700 ms  DeleteObjects: 0.007900 ms)
+
+
+-------------------------------------------------------------------------------
+Bundle Name: earthvfx
+Compressed Size:440.7 kb
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               1.5 mb	 80.4% 
+Meshes                 7.5 kb	 0.4% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                69.3 kb	 3.5% 
+Other Assets           85.9 kb	 4.4% 
+Levels                 0.0 kb	 0.0% 
+File headers           222.6 kb	 11.3% 
+Total User Assets      1.9 mb	 100.0% 
+Complete build size    1.9 mb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 1.3 mb	 69.4% Assets/Textures/crack_sheet.png
+ 85.6 kb	 4.4% Assets/EarthVfx/crack_glow.png
+ 85.6 kb	 4.4% Assets/EarthVfx/ring.png
+ 45.9 kb	 2.3% Assets/EarthVfx/EarthBurst.prefab
+ 30.7 kb	 1.6% Assets/EarthVfx/EarthCrack.prefab
+ 24.6 kb	 1.2% Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesLit.shader
+ 22.3 kb	 1.1% Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesSimpleLit.shader
+ 21.6 kb	 1.1% Assets/EarthVfx/soft.png
+ 21.6 kb	 1.1% Assets/EarthVfx/glow.png
+ 15.8 kb	 0.8% Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlit.shader
+ 3.5 kb	 0.2% Packages/com.unity.render-pipelines.universal/Shaders/Utils/FallbackError.shader
+ 3.2 kb	 0.2% Packages/com.unity.render-pipelines.core/Runtime/RenderPipelineResources/FallbackShader.shader
+ 2.8 kb	 0.1% Assets/EarthVfx/earth_rock_b.asset
+ 2.8 kb	 0.1% Assets/EarthVfx/earth_rock_a.asset
+ 1.8 kb	 0.1% Assets/EarthVfx/earth_spike.asset
+ 1.6 kb	 0.1% Assets/EarthVfx/spark.png
+ 1.3 kb	 0.1% Assets/EarthVfx/earth_rock.mat
+ 1.2 kb	 0.1% Assets/EarthVfx/earth_crack_glow.mat
+ 1.2 kb	 0.1% Assets/EarthVfx/earth_ring.mat
+ 1.2 kb	 0.1% Assets/EarthVfx/earth_flash.mat
+ 1.2 kb	 0.1% Assets/EarthVfx/earth_ember.mat
+ 1.2 kb	 0.1% Assets/EarthVfx/earth_dust.mat
+ 1.2 kb	 0.1% Assets/EarthVfx/earth_crack.mat
+ 1.1 kb	 0.1% AssetBundle Object
+-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
+Bundle Name: Build
+Compressed Size:1.5 kb
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               0.0 kb	 0.0% 
+Meshes                 0.0 kb	 0.0% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                0.0 kb	 0.0% 
+Other Assets           0.2 kb	 4.3% 
+Levels                 0.0 kb	 0.0% 
+File headers           3.9 kb	 95.7% 
+Total User Assets      4.1 kb	 100.0% 
+Complete build size    4.1 kb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 0.1 kb	 2.5% AssetBundle Object
+ 0.1 kb	 1.8% Built-in AssetBundleManifest: AssetBundleManifest
+-------------------------------------------------------------------------------
+[EarthVfx] copied bundle to C:\Users\stefa\Documents\Projects\spell-brigade-element\src\SpellBrigadeElements\Assets
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EarthVfxBuilder:Build () (at Assets/Editor/EarthVfxBuilder.cs:107)
+EarthVfxBuilder:BuildFromCommandLine () (at Assets/Editor/EarthVfxBuilder.cs:41)
+
+(Filename: Assets/Editor/EarthVfxBuilder.cs Line: 107)
+
+[EarthVfx] built C:\Users\stefa\Documents\Projects\spell-brigade-element\unity\EarthVfx\Build\earthvfx.bundle
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EarthVfxBuilder:BuildFromCommandLine () (at Assets/Editor/EarthVfxBuilder.cs:42)
+
+(Filename: Assets/Editor/EarthVfxBuilder.cs Line: 42)
+
+Batchmode quit successfully invoked - shutting down!
+Start importing Assets/Pipeline/URP.asset using Guid(e53f2adad53fc2045bbfe5368d8e0220) (NativeFormatImporter) -> (artifact id: '0bbc21c84f0769fa70b8149d7a40137a') in 0.0029503 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=001a2ff37db398b479778f623b9a3bc9): Total: 0.024 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-stefa-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-stefa channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+abort_threads: Failed aborting id: 000000000000B590, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 000000000000A614, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 000000000000B590, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 000000000000A614, mono_thread_manage will ignore it
+
+debugger-agent: Unable to listen on 4000
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

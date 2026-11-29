@@ -15,6 +15,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 public static class EarthVfxBuilder
 {
@@ -57,6 +58,7 @@ public static class EarthVfxBuilder
     private static string Build()
     {
         if (!AssetDatabase.IsValidFolder(Root)) AssetDatabase.CreateFolder("Assets", "EarthVfx");
+        EnsurePipelineAsset();
 
         // --- textures
         var crackSheet = ImportTexture("Assets/Textures/crack_sheet.png");
@@ -105,6 +107,30 @@ public static class EarthVfxBuilder
             Debug.Log("[EarthVfx] copied bundle to " + modAssets);
         }
         return Path.GetFullPath(final);
+    }
+
+    // URP strips every shader variant from a build when no URP asset is active, which leaves the bundled
+    // particle shaders with zero programs (pink/invisible in game). Make sure one is assigned before building.
+    private static void EnsurePipelineAsset()
+    {
+        const string dir = "Assets/Pipeline";
+        if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets", "Pipeline");
+        var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(dir + "/URP.asset");
+        if (asset == null)
+        {
+            var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            AssetDatabase.CreateAsset(renderer, dir + "/URP_Renderer.asset");
+            asset = UniversalRenderPipelineAsset.Create(renderer);
+            AssetDatabase.CreateAsset(asset, dir + "/URP.asset");
+            AssetDatabase.SaveAssets();
+        }
+        GraphicsSettings.defaultRenderPipeline = asset;
+        for (int i = 0; i < QualitySettings.names.Length; i++)
+        {
+            QualitySettings.SetQualityLevel(i, false);
+            QualitySettings.renderPipeline = asset;
+        }
+        AssetDatabase.SaveAssets();
     }
 
     // =====================================================================================  crack
