@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+
+- Air: a small whirlwind spins under every lifted enemy, from the ground up to the enemy (sage at the bottom, cream at the top), wider for Air + Air. It fades in on the lift and out after the landing. Placeholder art drawn in code (config Visuals.AirWhirlwind).
+
 ## 0.4.2
 
 - Earth-infused spells get their own look. The game picks a prefab per element; Earth now gets a recoloured copy of the plain spell: materials, particle colours, trails, lights and the VFX graphs' colour gradients are moved to a dusty brown, with the golden glow cut way down. Made once per spell, so no cost per cast. Networked prefabs are left alone (a copy would break multiplayer). Config Visuals.SpellLook turns it off.

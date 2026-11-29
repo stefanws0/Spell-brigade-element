@@ -117,6 +117,7 @@ internal static class AirLift
     /// <summary>Raises the airborne models. After the game's own Update, so its animation doesn't undo it.</summary>
     public static void LateUpdate(float now)
     {
+        AirSwirl.Tick(now, Time.deltaTime);
         if (Air.Count == 0) return;
         List<long>? gone = null;
         foreach (var s in Air.All)
@@ -133,6 +134,7 @@ internal static class AirLift
                 var h = Airborne<Info>.HeightOf(s, now);
                 p.Visuals.localPosition = p.BaseLocal + new Vector3(0f, h, 0f);
                 p.Raised = true;
+                AirSwirl.Track(s.Target, p.Enemy.transform.position, h, s.Double, now);
             }
             catch
             {
@@ -152,6 +154,7 @@ internal static class AirLift
     {
         foreach (var s in Air.All) Release(s.Payload);
         Air.Clear();
+        AirSwirl.Clear();
     }
 
     private static void Release(Info? p)

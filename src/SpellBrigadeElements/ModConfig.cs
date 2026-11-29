@@ -24,6 +24,7 @@ internal static class ModConfig
     public static ConfigEntry<float> AirSlamRadius = null!;
     public static ConfigEntry<float> AirSlamDamage = null!;
     public static ConfigEntry<int> AirMaxAirborne = null!;
+    public static ConfigEntry<bool> AirSwirl = null!;
 
     public static ConfigEntry<float> CrackDelay = null!;
     public static ConfigEntry<float> BurstRadius = null!;
@@ -88,6 +89,8 @@ internal static class ModConfig
             new ConfigDescription("Air + Air: slam damage as a share of the hit that triggered it.", new AcceptableValueRange<float>(0f, 10f)));
         AirMaxAirborne = cfg.Bind("Air", "MaxAirborne", 60,
             new ConfigDescription("Most enemies in the air at once.", new AcceptableValueRange<int>(1, 300)));
+
+        AirSwirl = cfg.Bind("Visuals", "AirWhirlwind", true, "A small whirlwind spins under every enemy Air lifts.");
 
         CrackDelay = cfg.Bind("Earth", "CrackDelay", 1.0f,
             new ConfigDescription("Seconds from an Earth hit to its crack's burst.", new AcceptableValueRange<float>(0.1f, 5f)));
