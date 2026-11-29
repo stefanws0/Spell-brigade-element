@@ -9,7 +9,7 @@ using System;
 /// </summary>
 public static class EarthTint
 {
-    private const float Hue = 30f / 360f;      // ochre
+    private const float Hue = 28f / 360f;      // earthy brown
     private const float FireHue = 18f / 360f;  // typical Fire orange-red
 
     public static (byte r, byte g, byte b) Apply(byte r, byte g, byte b)
@@ -31,8 +31,9 @@ public static class EarthTint
         if (d > 0.5f) d -= 1f;
         if (d < -0.5f) d += 1f;
         var nh = Hue + Math.Clamp(d, -0.15f, 0.15f) * 0.25f;
-        var ns = Math.Clamp(s * 0.8f, 0.3f, 0.72f);
-        var nv = v * 0.8f;
+        // low saturation and darker: brown, not dark orange (Stefan, 0.3.2)
+        var ns = Math.Clamp(s * 0.6f, 0.25f, 0.5f);
+        var nv = v * 0.72f;
         var (nr, ng, nb) = HsvToRgb(nh, ns, nv);
         return (To(nr), To(ng), To(nb));
     }

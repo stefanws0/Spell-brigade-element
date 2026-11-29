@@ -120,14 +120,42 @@ internal static class EarthSprites
     // which is exactly how UI Default multiplies colour: no texture copies, so nothing can lose alpha or contrast.
     // The tint is re-applied every frame (the game animates some alphas) and removed the next time the same
     // visualizer shows anything else.
-    private static readonly Color Tint = new(0.80f, 0.56f, 0.34f, 1f);
-    private static readonly Dictionary<IntPtr, List<(Image img, Color orig)>> Tinted = new();
+    // Fire art is saturated orange, and a multiply can't desaturate it (it came out dark orange). So each Fire
+    // sprite is swapped for the game's own neutral twin (same name without "_fire", pale yellow-white) and that is
+    // tinted brown. If no twin exists, the Fire sprite is kept and tinted.
+    private static readonly Color Tint = new(0.72f, 0.50f, 0.32f, 1f);
+    private static readonly Dictionary<IntPtr, List<(Image img, Color orig, Sprite? origSprite)>> Tinted = new();
+    private static Dictionary<string, Sprite>? _neutral;
+
+    private static Sprite? Neutral(string fireName)
+    {
+        if (_neutral == null)
+        {
+            _neutral = new Dictionary<string, Sprite>();
+            foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<Sprite>()))
+            {
+                if (o == null) continue;
+                var n = o.name;
+                if (string.IsNullOrEmpty(n) || n.IndexOf("_fire", StringComparison.OrdinalIgnoreCase) >= 0 || _neutral.ContainsKey(n)) continue;
+                var sp = o.TryCast<Sprite>();
+                if (sp != null) _neutral[n] = sp;
+            }
+        }
+        var i = fireName.IndexOf("_fire", StringComparison.OrdinalIgnoreCase);
+        if (i < 0) return null;
+        var plain = fireName.Remove(i, 5);
+        return _neutral.TryGetValue(plain, out var s) && s != null ? s : null;
+    }
 
     public static void Restore(SpellFrameVisualizer vis)
     {
         if (!Tinted.TryGetValue(vis.Pointer, out var list)) return;
-        foreach (var (img, orig) in list)
-            if (img != null) img.color = new Color(orig.r, orig.g, orig.b, img.color.a);
+        foreach (var (img, orig, origSprite) in list)
+        {
+            if (img == null) continue;
+            if (origSprite != null) img.sprite = origSprite;
+            img.color = new Color(orig.r, orig.g, orig.b, img.color.a);
+        }
         Tinted.Remove(vis.Pointer);
     }
 
@@ -135,7 +163,8 @@ internal static class EarthSprites
     {
         var frame = vis.GetCurrent();
         if (frame == null) return;
-        var list = new List<(Image, Color)>();
+        var list = new List<(Image, Color, Sprite?)>();
+        var swapped = 0;
         foreach (var img in frame.GetComponentsInChildren<Image>(true))
         {
             if (img == null || img.sprite == null) continue;
@@ -149,12 +178,20 @@ internal static class EarthSprites
             if (spriteName.IndexOf("fire", StringComparison.OrdinalIgnoreCase) < 0) continue;
             if (spriteName.StartsWith("ui_spell_slot_fire", StringComparison.OrdinalIgnoreCase)) continue; // dark disc
             var c = img.color;
-            list.Add((img, c));
+            var neutral = Neutral(spriteName);
+            Sprite? before = null;
+            if (neutral != null)
+            {
+                before = img.sprite;
+                img.sprite = neutral;
+                swapped++;
+            }
+            list.Add((img, c, before));
             img.color = new Color(c.r * Tint.r, c.g * Tint.g, c.b * Tint.b, c.a);
         }
         if (list.Count > 0) Tinted[vis.Pointer] = list;
         if (_paintLogs < 4 && ModConfig.VerboseLog.Value)
-            ModLog.Info($"Painted Earth frame '{Path(vis.transform)}': {list.Count} image(s) tinted. Colour space {QualitySettings.activeColorSpace}.");
+            ModLog.Info($"Painted Earth frame '{Path(vis.transform)}': {list.Count} image(s) tinted, {swapped} on the neutral art. Colour space {QualitySettings.activeColorSpace}.");
         _paintLogs++;
     }
 
@@ -163,7 +200,7 @@ internal static class EarthSprites
     {
         if (Tinted.Count == 0) return;
         foreach (var list in Tinted.Values)
-            foreach (var (img, orig) in list)
+            foreach (var (img, orig, _) in list)
             {
                 if (img == null) continue;
                 var c = img.color;

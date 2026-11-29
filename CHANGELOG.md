@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Fixed the Unity Earth effects never loading (since 0.3.0): AssetBundle.LoadFromMemory's temporary IL2CPP array was garbage collected before Unity read it. The bundle is now written to BepInEx/cache/SpellBrigadeElements and loaded from that file, so the forming crack and tip rocks from 0.3.2 actually show.
+- Earth HUD icon and frames are brown instead of dark orange: the Fire sprites are swapped for the game's own neutral twins and tinted, since a tint can't desaturate the Fire art. Element icon copies use a darker, less saturated brown too.
+
 ## 0.3.2
 
 - Earth cracks now form: the game's own crack is drawn outward from the centre with an uneven, hot ochre front, instead of popping in. Six variants, each with its own front, turn and mirror (built at runtime from the game's texture).

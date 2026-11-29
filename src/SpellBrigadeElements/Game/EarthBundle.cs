@@ -45,9 +45,16 @@ internal static class EarthBundle
             using var ms = new MemoryStream();
             s.CopyTo(ms);
             _bytes = ms.ToArray();
-            ModLog.Step("Effects: AssetBundle.LoadFromMemory");
-            _bundle = AssetBundle.LoadFromMemory(_bytes);
-            if (_bundle == null) throw new InvalidDataException("AssetBundle.LoadFromMemory returned null (Unity version mismatch?)");
+            // LoadFromMemory hands the bytes over as a temporary IL2CPP array, which the game's GC collected before
+            // Unity could read it (ObjectCollectedException). Loading from a file avoids the array entirely.
+            var dir = Path.Combine(BepInEx.Paths.CachePath, "SpellBrigadeElements");
+            Directory.CreateDirectory(dir);
+            var cacheFile = Path.Combine(dir, "earthvfx.bundle");
+            if (!File.Exists(cacheFile) || new FileInfo(cacheFile).Length != _bytes.Length || !SameBytes(cacheFile, _bytes))
+                File.WriteAllBytes(cacheFile, _bytes);
+            ModLog.Step($"Effects: AssetBundle.LoadFromFile {cacheFile}");
+            _bundle = AssetBundle.LoadFromFile(cacheFile);
+            if (_bundle == null) throw new InvalidDataException("AssetBundle.LoadFromFile returned null (Unity version mismatch?)");
             _bundle.hideFlags = HideFlags.DontUnloadUnusedAsset;
             ModLog.Step("Effects: listing bundle assets");
             var names = _bundle.GetAllAssetNames();
@@ -69,6 +76,14 @@ internal static class EarthBundle
             ModLog.Warn($"Effects: Unity effect bundle failed; using the rendered animations. {ex}");
         }
         return Ready;
+    }
+
+    private static bool SameBytes(string file, byte[] bytes)
+    {
+        var have = File.ReadAllBytes(file);
+        if (have.Length != bytes.Length) return false;
+        for (var i = 0; i < have.Length; i++) if (have[i] != bytes[i]) return false;
+        return true;
     }
 
     // Assets are fetched on every spawn instead of cached: a cached wrapper can outlive its IL2CPP object.
