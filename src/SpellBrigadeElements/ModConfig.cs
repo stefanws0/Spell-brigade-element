@@ -25,6 +25,8 @@ internal static class ModConfig
     public static ConfigEntry<float> AirSlamDamage = null!;
     public static ConfigEntry<int> AirMaxAirborne = null!;
     public static ConfigEntry<bool> AirSwirl = null!;
+    public static ConfigEntry<bool> AirGameTornado = null!;
+    public static ConfigEntry<float> AirTornadoScale = null!;
 
     public static ConfigEntry<float> CrackDelay = null!;
     public static ConfigEntry<float> BurstRadius = null!;
@@ -91,6 +93,10 @@ internal static class ModConfig
             new ConfigDescription("Most enemies in the air at once.", new AcceptableValueRange<int>(1, 300)));
 
         AirSwirl = cfg.Bind("Visuals", "AirWhirlwind", true, "A small whirlwind spins under every enemy Air lifts.");
+        AirGameTornado = cfg.Bind("Visuals", "AirGameTornado", true,
+            "The whirlwind is a small copy of the game's own map tornado (falls back to a drawn one if the game's isn't loaded).");
+        AirTornadoScale = cfg.Bind("Visuals", "AirTornadoScale", 1f,
+            new ConfigDescription("Size of the game-tornado whirlwind (1 = reaches the enemy at the top of the lift).", new AcceptableValueRange<float>(0.2f, 4f)));
 
         CrackDelay = cfg.Bind("Earth", "CrackDelay", 1.0f,
             new ConfigDescription("Seconds from an Earth hit to its crack's burst.", new AcceptableValueRange<float>(0.1f, 5f)));

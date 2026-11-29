@@ -7,8 +7,9 @@ using UnityEngine;
 /// <summary>
 /// The little whirlwind under a lifted enemy: a funnel of flat, spinning wind streaks (sage at the bottom, cream at the
 /// top) from the ground up to the enemy, narrow at the ground and wide under the enemy. It fades in on the lift and out
-/// after the landing. Plain SpriteRenderers lying flat (the game's tilted camera makes them read as ellipses), pooled,
-/// texture drawn in code. Placeholder until Air has real art.
+/// after the landing. Uses a small copy of the game's own map tornado (<see cref="TornadoArt"/>) when it's loaded;
+/// otherwise plain SpriteRenderers lying flat (the game's tilted camera makes them read as ellipses), pooled, texture
+/// drawn in code.
 /// </summary>
 internal static class AirSwirl
 {
@@ -23,6 +24,7 @@ internal static class AirSwirl
     {
         public GameObject Go = null!;
         public readonly SpriteRenderer[] R = new SpriteRenderer[Rings];
+        public GameObject? Tornado;
         public long Key;
         public bool Active;
         public float Born;
@@ -81,6 +83,17 @@ internal static class AirSwirl
                 }
 
                 var alpha = Mathf.Clamp01((now - f.Born) / FadeIn) * (gone > 0.05f ? 1f - gone / FadeOut : 1f);
+                if (f.Tornado != null)
+                {
+                    // the game's tornado: tall enough to reach the enemy at the top of the lift, grows in and shrinks out
+                    var want = (ModConfig.AirLiftHeight.Value + 0.6f) * (f.Big ? 1.25f : 1f) * ModConfig.AirTornadoScale.Value;
+                    var scale = want / Mathf.Max(0.1f, TornadoArt.NaturalHeight) * (0.3f + 0.7f * alpha);
+                    var tt = f.Tornado.transform;
+                    tt.position = f.Ground;
+                    tt.localScale = new Vector3(scale, scale, scale);
+                    continue;
+                }
+
                 f.Spin += dt * 720f;
                 var top = Mathf.Max(0.35f, f.Height + 0.25f);
                 var width = f.Big ? 1.35f : 1f;
@@ -123,20 +136,27 @@ internal static class AirSwirl
     {
         _streak ??= BuildStreak(128);
         Funnel? f = null;
+        if (_root == null)
+        {
+            _root = new GameObject("SpellBrigadeElements.Air");
+            UnityEngine.Object.DontDestroyOnLoad(_root);
+        }
+
+        var template = ModConfig.AirGameTornado.Value ? TornadoArt.Template(_root.transform, now) : null;
         foreach (var p in Pool)
-            if (!p.Active && p.Go != null) { f = p; break; }
+            if (!p.Active && p.Go != null && (p.Tornado != null) == (template != null)) { f = p; break; }
 
         if (f == null)
         {
             if (Pool.Count >= Cap) return null;
-            if (_root == null)
-            {
-                _root = new GameObject("SpellBrigadeElements.Air");
-                UnityEngine.Object.DontDestroyOnLoad(_root);
-            }
-
             f = new Funnel { Go = new GameObject("AirSwirl") };
             f.Go.transform.SetParent(_root.transform, false);
+            if (template != null)
+            {
+                f.Tornado = UnityEngine.Object.Instantiate(template, f.Go.transform, false);
+                f.Tornado.SetActive(true);
+            }
+            else
             for (var i = 0; i < Rings; i++)
             {
                 var ring = new GameObject("AirSwirlRing");
@@ -158,6 +178,12 @@ internal static class AirSwirl
         f.LastSeen = now;
         f.Spin = (float)(Rnd.NextDouble() * 360.0);
         f.Go.SetActive(true);
+        if (f.Tornado != null)
+        {
+            f.Tornado.transform.localScale = Vector3.zero;
+            TornadoArt.Play(f.Tornado);
+        }
+
         return f;
     }
 

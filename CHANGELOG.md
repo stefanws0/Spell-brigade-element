@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- Air's whirlwind is now a small copy of the game's own map tornado (the uninfused "Tornado_Default" visual from the fire level's tornado), sized to reach the lifted enemy; it grows in on the lift and shrinks after the landing. Only the visual is copied, never the networked tornado. If the game's tornado isn't loaded, the drawn whirlwind from 0.4.3 is used (config Visuals.AirGameTornado, Visuals.AirTornadoScale).
+
 ## 0.4.3
 
 - Air: a small whirlwind spins under every lifted enemy, from the ground up to the enemy (sage at the bottom, cream at the top), wider for Air + Air. It fades in on the lift and out after the landing. Placeholder art drawn in code (config Visuals.AirWhirlwind).
