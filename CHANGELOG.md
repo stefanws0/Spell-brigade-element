@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Earth crack and burst are now real Unity particle effects (built with the game's Unity 6000.0.74f1 from unity/EarthVfx): glowing cracks with rising embers and hopping pebbles, then a flash, sand shockwave, rock spikes punching up, tumbling rock chunks, dust clouds and embers.
+- The Blender animations stay as a fallback (config Visuals.UnityEffects = false).
+
 ## 0.2.2
 
 - Earth spell frames only recolour the Fire-specific art; shared overlays (orb, glow, level badge) keep their normal look, which made the HUD and upgrade-card icons look washed out.
