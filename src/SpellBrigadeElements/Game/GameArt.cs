@@ -92,6 +92,8 @@ internal static class GameArt
                 if (name == "Split") main.startColor = CrackColor;
             }
         }
+        if (_crackLogs++ < 3)
+            ModLog.Info($"Crack: {(variant == null ? "plain game crack (reveal unavailable)" : $"forming crack, {variant.Tips.Length} tip(s)")}, tip rocks {(TipSpikes ? "on" : "off")}, rock material {(BrownRock() == null ? "-" : BrownRock()!.name)}.");
         if (variant != null && TipSpikes)
         {
             var d = Mathf.Max(0.2f, delay);
@@ -102,6 +104,7 @@ internal static class GameArt
     }
 
     private static Material? _brownRock;
+    private static int _crackLogs;
 
     // The game's rock material, copied once and warmed to Earth brown.
     private static Material? BrownRock()

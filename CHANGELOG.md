@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- The real reason the Unity Earth effects never showed: the mod was compiled against an outdated copy of the game's generated interop (from before the latest game update). Calls into Unity's AssetBundle API hit methods that no longer exist in the current interop (MissingMethodException), so the effects always fell back. Now built against the current interop.
+- Debug.SelfTest (on): 10 s after start the mod loads the effects, spawns a crack and burst out of sight and logs PASSED or FAILED with what loaded.
+
 ## 0.3.3
 
 - Fixed the Unity Earth effects never loading (since 0.3.0): AssetBundle.LoadFromMemory's temporary IL2CPP array was garbage collected before Unity read it. The bundle is now written to BepInEx/cache/SpellBrigadeElements and loaded from that file, so the forming crack and tip rocks from 0.3.2 actually show.

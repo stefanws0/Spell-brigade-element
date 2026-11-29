@@ -21,6 +21,7 @@ internal static class EarthSpikes
     }
 
     private static readonly List<Spike> Live = new();
+    public static int LiveCount => Live.Count;
     private static readonly System.Random Rnd = new();
     private const int MaxSpikesPerCrack = 6;
     private const int MaxLive = 60;

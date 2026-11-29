@@ -31,6 +31,7 @@ internal static class ModConfig
     public static ConfigEntry<bool> CrackSpikes = null!;
     public static ConfigEntry<bool> TestHotkeys = null!;
     public static ConfigEntry<bool> DumpSprites = null!;
+    public static ConfigEntry<bool> SelfTest = null!;
     public static ConfigEntry<bool> VerboseLog = null!;
 
     public static void Init(ConfigFile cfg)
@@ -73,6 +74,7 @@ internal static class ModConfig
         AnimatedArt = cfg.Bind("Visuals", "AnimatedArt", true, "Use the rendered crack and burst animations. Off = the simple flat decals.");
         CrackSpikes = cfg.Bind("Visuals", "CrackSpikes", true, "Rocks punch up at the ends of each Earth crack as it spreads (instead of spikes in the burst).");
         LiveDust = cfg.Bind("Visuals", "LiveDust", true, "Sand puffs and pebbles fly out of each burst.");
+        SelfTest = cfg.Bind("Debug", "SelfTest", true, "10 s after start, load the Earth effects, spawn a crack and burst out of sight and log whether everything loaded.");
         DumpSprites = cfg.Bind("Debug", "DumpSprites", true, "Write the brown Earth sprite copies (and their Fire sources) as PNGs to BepInEx/SpellBrigadeElements-debug.");
         TestHotkeys = cfg.Bind("Debug", "TestHotkeys", true,
             "Ctrl+E infuses one of your spells with Earth (solo or host, in a mission). Ctrl+Shift+E logs the game's element table.");

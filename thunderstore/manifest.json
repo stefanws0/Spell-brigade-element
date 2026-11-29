@@ -1,6 +1,6 @@
 {
   "name": "Elements",
-  "version_number": "0.3.3",
+  "version_number": "0.3.4",
   "website_url": "https://github.com/stefanws0/Spell-brigade-element",
   "description": "New elements for spell infusions. Adds Earth: hits crack the ground, then burst, and give you armor.",
   "dependencies": [

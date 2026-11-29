@@ -225,6 +225,8 @@ internal static class Visuals
         }
     }
 
+    public static bool SelfTestLoad() => EnsureRoot() && EarthBundle.Ready;
+
     private static bool EnsureRoot()
     {
         if (_broken) return false;
