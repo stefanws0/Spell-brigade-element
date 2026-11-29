@@ -68,9 +68,9 @@ internal static class Hooks
         Patch("hex", typeof(ThemeResource), nameof(ThemeResource.GetElementHexadecimal),
             new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(HexPostfix));
         // Spells pick their prefab per element; an unknown element throws and the spell never spawns.
-        // Earth spells use the plain (uninfused) prefab; their damage still carries Earth.
+        // New-element spells use a recoloured copy of the plain (uninfused) prefab; their damage still carries the element.
         Patch("prefab", typeof(SpellPrefabContainer), nameof(SpellPrefabContainer.GetPrefab),
-            new[] { typeof(ElementType) }, prefix: nameof(PlainPrefix));
+            new[] { typeof(ElementType) }, prefix: nameof(PlainPrefix), postfix: nameof(PrefabPostfix));
         Patch("line-prefab", typeof(ElectricityDistributor), nameof(ElectricityDistributor.GetLinePrefab),
             new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
         Patch("strike-fx", typeof(LightningStrikeVisualizer), nameof(LightningStrikeVisualizer.PlayEffect),
@@ -231,9 +231,24 @@ internal static class Hooks
         if (Elements.IsNew(elementType)) elementType = Elements.StandIn(elementType);
     }
 
-    private static void PlainPrefix(ref ElementType element)
+    private static void PlainPrefix(ref ElementType element, out ElementType __state)
     {
+        __state = element;
         if (Elements.IsNew(element)) element = ElementType.None;
+    }
+
+    private static void PrefabPostfix(ref GameObject __result, ElementType __state)
+    {
+        if (__result == null || !Elements.IsNew(__state)) return;
+        try
+        {
+            var palette = ElementLook.PaletteFor(__state);
+            if (palette != null) __result = ElementLook.Variant(__result, palette);
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"Spell look: {ex.Message}");
+        }
     }
 
     private static bool SkipForNewPrefix(ElementType element) => !Elements.IsNew(element);

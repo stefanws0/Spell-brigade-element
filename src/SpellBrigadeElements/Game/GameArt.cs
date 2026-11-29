@@ -119,9 +119,10 @@ internal static class GameArt
         var tint = new Color(1.18f, 0.92f, 0.64f, 1f);
         foreach (var prop in new[] { "_BaseColor", "_Color", "_MainColor", "_Tint" })
         {
-            if (!m.HasProperty(prop)) continue;
-            var c = m.GetColor(prop);
-            m.SetColor(prop, new Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a));
+            var id = Ids.Of(prop);
+            if (!m.HasProperty(id)) continue;
+            var c = m.GetColor(id);
+            m.SetColor(id, new Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a));
             ModLog.Info($"Game art: Earth rocks use '{_rockMat.name}' (shader '{m.shader.name}'), tinted via {prop}.");
             break;
         }
@@ -186,7 +187,8 @@ internal static class GameArt
     {
         var m = r.material; // per-instance copy of the bundle material
         m.mainTexture = t;
-        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", t);
+        var baseMap = Ids.Of("_BaseMap");
+        if (m.HasProperty(baseMap)) m.SetTexture(baseMap, t);
     }
 
     private static Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<Mesh> Shuffled(Mesh[] src)

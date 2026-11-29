@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2
+
+- Earth-infused spells get their own look. The game picks a prefab per element; Earth now gets a recoloured copy of the plain spell: materials, particle colours, trails, lights and the VFX graphs' colour gradients are moved to a dusty brown, with the golden glow cut way down. Made once per spell, so no cost per cast. Networked prefabs are left alone (a copy would break multiplayer). Config Visuals.SpellLook turns it off.
+- Built to be shared: Air can get its own spell look by adding a palette (ElementLook.PaletteFor).
+- Shader property ids are now looked up through the native call directly (the game's interop can't pass strings), also for the Earth rock tint.
+- Self-test also builds an Earth spell copy, spawns it out of sight and checks its colours came out brown.
+
 ## 0.4.1
 
 - Test hotkeys: Ctrl+Q (Air) now works when every spell already has an element. A spell with Earth is switched to Air, and Ctrl+E switches an Air spell back to Earth. Before, a one-spell run with Earth on it couldn't get Air at all ("no spell can take Air").

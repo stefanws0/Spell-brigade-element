@@ -1,0 +1,340 @@
+namespace SpellBrigadeElements.Game;
+
+using System;
+using System.Collections.Generic;
+using Il2CppInterop.Runtime.Injection;
+using SpellBrigadeElements.Core;
+using UnityEngine;
+using UnityEngine.VFX;
+using Object = UnityEngine.Object;
+
+/// <summary>
+/// Gives spells cast with a new element their own colours. The game picks a prefab per element
+/// (<c>SpellPrefabContainer.GetPrefab</c>); for a new element we hand back a recoloured copy of the plain prefab
+/// instead: its materials, particle colours, trails, lights and VFX graph colours mapped into the element's palette.
+/// Copies are made once per prefab and kept under a hidden, inactive holder so they never run themselves.
+/// Air can join by returning a palette from <see cref="PaletteFor"/>.
+/// </summary>
+internal static class ElementLook
+{
+    public delegate (float r, float g, float b) ColorMap(float r, float g, float b);
+
+    public sealed class Palette
+    {
+        public string Name = "";
+        public ColorMap Map = null!;
+        public Func<float, float, float, bool> IsMapped = null!;
+    }
+
+    private static readonly Palette EarthPalette = new() { Name = "Earth", Map = ElementPalette.Earth, IsMapped = ElementPalette.IsEarth };
+
+    public static Palette? PaletteFor(ElementType e)
+    {
+        if (!ModConfig.SpellLook.Value) return null;
+        if (Elements.IsEarth(e)) return EarthPalette;
+        return null; // Air: add a palette here
+    }
+
+    private static readonly Dictionary<string, Palette> BySuffix = new();
+    private static readonly Dictionary<(IntPtr, string), GameObject?> Cache = new();
+    private static readonly Dictionary<(IntPtr, string), Material> Materials = new();
+    private static GameObject? _holder;
+    private static bool _registered;
+    private static int _logs;
+
+    public static int Built { get; private set; }
+    public static int Skipped { get; private set; }
+
+    /// <summary>The recoloured copy of <paramref name="prefab"/>, or the prefab itself if it can't be copied safely.</summary>
+    public static GameObject Variant(GameObject prefab, Palette p)
+    {
+        if (prefab == null) return prefab!;
+        var key = (prefab.Pointer, p.Name);
+        if (Cache.TryGetValue(key, out var made)) return made != null ? made : prefab;
+        GameObject? copy = null;
+        try
+        {
+            copy = Make(prefab, p);
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"Spell look: couldn't recolour '{prefab.name}' for {p.Name} ({ex.GetType().Name}: {ex.Message}); it keeps the plain look.");
+        }
+        Cache[key] = copy;
+        return copy != null ? copy : prefab;
+    }
+
+    private static GameObject? Make(GameObject prefab, Palette p)
+    {
+        // A networked prefab has to be registered with the network by its id; a copy would break multiplayer.
+        foreach (var c in prefab.GetComponentsInChildren<Component>(true))
+        {
+            if (c == null) continue;
+            var t = c.GetIl2CppType().Name;
+            if (t.Contains("NetworkObject"))
+            {
+                Skipped++;
+                ModLog.Info($"Spell look: '{prefab.name}' is networked ({t}); it keeps the plain look.");
+                return null;
+            }
+        }
+
+        Register();
+        if (_holder == null)
+        {
+            _holder = new GameObject("SpellBrigadeElements_SpellLooks");
+            _holder.SetActive(false);
+            Object.DontDestroyOnLoad(_holder);
+            _holder.hideFlags = HideFlags.HideAndDontSave;
+        }
+
+        var copy = Object.Instantiate(prefab, _holder.transform);
+        copy.name = prefab.name + "_" + p.Name;
+        BySuffix["_" + p.Name] = p;
+        var n = Restyle(copy, p);
+        if (_registered) copy.AddComponent<LookApplier>();
+        Built++;
+        if (_logs++ < 8)
+            ModLog.Info($"Spell look: made '{copy.name}' ({n.materials} material(s), {n.particles} particle system(s), {n.vfx} VFX colour(s), {n.other} trail/light/sprite).");
+        return copy;
+    }
+
+    private static void Register()
+    {
+        if (_registered) return;
+        try
+        {
+            if (!ClassInjector.IsTypeRegisteredInIl2Cpp<LookApplier>()) ClassInjector.RegisterTypeInIl2Cpp<LookApplier>();
+            _registered = true;
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"Spell look: couldn't register the VFX helper ({ex.Message}); VFX colours rely on the copy only.");
+        }
+    }
+
+    public struct Counts
+    {
+        public int materials, particles, vfx, other;
+    }
+
+    public static Counts Restyle(GameObject root, Palette p)
+    {
+        var n = new Counts();
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            var mats = r.sharedMaterials;
+            var changed = false;
+            for (var i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                if (m == null) continue;
+                mats[i] = MaterialFor(m, p);
+                changed = true;
+                n.materials++;
+            }
+            if (changed) r.sharedMaterials = mats;
+
+            var tr = r.TryCast<TrailRenderer>();
+            if (tr != null) { tr.colorGradient = Map(tr.colorGradient, p); n.other++; }
+            var lr = r.TryCast<LineRenderer>();
+            if (lr != null) { lr.colorGradient = Map(lr.colorGradient, p); n.other++; }
+            var sr = r.TryCast<SpriteRenderer>();
+            if (sr != null) { sr.color = Map(sr.color, p); n.other++; }
+        }
+
+        foreach (var ps in root.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = ps.main;
+            main.startColor = Map(main.startColor, p);
+            var col = ps.colorOverLifetime;
+            if (col.enabled) col.color = Map(col.color, p);
+            var trails = ps.trails;
+            if (trails.enabled) trails.colorOverLifetime = Map(trails.colorOverLifetime, p);
+            n.particles++;
+        }
+
+        foreach (var l in root.GetComponentsInChildren<Light>(true))
+        {
+            l.color = Map(l.color, p);
+            n.other++;
+        }
+
+        foreach (var v in root.GetComponentsInChildren<VisualEffect>(true))
+            n.vfx += RestyleVfx(v, p);
+        return n;
+    }
+
+    // Colour-like exposed properties across every VFX graph in the game (read from the game's assets).
+    private static readonly string[] VfxGradients =
+    {
+        "Gradient", "ColorOverLifeTime", "ExplosionColorOverLifeTime", "FloorColorOverLifeTIme", "FloorColorOverLifeTime",
+        "CoreGradient", "InnerGradient", "OuterGradient", "RockEmmisionOverLifeTime", "Smoke ColorOverLifeTime",
+        "TeleGraphColor",
+    };
+
+    private static readonly string[] VfxColors =
+    {
+        "Color", "Color 2", "FireColor1", "FireColor2", "DoubleFireColor1", "DoubleFireColor2", "FloorColor", "FloorColor 2",
+        "ColorBlend", "ColorRim", "ElementalColorBright", "ElementalColorDark", "SparksColor", "AcidColor", "AcidDoubleColor",
+        "Emmision",
+    };
+
+    private static int[]? _gradIds, _colIds;
+
+    public static int RestyleVfx(VisualEffect v, Palette p)
+    {
+        _gradIds ??= Array.ConvertAll(VfxGradients, Ids.Of);
+        _colIds ??= Array.ConvertAll(VfxColors, Ids.Of);
+        var n = 0;
+        foreach (var id in _gradIds)
+        {
+            if (!v.HasGradient(id)) continue;
+            var g = v.GetGradient(id);
+            if (g == null) continue;
+            v.SetGradient(id, Map(g, p));
+            n++;
+        }
+        foreach (var id in _colIds)
+        {
+            if (!v.HasVector4(id)) continue;
+            var c = v.GetVector4(id);
+            var (r, g, b) = p.Map(c.x, c.y, c.z);
+            v.SetVector4(id, new Vector4(r, g, b, c.w));
+            n++;
+        }
+        return n;
+    }
+
+    private static readonly string[] MatColors =
+        { "_BaseColor", "_Color", "_MainColor", "_TintColor", "_Tint", "_EmissionColor", "_EmissiveColor", "_ColorTint" };
+
+    private static int[]? _matIds;
+
+    private static Material MaterialFor(Material src, Palette p)
+    {
+        var key = (src.Pointer, p.Name);
+        if (Materials.TryGetValue(key, out var m) && m != null) return m;
+        m = new Material(src) { name = src.name + "_" + p.Name };
+        _matIds ??= Array.ConvertAll(MatColors, Ids.Of);
+        foreach (var id in _matIds)
+        {
+            if (!m.HasProperty(id)) continue;
+            m.SetColor(id, Map(m.GetColor(id), p));
+        }
+        m.hideFlags = HideFlags.DontUnloadUnusedAsset;
+        Materials[key] = m;
+        return m;
+    }
+
+    public static Color Map(Color c, Palette p)
+    {
+        var (r, g, b) = p.Map(c.r, c.g, c.b);
+        return new Color(r, g, b, c.a);
+    }
+
+    public static Gradient Map(Gradient src, Palette p)
+    {
+        var keys = src.colorKeys;
+        var outKeys = new GradientColorKey[keys.Length];
+        for (var i = 0; i < keys.Length; i++)
+            outKeys[i] = new GradientColorKey(Map(keys[i].color, p), keys[i].time);
+        var alphas = src.alphaKeys;
+        var outAlphas = new GradientAlphaKey[alphas.Length];
+        for (var i = 0; i < alphas.Length; i++) outAlphas[i] = alphas[i];
+        var g = new Gradient { mode = src.mode };
+        g.SetKeys(outKeys, outAlphas);
+        return g;
+    }
+
+    // The interop only keeps MinMaxGradient's colour constructor, so the other modes are filled in through setters.
+    public static ParticleSystem.MinMaxGradient Map(ParticleSystem.MinMaxGradient src, Palette p)
+    {
+        var mode = src.mode;
+        var o = new ParticleSystem.MinMaxGradient(Map(src.color, p));
+        switch (mode)
+        {
+            case ParticleSystemGradientMode.Color:
+                break;
+            case ParticleSystemGradientMode.TwoColors:
+                o.colorMin = Map(src.colorMin, p);
+                o.colorMax = Map(src.colorMax, p);
+                break;
+            case ParticleSystemGradientMode.Gradient:
+            case ParticleSystemGradientMode.RandomColor:
+                if (src.gradient != null) o.gradient = Map(src.gradient, p);
+                break;
+            case ParticleSystemGradientMode.TwoGradients:
+                if (src.gradientMin != null) o.gradientMin = Map(src.gradientMin, p);
+                if (src.gradientMax != null) o.gradientMax = Map(src.gradientMax, p);
+                break;
+            default:
+                return src;
+        }
+        o.mode = mode;
+        return o;
+    }
+
+    /// <summary>Re-applies the VFX graph colours when a spell copy is spawned, in case the graph resets them.</summary>
+    public static void ApplyOnSpawn(GameObject go)
+    {
+        var name = go.name;
+        foreach (var kv in BySuffix)
+        {
+            if (!name.Contains(kv.Key)) continue;
+            foreach (var v in go.GetComponentsInChildren<VisualEffect>(true))
+                RestyleVfxFromAsset(v, kv.Value);
+            return;
+        }
+    }
+
+    // A spawned instance already carries the mapped colours if Unity copied them; mapping again would darken them
+    // further, so only gradients that still hold an unmapped colour are mapped.
+    private static void RestyleVfxFromAsset(VisualEffect v, Palette p)
+    {
+        _gradIds ??= Array.ConvertAll(VfxGradients, Ids.Of);
+        foreach (var id in _gradIds)
+        {
+            if (!v.HasGradient(id)) continue;
+            var g = v.GetGradient(id);
+            if (g == null || !LooksUnmapped(g, p)) continue;
+            v.SetGradient(id, Map(g, p));
+            ApplierFixes++;
+        }
+    }
+
+    public static int ApplierFixes;
+
+    // Earth colours all sit on one hue with capped saturation; a key that doesn't was never mapped.
+    private static bool LooksUnmapped(Gradient g, Palette p)
+    {
+        foreach (var k in g.colorKeys)
+            if (!p.IsMapped(k.color.r, k.color.g, k.color.b)) return true;
+        return false;
+    }
+
+    public static void Clear()
+    {
+        Cache.Clear();
+    }
+}
+
+/// <summary>Sits on each recoloured spell copy; when a copy is spawned it makes sure the VFX colours stuck.</summary>
+public class LookApplier : MonoBehaviour
+{
+    public LookApplier(IntPtr ptr) : base(ptr)
+    {
+    }
+
+    public void OnEnable()
+    {
+        try
+        {
+            ElementLook.ApplyOnSpawn(gameObject);
+        }
+        catch (Exception)
+        {
+            // never break a spell over its colours
+        }
+    }
+}

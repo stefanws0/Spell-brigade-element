@@ -41,9 +41,95 @@ internal static class SelfTest
         Report("crack", crack);
         Report("burst", burst);
         ModLog.Info($"Self-test: {EarthSpikes.LiveCount} tip rock(s) queued.");
-        ModLog.Info(crack != null && burst != null
-            ? "Self-test: PASSED, the new Earth effects load and spawn."
-            : "Self-test: FAILED, a prefab didn't spawn.");
+        var look = SpellLook();
+        ModLog.Info(crack != null && burst != null && look
+            ? "Self-test: PASSED, the new Earth effects load and spawn, and Earth spells get their brown look."
+            : "Self-test: FAILED, see the lines above.");
+    }
+
+    // Builds an Earth copy of a spell prefab (the clap, if it's loaded yet, plus a made-up one that has every kind
+    // of coloured part), spawns it out of sight and checks the colours are brown on the spawned spell.
+    private static bool SpellLook()
+    {
+        if (!ModConfig.SpellLook.Value)
+        {
+            ModLog.Info("Self-test: spell look is off in the config.");
+            return true;
+        }
+        var palette = ElementLook.PaletteFor(Elements.Earth)!;
+        var ok = true;
+
+        var probe = new GameObject("SelfTestSpell");
+        probe.SetActive(false);
+        var ps = probe.AddComponent<ParticleSystem>();
+        var main = ps.main;
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(6f, 5f, 0.6f, 1f));
+        var col = ps.colorOverLifetime;
+        col.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.85f, 0.1f), 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        var mg = new ParticleSystem.MinMaxGradient(Color.white) { gradient = g, mode = ParticleSystemGradientMode.Gradient };
+        col.color = mg;
+        var lightGo = new GameObject("Light");
+        lightGo.transform.SetParent(probe.transform, false);
+        lightGo.AddComponent<Light>().color = new Color(1f, 0.8f, 0.2f);
+        var vfxGo = new GameObject("Vfx");
+        vfxGo.transform.SetParent(probe.transform, false);
+        vfxGo.AddComponent<UnityEngine.VFX.VisualEffect>();
+        ok &= CheckSpell(probe, palette);
+        Object.Destroy(probe);
+
+        GameObject? clap = null;
+        foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            if (go != null && go.name == "Clap_Default" && go.transform.parent == null) { clap = go; break; }
+        if (clap == null) ModLog.Info("Self-test: the clap spell isn't loaded in the menu, so only the made-up spell was checked.");
+        else ok &= CheckSpell(clap, palette);
+        return ok;
+    }
+
+    private static bool CheckSpell(GameObject prefab, ElementLook.Palette palette)
+    {
+        var copy = ElementLook.Variant(prefab, palette);
+        if (copy == prefab)
+        {
+            ModLog.Warn($"Self-test: no Earth copy of '{prefab.name}' was made.");
+            return false;
+        }
+        var live = Object.Instantiate(copy, new Vector3(0f, -520f, 0f), Quaternion.identity);
+        try
+        {
+            var brown = 0;
+            var notBrown = 0;
+            foreach (var p in live.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var c = p.main.startColor;
+                var sample = c.mode == ParticleSystemGradientMode.Color || c.mode == ParticleSystemGradientMode.TwoColors
+                    ? c.mode == ParticleSystemGradientMode.Color ? c.color : c.colorMax
+                    : c.gradient != null ? c.gradient.Evaluate(0f) : c.color;
+                if (Core.ElementPalette.IsEarth(sample.r, sample.g, sample.b)) brown++; else notBrown++;
+            }
+            var vfx = 0;
+            var vfxBrown = 0;
+            foreach (var v in live.GetComponentsInChildren<UnityEngine.VFX.VisualEffect>(true))
+            {
+                var id = Ids.Of("ColorOverLifeTime");
+                if (!v.HasGradient(id)) continue;
+                vfx++;
+                var k = v.GetGradient(id).colorKeys;
+                var all = true;
+                foreach (var key in k) all &= Core.ElementPalette.IsEarth(key.color.r, key.color.g, key.color.b);
+                if (all) vfxBrown++;
+            }
+            var helper = live.GetComponent<LookApplier>() != null;
+            ModLog.Info($"Self-test: spell '{live.name}': {brown} brown / {notBrown} other particle start colour(s), " +
+                        $"VFX colour-over-life brown on {vfxBrown}/{vfx}, helper {(helper ? "on" : "missing")}, re-applied {ElementLook.ApplierFixes}.");
+            return notBrown == 0 && vfxBrown == vfx;
+        }
+        finally
+        {
+            Object.Destroy(live);
+        }
     }
 
     private static void Report(string what, GameObject? go)
