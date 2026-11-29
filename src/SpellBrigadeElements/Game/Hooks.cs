@@ -95,6 +95,10 @@ internal static class Hooks
             new[] { typeof(StoreItem), typeof(int), typeof(IProvideSpellInformation) }, prefix: nameof(CardSetupPrefix), postfix: nameof(CardSetupPostfix));
         Patch("card-name", typeof(SpellInfusionCard), "GetLocalizedElementName",
             new[] { typeof(ElementType) }, prefix: nameof(ElementNamePrefix));
+        // The game's shop analytics can't read Earth/Air cards (or a shop the mod trimmed); if it throws, the pick
+        // itself fails. Swallow analytics errors so the chosen card always goes through.
+        Patch("store-analytics", typeof(StoreManager), "LogStoreEvent",
+            new[] { typeof(Il2CppSystem.Collections.Generic.List<StoreItem>), typeof(StoreItem) }, finalizer: nameof(AnalyticsFinalizer));
 
         var on = new List<string>();
         var off = new List<string>();
@@ -104,7 +108,8 @@ internal static class Hooks
         if (!Has("air-bonus")) ModLog.Warn("Airborne enemies won't take extra damage in this game version (the hit hook is off).");
     }
 
-    private static void Patch(string key, Type type, string name, Type[] args, string? prefix = null, string? postfix = null)
+    private static void Patch(string key, Type type, string name, Type[] args, string? prefix = null, string? postfix = null,
+        string? finalizer = null)
     {
         Installed[key] = false;
         var label = $"{type.Name}.{name}";
@@ -126,7 +131,8 @@ internal static class Hooks
             ModLog.Step($"Patch '{key}': {label} ({why})");
             Plugin.Harmony.Patch(method,
                 prefix: prefix == null ? null : new HarmonyMethod(AccessTools.Method(typeof(Hooks), prefix)),
-                postfix: postfix == null ? null : new HarmonyMethod(AccessTools.Method(typeof(Hooks), postfix)));
+                postfix: postfix == null ? null : new HarmonyMethod(AccessTools.Method(typeof(Hooks), postfix)),
+                finalizer: finalizer == null ? null : new HarmonyMethod(AccessTools.Method(typeof(Hooks), finalizer)));
             ModLog.Step($"Patch '{key}': ok");
             Installed[key] = true;
         }
@@ -252,6 +258,16 @@ internal static class Hooks
     }
 
     private static bool SkipForNewPrefix(ElementType element) => !Elements.IsNew(element);
+
+    private static int _analyticsErrors;
+
+    private static Exception? AnalyticsFinalizer(Exception? __exception)
+    {
+        if (__exception == null) return null;
+        if (_analyticsErrors++ < 3)
+            ModLog.Warn($"Shop: the game's shop analytics failed ({__exception.GetType().Name}: {__exception.Message.Split('\n')[0]}); skipped it so the pick goes through.");
+        return null;
+    }
 
     private static void StatLocPrefix(ref ElementType elementName)
     {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5
+
+- Fix: on a spell that already has Earth or Air, the infusion shop came up empty. The card to copy was looked up after the vanilla cards had been removed, so Earth + Earth / Air + Air was never offered either. Picking from that shop then threw in the game's shop analytics (ArgumentOutOfRangeException in CreateSpellInfusionStoreEvent) and the pick failed.
+- Safety net: if the game's shop analytics throws, the error is logged and skipped so the chosen card always goes through (patch 'store-analytics').
+- Fix: Earth spell look failed on spells with trails (Fist_Default: MissingMethodException reading a Gradient). Trails and lines now get their start and end colours recoloured instead.
+
 ## 0.4.4
 
 - Air's whirlwind is now a small copy of the game's own map tornado (the uninfused "Tornado_Default" visual from the fire level's tornado), sized to reach the lifted enemy; it grows in on the lift and shrinks after the landing. Only the visual is copied, never the networked tornado. If the game's tornado isn't loaded, the drawn whirlwind from 0.4.3 is used (config Visuals.AirGameTornado, Visuals.AirTornadoScale).

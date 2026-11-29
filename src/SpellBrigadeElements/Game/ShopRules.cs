@@ -24,6 +24,9 @@ internal static class ShopRules
         if (items == null) return;
         var stats = generator.PlayerStats;
         var current = stats == null ? ElementType.None : stats.GetElement(spell);
+        // find the card to copy before anything is removed: on an Earth/Air spell every vanilla card goes, and
+        // looking afterwards found nothing, which left the shop empty (0.4.4: the pick then failed in the game's analytics)
+        var template = Template(items, generator);
 
         if (Elements.IsNew(current))
         {
@@ -38,7 +41,6 @@ internal static class ShopRules
         }
 
         if (!ModConfig.OfferInShop.Value) return;
-        var template = Template(items, generator);
         if (EarthUnlocked() && (current == ElementType.None || current == Elements.Earth))
             Offer(items, template, Elements.Earth, spell, current);
         if (AirUnlocked() && (current == ElementType.None || current == Elements.Wind))

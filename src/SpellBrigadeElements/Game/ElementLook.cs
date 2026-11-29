@@ -135,10 +135,12 @@ internal static class ElementLook
             }
             if (changed) r.sharedMaterials = mats;
 
+            // Reading a trail's or line's colour gradient needs a marshaller missing from this game's interop
+            // (MissingMethodException on Fist_Default in 0.4.4), so only their start and end colours are mapped.
             var tr = r.TryCast<TrailRenderer>();
-            if (tr != null) { tr.colorGradient = Map(tr.colorGradient, p); n.other++; }
+            if (tr != null) { tr.startColor = Map(tr.startColor, p); tr.endColor = Map(tr.endColor, p); n.other++; }
             var lr = r.TryCast<LineRenderer>();
-            if (lr != null) { lr.colorGradient = Map(lr.colorGradient, p); n.other++; }
+            if (lr != null) { lr.startColor = Map(lr.startColor, p); lr.endColor = Map(lr.endColor, p); n.other++; }
             var sr = r.TryCast<SpriteRenderer>();
             if (sr != null) { sr.color = Map(sr.color, p); n.other++; }
         }
