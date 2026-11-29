@@ -38,6 +38,7 @@ internal static class Visuals
         public bool Ring;
         public bool Fading;
         public bool Active;
+        public GameObject? Effect;
     }
 
     private static readonly List<Decal> Pool = new();
@@ -52,6 +53,11 @@ internal static class Visuals
 
     public static Decal? StartCrack(Vector3 at, float radius, float delay)
     {
+        if (EnsureRoot() && EarthBundle.Ready)
+        {
+            var fx = EarthBundle.Crack(at, radius, delay);
+            if (fx != null) return new Decal { Effect = fx, Position = at, Active = true };
+        }
         var d = Take(false);
         if (d == null) return null;
         d.Position = at;
@@ -66,6 +72,11 @@ internal static class Visuals
 
     public static void Burst(Vector3 at, float radius, Decal? crack, bool lastBurst)
     {
+        if (EnsureRoot() && EarthBundle.Ready && EarthBundle.Burst(at, radius) != null)
+        {
+            if (crack?.Effect != null && lastBurst) EarthBundle.End(crack.Effect);
+            return;
+        }
         var ring = Take(true);
         if (ring != null)
         {
@@ -212,19 +223,35 @@ internal static class Visuals
         }
     }
 
+    private static bool EnsureRoot()
+    {
+        if (_broken) return false;
+        if (_root != null) return true;
+        try
+        {
+            ModLog.Step("Visuals: loading Earth art");
+            _root = new GameObject("SpellBrigadeElements.Visuals");
+            Object.DontDestroyOnLoad(_root);
+            Pool.Clear();
+            EarthBundle.TryLoad(_root.transform);
+            if (!EarthBundle.Ready) LoadArt();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _broken = true;
+            ModLog.Warn($"Visuals: Earth art failed ({ex.GetType().Name}: {ex.Message}); Earth works on without it.");
+            return false;
+        }
+    }
+
     private static Decal? Take(bool ring)
     {
         if (_broken) return null;
         try
         {
-            if (_root == null)
-            {
-                ModLog.Step("Visuals: loading Earth art");
-                _root = new GameObject("SpellBrigadeElements.Visuals");
-                Object.DontDestroyOnLoad(_root);
-                Pool.Clear();
-                LoadArt();
-            }
+            if (!EnsureRoot()) return null;
+            LoadArt();
 
             foreach (var d in Pool)
             {

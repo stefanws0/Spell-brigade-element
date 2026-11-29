@@ -38,6 +38,8 @@
   <ItemGroup>
     <!-- Blender-rendered flipbooks, made by tools/vfx (see tools/vfx/README.md) -->
     <EmbeddedResource Include="Assets\*.sheet" LogicalName="SpellBrigadeElements.Assets.%(Filename).sheet" />
+    <!-- Unity-built particle effects, made by unity/EarthVfx (optional: the mod falls back to the sheets) -->
+    <EmbeddedResource Include="Assets\*.bundle" LogicalName="SpellBrigadeElements.Assets.%(Filename).bundle" />
   </ItemGroup>
 
   <Target Name="CheckGamePaths" BeforeTargets="ResolveAssemblyReferences">
