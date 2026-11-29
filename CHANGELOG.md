@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+
+- Earth cracks now form: the game's own crack is drawn outward from the centre with an uneven, hot ochre front, instead of popping in. Six variants, each with its own front, turn and mirror (built at runtime from the game's texture).
+- Rocks punch up at the crack ends as the front reaches them, lean outward, hold through the burst and sink back. They use the game's plain rock pillars and rock material, warmed to brown. The Hydra boss's red crystal spike is no longer used; the burst leaves its own spikes out while crack rocks are on (config Visuals.CrackSpikes).
+- The crack no longer vanishes at the burst; it fades out on its own.
+- tools/vfx/options: the Blender scripts that rendered the crack and spike preview GIFs.
+
 ## 0.3.1
 
 - Fixed the Unity effects never showing (the bundle loaded but its prefabs were collected; the Blender fallback showed instead).

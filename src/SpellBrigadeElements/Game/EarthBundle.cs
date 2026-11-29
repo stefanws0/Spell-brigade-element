@@ -81,16 +81,16 @@ internal static class EarthBundle
 
     /// <summary>Crack that plays over <paramref name="delay"/> seconds (the prefab is timed for 1 s).</summary>
     public static GameObject? Crack(Vector3 at, float radius, float delay) =>
-        Spawn(Prefab(_crackNames), at, radius, 1f / Mathf.Max(0.2f, delay), 1.6f * Mathf.Max(0.2f, delay) + 0.6f, true);
+        Spawn(Prefab(_crackNames), at, radius, delay, 1f / Mathf.Max(0.2f, delay), 1.6f * Mathf.Max(0.2f, delay) + 0.6f, true);
 
-    public static GameObject? Burst(Vector3 at, float radius) => Spawn(Prefab(_burstNames), at, radius, 1f, 2.0f, false);
+    public static GameObject? Burst(Vector3 at, float radius) => Spawn(Prefab(_burstNames), at, radius, 0f, 1f, 2.0f, false);
 
     public static void End(GameObject? go)
     {
         if (go != null) Object.Destroy(go);
     }
 
-    private static GameObject? Spawn(GameObject? prefab, Vector3 at, float radius, float speed, float life, bool crack)
+    private static GameObject? Spawn(GameObject? prefab, Vector3 at, float radius, float delay, float speed, float life, bool crack)
     {
         if (prefab == null) return null;
         try
@@ -98,7 +98,7 @@ internal static class EarthBundle
             var go = SpawnUnsafe(prefab, at, radius, speed, life);
             if (ModConfig.GameArt.Value)
             {
-                if (crack) GameArt.RestyleCrack(go); else GameArt.RestyleBurst(go);
+                if (crack) GameArt.RestyleCrack(go, radius, delay); else GameArt.RestyleBurst(go);
             }
             return go;
         }

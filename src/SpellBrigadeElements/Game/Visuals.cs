@@ -44,6 +44,8 @@ internal static class Visuals
     private static readonly List<Decal> Pool = new();
     private static readonly System.Random Rnd = new();
     private static GameObject? _root;
+
+    public static Transform? Root => _root == null ? null : _root.transform;
     private static Flipbook? _crackAnim, _burstAnim;
     private static Sprite? _crack, _ring;
     private static bool _broken, _animsTried;
@@ -74,7 +76,7 @@ internal static class Visuals
     {
         if (EnsureRoot() && EarthBundle.Ready && EarthBundle.Burst(at, radius) != null)
         {
-            if (crack?.Effect != null && lastBurst) EarthBundle.End(crack.Effect);
+            // the crack stays and fades out on its own (its lifetime runs past the burst) instead of vanishing
             return;
         }
         var ring = Take(true);

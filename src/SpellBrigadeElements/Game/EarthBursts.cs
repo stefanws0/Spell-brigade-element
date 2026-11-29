@@ -83,6 +83,7 @@ internal static class EarthBursts
     {
         Schedule.Clear();
         Visuals.Clear();
+        EarthSpikes.Clear();
     }
 
     private static void Burst(CrackSchedule<Info>.Burst burst, float now)

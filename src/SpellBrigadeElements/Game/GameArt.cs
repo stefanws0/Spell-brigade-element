@@ -38,12 +38,13 @@ internal static class GameArt
 
             var meshes = ByName<Mesh>("Hydra_Spike", "Rockslider1_l", "Rockslider2_l", "Rockslider3_l", "Rockslider4_l",
                 "Mole_rock2", "Mole_rock3", "Rock2_l", "CritRocks", "ClapStone");
-            _spikes = Pick(meshes, "Hydra_Spike", "Rockslider1_l", "Rockslider2_l", "Rockslider3_l", "Rockslider4_l");
+            // Hydra_Spike is the boss's red crystal; Earth uses the plain rock pillars
+            _spikes = Pick(meshes, "Rockslider1_l", "Rockslider2_l", "Rockslider3_l", "Rockslider4_l");
             _rocks = Pick(meshes, "Mole_rock2", "Mole_rock3", "Rock2_l", "CritRocks", "ClapStone");
 
-            var mats = ByName<Material>("HydraSpike_Phase1", "HydraRocksSmall", "HydraGround");
-            _spikeMat = Get(mats, "HydraSpike_Phase1") ?? Get(mats, "HydraRocksSmall");
-            _rockMat = Get(mats, "HydraRocksSmall") ?? _spikeMat;
+            var mats = ByName<Material>("HydraRocksSmall", "HydraGround");
+            _rockMat = Get(mats, "HydraRocksSmall");
+            _spikeMat = _rockMat;
 
             ModLog.Info($"Game art: crack {_crack != null}, crater {_crater != null}, ring {_ring != null}, smoke {_smoke != null}, " +
                         $"{_spikes.Length} spike mesh(es), {_rocks.Length} rock mesh(es), spike material {(_spikeMat == null ? "-" : _spikeMat.name)}, rock material {(_rockMat == null ? "-" : _rockMat.name)}.");
@@ -54,35 +55,72 @@ internal static class GameArt
         }
     }
 
-    public static void RestyleCrack(GameObject fx)
+    /// <summary>True while the crack's own spikes are in use (the burst then leaves its spikes out).</summary>
+    public static bool TipSpikes => _spikes.Length > 0 && _crack != null && ModConfig.CrackSpikes.Value;
+
+    /// <summary>The game's crack, drawn outward from the centre (see <see cref="CrackReveal"/>), with rocks punching
+    /// up at the crack ends as the front reaches them (see <see cref="EarthSpikes"/>).</summary>
+    public static void RestyleCrack(GameObject fx, float radius, float delay)
     {
         Scan();
-        var rot = (float)(Rnd.NextDouble() * Math.PI * 2);
+        if (_crack == null) return;
+        var variant = CrackReveal.Random(_crack);
         var size = 1.9f + (float)Rnd.NextDouble() * 0.5f;
-        var flip = Rnd.Next(2) == 0;
         foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
         {
             var name = ps.gameObject.name;
-            if (_crack != null && (name == "Split" || name == "Glow"))
+            if (name != "Split" && name != "Glow") continue;
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            var main = ps.main;
+            main.startRotation = 0f;  // turn and mirror are baked into the sheet, so the spikes line up
+            main.startSize = name == "Glow" ? size * 0.97f : size;
+            var tsa = ps.textureSheetAnimation;
+            if (variant != null)
             {
-                var r = ps.GetComponent<ParticleSystemRenderer>();
+                SetTexture(r, variant.Sheet);
+                tsa.enabled = true;
+                tsa.numTilesX = CrackReveal.Tiles;
+                tsa.numTilesY = CrackReveal.Tiles;
+                tsa.animation = ParticleSystemAnimationType.WholeSheet;
+                tsa.frameOverTime = new ParticleSystem.MinMaxCurve(1f, CrackReveal.FrameCurve());
+                if (name == "Split") main.startColor = Color.white; // colours are painted into the sheet
+            }
+            else
+            {
                 SetTexture(r, _crack);
-                var tsa = ps.textureSheetAnimation;
                 tsa.enabled = false;
-                var main = ps.main;
-                main.startRotation = rot;
-                main.startSize = name == "Glow" ? size * 0.97f : size;
-                if (flip) ps.transform.localScale = new Vector3(-1f, 1f, 1f);
-                if (name == "Split")
-                {
-                    main.startColor = CrackColor;
-                    var sol = ps.sizeOverLifetime;
-                    sol.enabled = true;
-                    sol.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
-                        new Keyframe(0f, 0.15f), new Keyframe(0.18f, 1f), new Keyframe(1f, 1f)));
-                }
+                if (name == "Split") main.startColor = CrackColor;
             }
         }
+        if (variant != null && TipSpikes)
+        {
+            var d = Mathf.Max(0.2f, delay);
+            // the Split lives 1.6 * delay and is fully formed at FormedAt of that
+            EarthSpikes.Spawn(fx.transform.parent, fx.transform.position, size * radius * 0.5f, variant,
+                1.6f * d * CrackReveal.FormedAt, d, _spikes, BrownRock());
+        }
+    }
+
+    private static Material? _brownRock;
+
+    // The game's rock material, copied once and warmed to Earth brown.
+    private static Material? BrownRock()
+    {
+        if (_brownRock != null) return _brownRock;
+        if (_rockMat == null) return null;
+        var m = new Material(_rockMat) { name = "EarthRock" };
+        var tint = new Color(1.18f, 0.92f, 0.64f, 1f);
+        foreach (var prop in new[] { "_BaseColor", "_Color", "_MainColor", "_Tint" })
+        {
+            if (!m.HasProperty(prop)) continue;
+            var c = m.GetColor(prop);
+            m.SetColor(prop, new Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a));
+            ModLog.Info($"Game art: Earth rocks use '{_rockMat.name}' (shader '{m.shader.name}'), tinted via {prop}.");
+            break;
+        }
+        m.hideFlags = HideFlags.DontUnloadUnusedAsset;
+        _brownRock = m;
+        return m;
     }
 
     public static void RestyleBurst(GameObject fx)
@@ -112,13 +150,16 @@ internal static class GameArt
                     main.startColor = DustColor;
                     break;
                 }
+                case "Spikes" when TipSpikes:
+                    ps.gameObject.SetActive(false); // the crack's own rocks already stand at the crack ends
+                    break;
                 case "Spikes" when _spikes.Length > 0:
                     r.SetMeshes(Shuffled(_spikes));
-                    if (_spikeMat != null) r.sharedMaterial = _spikeMat;
+                    if (BrownRock() is { } sm) r.sharedMaterial = sm;
                     break;
                 case "Chunks" when _rocks.Length > 0:
                     r.SetMeshes(Shuffled(_rocks));
-                    if (_rockMat != null) r.sharedMaterial = _rockMat;
+                    if (BrownRock() is { } cm) r.sharedMaterial = cm;
                     break;
             }
         }

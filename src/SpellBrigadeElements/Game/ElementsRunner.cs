@@ -44,6 +44,7 @@ public class ElementsRunner : MonoBehaviour
         try
         {
             EarthSprites.Tick();
+            EarthSpikes.Tick(Visuals.Root);
         }
         catch (Exception ex)
         {
