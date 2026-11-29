@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- Earth spell frames only recolour the Fire-specific art; shared overlays (orb, glow, level badge) keep their normal look, which made the HUD and upgrade-card icons look washed out.
+- Ctrl+Shift+F (test hotkeys) lists the game's loaded particle effects, to pick stone effects Earth can reuse.
+
 ## 0.2.1
 
 - Fixed Earth-infused spells (Clap and others) not spawning at all: the game picks each spell's prefab per element and had none for Earth. Earth spells now use the plain prefab and still deal Earth damage.

@@ -108,12 +108,32 @@ internal static class EarthSprites
         {
             if (img == null || img.sprite == null) continue;
             if (icon != null && img.Pointer == icon.Pointer) continue; // icon comes brown from GetIcon
+            var spriteName = img.sprite.name ?? "";
+            if (_paintLogs < 4 && ModConfig.VerboseLog.Value)
+            {
+                var mat = img.material;
+                ModLog.Info($"Frame image '{img.gameObject.name}': sprite '{spriteName}', type {img.type}, material '{(mat == null ? "-" : mat.name)}' / shader '{(mat == null || mat.shader == null ? "-" : mat.shader.name)}', colour {img.color}.");
+            }
+            // Only the Fire-specific art gets a brown copy; shared overlays (orb, glow, level badge) stay as they are.
+            if (spriteName.IndexOf("fire", StringComparison.OrdinalIgnoreCase) < 0) continue;
             var brown = Brown(img.sprite);
             if (brown == null || brown.Pointer == img.sprite.Pointer) continue;
             list.Add((img, img.sprite));
             img.sprite = brown;
         }
         if (list.Count > 0) Swaps[vis.Pointer] = list;
+        if (_paintLogs < 4 && ModConfig.VerboseLog.Value)
+            ModLog.Info($"Painted Earth frame '{Path(vis.transform)}': {list.Count} image(s) swapped. Colour space {QualitySettings.activeColorSpace}.");
+        _paintLogs++;
+    }
+
+    private static int _paintLogs;
+
+    private static string Path(Transform t)
+    {
+        var p = t.name;
+        for (var x = t.parent; x != null; x = x.parent) p = x.name + "/" + p;
+        return p;
     }
 
     public static void Clear()

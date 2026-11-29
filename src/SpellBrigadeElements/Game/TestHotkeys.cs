@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Test hotkeys (config Debug.TestHotkeys). Ctrl+E infuses a spell with Earth through the game's own
 /// <c>ImprovementsManager.AddSpellInfusion</c>, without the shop: first a spell with no element, else an Earth spell
-/// (becomes Earth + Earth). Ctrl+Shift+E writes the game's element table to the log.
+/// (becomes Earth + Earth). Ctrl+Shift+E writes the game's element table to the log; Ctrl+Shift+F lists the
+/// game's loaded particle and VFX effects (looking for stone/rock effects Earth could reuse).
 /// </summary>
 internal static class TestHotkeys
 {
@@ -16,6 +17,11 @@ internal static class TestHotkeys
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
         if (!keyboard.leftCtrlKey.isPressed && !keyboard.rightCtrlKey.isPressed) return;
+        if (keyboard.fKey.wasPressedThisFrame && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed))
+        {
+            EffectsDump.Run();
+            return;
+        }
         if (!keyboard.eKey.wasPressedThisFrame) return;
         if (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed) Registry.Dump();
         else InfuseEarth();
