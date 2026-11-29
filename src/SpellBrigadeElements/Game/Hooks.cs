@@ -10,7 +10,8 @@ using UnityEngine;
 /// <summary>
 /// Every Harmony patch of the mod, installed once on the first frame, each one on its own behind
 /// <see cref="NativeCode.CanPatch"/> (a refused or failed patch only turns that piece off and is logged):
-///  * <c>ElementEffectExecutor.Execute</c>: Earth hits make cracks instead of a vanilla status effect.
+///  * <c>ElementEffectExecutor.Execute</c>: Earth hits make cracks, Air hits lift enemies (instead of a vanilla status effect).
+///  * <c>Hitbox.Hit</c>: airborne enemies take extra damage.
 ///  * <c>PlayerStats.GetInfusedElement</c>: None + Earth = Earth, Earth + Earth = Earth + Earth.
 ///  * Damage popups and element icons: Earth borrows the stand-in element's look (no Earth art yet).
 ///  * Infusion shop: offers Earth on spells with no element or with Earth, hides vanilla elements on Earth spells
@@ -30,14 +31,16 @@ internal static class Hooks
     {
         if (_done) return;
         _done = true;
-        if (!ModConfig.EarthEnabled.Value)
+        if (!ModConfig.AnyEnabled)
         {
-            ModLog.Info("Earth is off in the config; nothing patched.");
+            ModLog.Info("Earth and Air are off in the config; nothing patched.");
             return;
         }
 
         Patch("effects", typeof(ElementEffectExecutor), nameof(ElementEffectExecutor.Execute),
             new[] { typeof(float), typeof(DamageInfo), typeof(HealthContainer) }, prefix: nameof(ExecutePrefix));
+        Patch("air-bonus", typeof(Hitbox), nameof(Hitbox.Hit),
+            new[] { typeof(DamageInfo) }, prefix: nameof(HitPrefix), postfix: nameof(HitPostfix));
         Patch("combine", typeof(PlayerStats), nameof(PlayerStats.GetInfusedElement),
             new[] { typeof(ElementType), typeof(ElementType) }, prefix: nameof(GetInfusedElementPrefix));
         Patch("popup-pools", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreatePoolsForElement),
@@ -97,7 +100,8 @@ internal static class Hooks
         var off = new List<string>();
         foreach (var kv in Installed) (kv.Value ? on : off).Add(kv.Key);
         ModLog.Info($"Patches: {on.Count} on ({string.Join(", ", on)})" + (off.Count > 0 ? $", {off.Count} off ({string.Join(", ", off)})." : "."));
-        if (!Has("effects")) ModLog.Warn("Earth hits can't make cracks in this game version (the damage hook is off).");
+        if (!Has("effects")) ModLog.Warn("Earth and Air hits do nothing special in this game version (the damage hook is off).");
+        if (!Has("air-bonus")) ModLog.Warn("Airborne enemies won't take extra damage in this game version (the hit hook is off).");
     }
 
     private static void Patch(string key, Type type, string name, Type[] args, string? prefix = null, string? postfix = null)
@@ -140,14 +144,56 @@ internal static class Hooks
         {
             if (damageInfo == null) return true;
             var element = damageInfo.Element;
-            if (!Elements.IsEarth(element)) return true;
-            EarthBursts.OnEarthHit(damage, damageInfo, targetHealthContainer, element == Elements.EarthDouble);
-            return false; // the game has no effect for this number; skip it
+            if (Elements.IsEarth(element))
+            {
+                EarthBursts.OnEarthHit(damage, damageInfo, targetHealthContainer, element == Elements.EarthDouble);
+                return false; // the game has no effect for this number; skip it
+            }
+
+            if (Elements.IsWind(element))
+            {
+                if (ModConfig.AirEnabled.Value) AirLift.OnAirHit(damage, damageInfo, targetHealthContainer, element == Elements.WindDouble);
+                return false;
+            }
+
+            return true;
         }
         catch (Exception ex)
         {
             ModLog.ErrorThrottled("execute", ex, Time.unscaledTime);
             return true;
+        }
+    }
+
+    // Airborne enemies take extra damage from players. The DamageInfo may be shared by several hits of one spell,
+    // so the damage is raised for this call only and put back after.
+    private static void HitPrefix(Hitbox __instance, DamageInfo damageInfo, out float __state)
+    {
+        __state = -1f;
+        try
+        {
+            if (damageInfo == null || __instance == null || damageInfo.IsFromEnemy()) return;
+            var health = __instance.HealthContainer;
+            if (health == null || !AirLift.TakesBonus(health.Pointer.ToInt64(), Time.time)) return;
+            __state = damageInfo.Damage;
+            damageInfo.Damage = __state * (1f + AirLift.DamageBonus);
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("air-bonus", ex, Time.unscaledTime);
+        }
+    }
+
+    private static void HitPostfix(DamageInfo damageInfo, float __state)
+    {
+        if (__state < 0f || damageInfo == null) return;
+        try
+        {
+            damageInfo.Damage = __state;
+        }
+        catch
+        {
+            // nothing to restore
         }
     }
 
@@ -194,51 +240,56 @@ internal static class Hooks
         if (Elements.IsNew(elementName)) elementName = Elements.StandIn(elementName);
     }
 
-    // Earth's UI colour: ochre. The game is asked for the stand-in's colour first so the
+    // UI colours: Earth ochre, Air sage green. The game is asked for the stand-in's colour first so the
     // hex string keeps whatever format the game uses ("#RRGGBB" or "RRGGBB").
     private static readonly Color EarthColor = new(0.69f, 0.48f, 0.24f, 1f);
     private const string EarthHex = "B07A3D";
+    private static readonly Color AirColor = new(0.62f, 0.75f, 0.54f, 1f);
+    private const string AirHex = "9EBF8A";
 
-    private static void ThemePrefix(ref ElementType element, out bool __state)
+    // __state = the new element the call was made for, or None.
+    private static void ThemePrefix(ref ElementType element, out ElementType __state)
     {
-        __state = Elements.IsNew(element);
-        if (__state) element = Elements.StandIn(element);
+        __state = Elements.IsNew(element) ? element : ElementType.None;
+        if (__state != ElementType.None) element = Elements.StandIn(element);
     }
 
-    private static void ColorPostfix(bool __state, ref Color __result)
+    private static void ColorPostfix(ElementType __state, ref Color __result)
     {
-        if (__state) __result = EarthColor;
+        if (Elements.IsEarth(__state)) __result = EarthColor;
+        else if (Elements.IsWind(__state)) __result = AirColor;
     }
 
-    private static void BrownSpritePostfix(bool __state, ref Sprite __result)
+    // Earth icons are recoloured brown; Air keeps its stand-in's icon until it has art.
+    private static void BrownSpritePostfix(ElementType __state, ref Sprite __result)
     {
-        if (__state) __result = EarthSprites.Brown(__result)!;
+        if (Elements.IsEarth(__state)) __result = EarthSprites.Brown(__result)!;
     }
 
-    private static void FramePrefix(SpellFrameVisualizer __instance, ref ElementType element, out bool __state)
+    private static void FramePrefix(SpellFrameVisualizer __instance, ref ElementType element, out ElementType __state)
     {
         try { EarthSprites.Restore(__instance); } catch (Exception e) { ModLog.Warn($"[frame] {e.Message}"); }
-        __state = Elements.IsNew(element);
-        if (__state) element = Elements.StandIn(element);
+        __state = Elements.IsNew(element) ? element : ElementType.None;
+        if (__state != ElementType.None) element = Elements.StandIn(element);
     }
 
-    private static void FramePostfix(SpellFrameVisualizer __instance, bool __state)
+    private static void FramePostfix(SpellFrameVisualizer __instance, ElementType __state)
     {
-        if (!__state) return;
+        if (!Elements.IsEarth(__state)) return;
         try { EarthSprites.Paint(__instance); } catch (Exception e) { ModLog.Warn($"[frame] {e.Message}"); }
     }
 
-    private static void HexPostfix(bool __state, ref string __result)
+    private static void HexPostfix(ElementType __state, ref string __result)
     {
-        if (!__state) return;
+        if (__state == ElementType.None) return;
         var hash = __result != null && __result.StartsWith("#");
-        __result = (hash ? "#" : "") + EarthHex;
+        __result = (hash ? "#" : "") + (Elements.IsWind(__state) ? AirHex : EarthHex);
     }
 
     private static bool ElementNamePrefix(ElementType element, ref string __result)
     {
         if (!Elements.IsNew(element)) return true;
-        __result = element == Elements.EarthDouble ? "Earth + Earth" : "Earth";
+        __result = Elements.DisplayName(element);
         return false;
     }
 
@@ -247,7 +298,7 @@ internal static class Hooks
     private static bool IsUnlockedPrefix(ElementType element, ref bool __result)
     {
         if (!Elements.IsNew(element)) return true;
-        __result = ShopRules.EarthUnlocked();
+        __result = Elements.IsWind(element) ? ShopRules.AirUnlocked() : ShopRules.EarthUnlocked();
         return false;
     }
 

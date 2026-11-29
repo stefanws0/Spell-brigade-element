@@ -4,7 +4,7 @@ using System;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Test hotkeys (config Debug.TestHotkeys). Ctrl+E infuses a spell with Earth through the game's own
+/// Test hotkeys (config Debug.TestHotkeys). Ctrl+E infuses a spell with Earth (Ctrl+Q: Air, the same way) through the game's own
 /// <c>ImprovementsManager.AddSpellInfusion</c>, without the shop: first a spell with no element, else an Earth spell
 /// (becomes Earth + Earth). Ctrl+Shift+E writes the game's element table to the log; Ctrl+Shift+F lists the
 /// game's loaded particle and VFX effects (looking for stone/rock effects Earth could reuse).
@@ -22,18 +22,26 @@ internal static class TestHotkeys
             EffectsDump.Run();
             return;
         }
+        if (keyboard.qKey.wasPressedThisFrame)
+        {
+            if (ModConfig.AirEnabled.Value) Infuse(Elements.Wind);
+            return;
+        }
+
         if (!keyboard.eKey.wasPressedThisFrame) return;
         if (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed) Registry.Dump();
-        else InfuseEarth();
+        else if (ModConfig.EarthEnabled.Value) Infuse(Elements.Earth);
     }
 
-    private static void InfuseEarth()
+    private static void Infuse(ElementType element)
     {
+        var label = Elements.DisplayName(element);
+        var key = element == Elements.Wind ? "Ctrl+Q" : "Ctrl+E";
         var identity = PlayerAccess.Local(UnityEngine.Time.unscaledTime);
         var stats = identity?.stats;
         if (stats == null)
         {
-            ModLog.Info("Ctrl+E: only works in a mission, a moment after it starts.");
+            ModLog.Info($"{key}: only works in a mission, a moment after it starts.");
             return;
         }
 
@@ -42,17 +50,17 @@ internal static class TestHotkeys
         for (var i = 0; i < spells.Count && target == null; i++)
             if (stats.GetElement(spells[i]) == ElementType.None) target = spells[i];
         for (var i = 0; i < spells.Count && target == null; i++)
-            if (stats.GetElement(spells[i]) == Elements.Earth) target = spells[i];
+            if (stats.GetElement(spells[i]) == element) target = spells[i];
         if (target == null)
         {
-            ModLog.Info("Ctrl+E: no spell can take Earth (it needs a spell with no element, or with Earth).");
+            ModLog.Info($"{key}: no spell can take {label} (it needs a spell with no element, or with {label}).");
             return;
         }
 
         var manager = NetworkSingleton<ImprovementsManager>.Instance;
         if (manager == null) throw new InvalidOperationException("the game's ImprovementsManager is missing");
-        ModLog.Step($"Ctrl+E: AddSpellInfusion({target.Value}, Earth)");
-        manager.AddSpellInfusion(target.Value, Elements.Earth);
-        ModLog.Info($"Ctrl+E: infused {target.Value} with Earth; it is now {Elements.Name(stats.GetElement(target.Value))}.");
+        ModLog.Step($"{key}: AddSpellInfusion({target.Value}, {label})");
+        manager.AddSpellInfusion(target.Value, element);
+        ModLog.Info($"{key}: infused {target.Value} with {label}; it is now {Elements.DisplayName(stats.GetElement(target.Value))}.");
     }
 }

@@ -11,6 +11,20 @@ internal static class ModConfig
     public static ConfigEntry<bool> OfferInShop = null!;
     public static ConfigEntry<string> StandInElement = null!;
 
+    public static ConfigEntry<bool> AirEnabled = null!;
+    public static ConfigEntry<string> AirStandInElement = null!;
+    public static ConfigEntry<float> AirLiftSeconds = null!;
+    public static ConfigEntry<float> AirLiftHeight = null!;
+    public static ConfigEntry<float> AirDamageTakenBonus = null!;
+    public static ConfigEntry<float> AirThudRadius = null!;
+    public static ConfigEntry<float> AirThudDamage = null!;
+    public static ConfigEntry<float> AirRelandImmunity = null!;
+    public static ConfigEntry<float> AirJuggleExtraSeconds = null!;
+    public static ConfigEntry<int> AirJugglesForSlam = null!;
+    public static ConfigEntry<float> AirSlamRadius = null!;
+    public static ConfigEntry<float> AirSlamDamage = null!;
+    public static ConfigEntry<int> AirMaxAirborne = null!;
+
     public static ConfigEntry<float> CrackDelay = null!;
     public static ConfigEntry<float> BurstRadius = null!;
     public static ConfigEntry<float> BurstDamage = null!;
@@ -46,6 +60,34 @@ internal static class ModConfig
             "Phase 1 has no Earth art yet. Damage numbers, icons and shop card colours borrow this game element's look " +
             "(Fire, Lightning, Acid, Ice or Dark).");
 
+        AirEnabled = cfg.Bind("General", "Air", true, "Add the Air element (Updraft: hits throw enemies into the air).");
+        AirStandInElement = cfg.Bind("Placeholder", "AirStandInElement", "Lightning",
+            "Air has no art yet. Its damage numbers, icons and shop card borrow this game element's look " +
+            "(Fire, Lightning, Acid, Ice or Dark). Its UI colour is sage green either way.");
+        AirLiftSeconds = cfg.Bind("Air", "LiftSeconds", 0.8f,
+            new ConfigDescription("Seconds an Air hit keeps an enemy in the air.", new AcceptableValueRange<float>(0.1f, 5f)));
+        AirLiftHeight = cfg.Bind("Air", "LiftHeight", 1.6f,
+            new ConfigDescription("Peak height of a lift in world units.", new AcceptableValueRange<float>(0.1f, 10f)));
+        AirDamageTakenBonus = cfg.Bind("Air", "DamageTakenBonus", 0.2f,
+            new ConfigDescription("Extra damage airborne enemies take (0.2 = +20%). Bosses get it for the lift time instead of lifting.",
+                new AcceptableValueRange<float>(0f, 3f)));
+        AirThudRadius = cfg.Bind("Air", "ThudRadius", 1.8f,
+            new ConfigDescription("Radius of the landing thud in world units.", new AcceptableValueRange<float>(0f, 10f)));
+        AirThudDamage = cfg.Bind("Air", "ThudDamage", 0.35f,
+            new ConfigDescription("Landing thud damage as a share of the hit that lifted the enemy.", new AcceptableValueRange<float>(0f, 5f)));
+        AirRelandImmunity = cfg.Bind("Air", "RelandImmunity", 0.6f,
+            new ConfigDescription("After landing, an enemy can't be lifted again for this many seconds.", new AcceptableValueRange<float>(0f, 5f)));
+        AirJuggleExtraSeconds = cfg.Bind("Air", "JuggleExtraSeconds", 0.45f,
+            new ConfigDescription("Air + Air: seconds each juggle adds to the airtime.", new AcceptableValueRange<float>(0f, 3f)));
+        AirJugglesForSlam = cfg.Bind("Air", "JugglesForSlam", 3,
+            new ConfigDescription("Air + Air: the hit in the air (counting the lift) that slams the enemy down.", new AcceptableValueRange<int>(2, 10)));
+        AirSlamRadius = cfg.Bind("Air", "SlamRadius", 3.2f,
+            new ConfigDescription("Air + Air: slam radius in world units.", new AcceptableValueRange<float>(0f, 10f)));
+        AirSlamDamage = cfg.Bind("Air", "SlamDamage", 1.5f,
+            new ConfigDescription("Air + Air: slam damage as a share of the hit that triggered it.", new AcceptableValueRange<float>(0f, 10f)));
+        AirMaxAirborne = cfg.Bind("Air", "MaxAirborne", 60,
+            new ConfigDescription("Most enemies in the air at once.", new AcceptableValueRange<int>(1, 300)));
+
         CrackDelay = cfg.Bind("Earth", "CrackDelay", 1.0f,
             new ConfigDescription("Seconds from an Earth hit to its crack's burst.", new AcceptableValueRange<float>(0.1f, 5f)));
         BurstRadius = cfg.Bind("Earth", "BurstRadius", 2.0f,
@@ -79,9 +121,27 @@ internal static class ModConfig
         SelfTest = cfg.Bind("Debug", "SelfTest", true, "10 s after start, load the Earth effects, spawn a crack and burst out of sight and log whether everything loaded.");
         DumpSprites = cfg.Bind("Debug", "DumpSprites", true, "Write the brown Earth sprite copies (and their Fire sources) as PNGs to BepInEx/SpellBrigadeElements-debug.");
         TestHotkeys = cfg.Bind("Debug", "TestHotkeys", true,
-            "Ctrl+E infuses one of your spells with Earth (solo or host, in a mission). Ctrl+Shift+E logs the game's element table.");
+            "Ctrl+E infuses one of your spells with Earth, Ctrl+Q with Air (solo or host, in a mission). Ctrl+Shift+E logs the game's element table.");
         VerboseLog = cfg.Bind("Debug", "VerboseLog", true, "Log the first few cracks, bursts and armor changes.");
     }
+
+    public static AirTuning AirTuning() => new()
+    {
+        LiftSeconds = AirLiftSeconds.Value,
+        LiftHeight = AirLiftHeight.Value,
+        DamageTakenBonus = AirDamageTakenBonus.Value,
+        ThudRadius = AirThudRadius.Value,
+        ThudDamage = AirThudDamage.Value,
+        RelandImmunity = AirRelandImmunity.Value,
+        JuggleExtraSeconds = AirJuggleExtraSeconds.Value,
+        JugglesForSlam = AirJugglesForSlam.Value,
+        SlamRadius = AirSlamRadius.Value,
+        SlamDamage = AirSlamDamage.Value,
+        MaxAirborne = AirMaxAirborne.Value,
+    };
+
+    /// <summary>Earth or Air is on: the mod has something to patch.</summary>
+    public static bool AnyEnabled => EarthEnabled.Value || AirEnabled.Value;
 
     public static EarthTuning Tuning() => new()
     {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- New element: Air (Wind in code, ElementType 103/104), phase 2 of the spec. Placeholder look: borrows Lightning's icons and damage numbers (config Placeholder.AirStandInElement), sage green UI colour.
+- Updraft (Air): hits throw enemies into the air for 0.8 s. Airborne enemies hold a freeze stack (no moving, attacking or animating), their model rises along an arc, they take 20% more damage from players, and their landing thuds enemies underneath (35% of the lifting hit, radius 1.8). Freeze-immune enemies (bosses) are never lifted and take the +20% for 0.8 s instead. A landed enemy can't be lifted again for 0.6 s.
+- Juggle (Air + Air): hitting an enemy that's already up throws it higher and keeps it up longer; the 3rd hit (counting the lift) slams it straight down for 150% of that hit in radius 3.2.
+- Air is offered in the shop on spells with no element or with Air; on an Air spell only Air is offered (no pairs yet). Ctrl+Q infuses a spell with Air for testing.
+- All numbers are in the config's [Air] section. Elites aren't told apart yet, so they lift full height.
+
 ## 0.3.6
 
 - 2-4 boulders heave up inside the cracked area at each burst, then sink (config Visuals.Boulders).

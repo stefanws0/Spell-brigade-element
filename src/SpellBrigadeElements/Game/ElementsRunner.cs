@@ -31,7 +31,7 @@ public class ElementsRunner : MonoBehaviour
             }
         }
 
-        if (!ModConfig.EarthEnabled.Value) return;
+        if (!ModConfig.AnyEnabled) return;
         try
         {
             EarthBursts.Update(Time.time);
@@ -39,6 +39,15 @@ public class ElementsRunner : MonoBehaviour
         catch (Exception ex)
         {
             ModLog.ErrorThrottled("bursts", ex, Time.unscaledTime);
+        }
+
+        try
+        {
+            if (ModConfig.AirEnabled.Value) AirLift.Update(Time.time);
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("air", ex, Time.unscaledTime);
         }
 
         try
@@ -59,6 +68,19 @@ public class ElementsRunner : MonoBehaviour
         catch (Exception ex)
         {
             ModLog.ErrorThrottled("hotkeys", ex, Time.unscaledTime);
+        }
+    }
+
+    public void LateUpdate()
+    {
+        if (!_started || !ModConfig.AirEnabled.Value) return;
+        try
+        {
+            AirLift.LateUpdate(Time.time);
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("air-late", ex, Time.unscaledTime);
         }
     }
 

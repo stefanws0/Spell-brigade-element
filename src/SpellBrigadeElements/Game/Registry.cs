@@ -16,7 +16,7 @@ internal static class Registry
 
     public static void Register()
     {
-        if (_done || !ModConfig.EarthEnabled.Value) return;
+        if (_done || !ModConfig.AnyEnabled) return;
         _done = true;
         try
         {
@@ -32,9 +32,19 @@ internal static class Registry
             foreach (var kv in table)
                 if (kv.Key != null && kv.Key.Count == 1) singles++;
 
-            if (singles > 0) Add(table, Elements.Earth, Elements.Earth);
-            Add(table, Elements.EarthDouble, Elements.Earth, Elements.Earth);
-            ModLog.Info($"Registry: Earth added to the game's element table ({table.Count} entries, {singles} single-element ones).");
+            if (ModConfig.EarthEnabled.Value)
+            {
+                if (singles > 0) Add(table, Elements.Earth, Elements.Earth);
+                Add(table, Elements.EarthDouble, Elements.Earth, Elements.Earth);
+            }
+
+            if (ModConfig.AirEnabled.Value)
+            {
+                if (singles > 0) Add(table, Elements.Wind, Elements.Wind);
+                Add(table, Elements.WindDouble, Elements.Wind, Elements.Wind);
+            }
+
+            ModLog.Info($"Registry: new elements added to the game's element table ({table.Count} entries, {singles} single-element ones).");
         }
         catch (Exception ex)
         {
