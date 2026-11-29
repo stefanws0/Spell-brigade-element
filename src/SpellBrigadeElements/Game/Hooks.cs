@@ -63,6 +63,26 @@ internal static class Hooks
             new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(ColorPostfix));
         Patch("hex", typeof(ThemeResource), nameof(ThemeResource.GetElementHexadecimal),
             new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(HexPostfix));
+        // Spells pick their prefab per element; an unknown element throws and the spell never spawns.
+        // Earth spells use the plain (uninfused) prefab; their damage still carries Earth.
+        Patch("prefab", typeof(SpellPrefabContainer), nameof(SpellPrefabContainer.GetPrefab),
+            new[] { typeof(ElementType) }, prefix: nameof(PlainPrefix));
+        Patch("line-prefab", typeof(ElectricityDistributor), nameof(ElectricityDistributor.GetLinePrefab),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+        Patch("strike-fx", typeof(LightningStrikeVisualizer), nameof(LightningStrikeVisualizer.PlayEffect),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+        Patch("lightning-fx", typeof(LightningEffectHandler), nameof(LightningEffectHandler.PlayHitEffect),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+        Patch("corruption-fx", typeof(CorruptionVisualizer), nameof(CorruptionVisualizer.PlayHitEffect),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefixElementType));
+        Patch("popup-config", typeof(DamagePopupConfiguration), nameof(DamagePopupConfiguration.Get),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+        Patch("infusion-sound", typeof(StoreCardSoundPlayer), nameof(StoreCardSoundPlayer.PlayInfusionChosenSound),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+        Patch("tornado-sound", typeof(TornadoSoundPlayer), nameof(TornadoSoundPlayer.SetElementParameter),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefixElementType));
+        Patch("tooltip", typeof(StoreCardTooltipsPanel), nameof(StoreCardTooltipsPanel.AddElementTooltip),
+            new[] { typeof(ElementType) }, prefix: nameof(SkipForNewPrefix));
         Patch("unlocked", typeof(InfusionInventoryGenerator), nameof(InfusionInventoryGenerator.IsUnlocked),
             new[] { typeof(ElementType) }, prefix: nameof(IsUnlockedPrefix));
         Patch("shop", typeof(InfusionInventoryGenerator), nameof(InfusionInventoryGenerator.GetAllPossibleInfusionItems),
@@ -155,6 +175,18 @@ internal static class Hooks
     {
         if (Elements.IsNew(element)) element = Elements.StandIn(element);
     }
+
+    private static void StandInPrefixElementType(ref ElementType elementType)
+    {
+        if (Elements.IsNew(elementType)) elementType = Elements.StandIn(elementType);
+    }
+
+    private static void PlainPrefix(ref ElementType element)
+    {
+        if (Elements.IsNew(element)) element = ElementType.None;
+    }
+
+    private static bool SkipForNewPrefix(ElementType element) => !Elements.IsNew(element);
 
     private static void StatLocPrefix(ref ElementType elementName)
     {

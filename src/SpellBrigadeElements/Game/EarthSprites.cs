@@ -16,10 +16,6 @@ internal static class EarthSprites
     private static readonly Dictionary<IntPtr, Sprite> Cache = new();
     private static readonly HashSet<IntPtr> Made = new();
 
-    // Brightness ramp: deep soil -> ochre -> sand.
-    private static readonly Color Dark = new(0.16f, 0.10f, 0.05f);
-    private static readonly Color Mid = new(0.58f, 0.38f, 0.18f);
-    private static readonly Color Light = new(0.96f, 0.84f, 0.62f);
 
     public static Sprite? Brown(Sprite? src)
     {
@@ -71,11 +67,8 @@ internal static class EarthSprites
         {
             var c = px[i];
             if (c.a == 0) continue;
-            // Perceived brightness, nudged up a little because Fire art is mostly mid-dark reds.
-            float l = (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) / 255f;
-            l = Mathf.Clamp01(l * 1.15f);
-            var o = l < 0.5f ? Color.Lerp(Dark, Mid, l * 2f) : Color.Lerp(Mid, Light, (l - 0.5f) * 2f);
-            px[i] = new Color32((byte)(o.r * 255), (byte)(o.g * 255), (byte)(o.b * 255), c.a);
+            var (nr, ng, nb) = SpellBrigadeElements.Core.EarthTint.Apply(c.r, c.g, c.b);
+            px[i] = new Color32(nr, ng, nb, c.a);
         }
         copy.SetPixels32(px);
         copy.wrapMode = TextureWrapMode.Clamp;

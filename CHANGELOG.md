@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Fixed Earth-infused spells (Clap and others) not spawning at all: the game picks each spell's prefab per element and had none for Earth. Earth spells now use the plain prefab and still deal Earth damage.
+- Covered the other per-element lookups (lightning lines, hit effects, damage popups, sounds, tooltips) the same way.
+- Brown Earth icons keep their light and dark detail now instead of turning washed-out beige.
+
 ## 0.2.0
 
 - New animated Earth art rendered in Blender: the ground splits open and the cracks glow amber before the burst; the burst punches up rock spikes and throws shards with a sand shockwave.
