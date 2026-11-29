@@ -7,7 +7,7 @@ public sealed class EarthTuning
     public float CrackDelay { get; set; } = 1.0f;
 
     /// <summary>Burst radius in world units, around the cracked enemy's position.</summary>
-    public float BurstRadius { get; set; } = 2.5f;
+    public float BurstRadius { get; set; } = 2.0f;
 
     /// <summary>Burst damage as a share of the hit that made the crack.</summary>
     public float BurstDamageFactor { get; set; } = 0.6f;

@@ -40,7 +40,8 @@ internal static class GameArt
                 "Mole_rock2", "Mole_rock3", "Rock2_l", "CritRocks", "ClapStone");
             // Hydra_Spike is the boss's red crystal; Earth uses the plain rock pillars
             _spikes = Pick(meshes, "Rockslider1_l", "Rockslider2_l", "Rockslider3_l", "Rockslider4_l");
-            _rocks = Pick(meshes, "Mole_rock2", "Mole_rock3", "Rock2_l", "CritRocks", "ClapStone");
+            // only plain rocks: Mole_rock3/CritRocks/ClapStone map onto other parts of the texture (orange, shards)
+            _rocks = Pick(meshes, "Mole_rock2", "Rock2_l");
 
             var mats = ByName<Material>("HydraRocksSmall", "HydraGround");
             _rockMat = Get(mats, "HydraRocksSmall");
@@ -65,7 +66,8 @@ internal static class GameArt
         Scan();
         if (_crack == null) return;
         var variant = CrackReveal.Random(_crack);
-        var size = 1.9f + (float)Rnd.NextDouble() * 0.5f;
+        // diameter in units of the radius: the crack's edge sits at 0.9-0.98 x the real hit radius
+        var size = 1.8f + (float)Rnd.NextDouble() * 0.15f;
         foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
         {
             var name = ps.gameObject.name;
@@ -100,6 +102,8 @@ internal static class GameArt
             // the Split lives 1.6 * delay and is fully formed at FormedAt of that
             EarthSpikes.Spawn(fx.transform.parent, fx.transform.position, size * radius * 0.5f, variant,
                 1.6f * d * CrackReveal.FormedAt, d, _spikes, BrownRock());
+            if (ModConfig.Boulders.Value && _rocks.Length > 0)
+                EarthSpikes.SpawnBoulders(fx.transform.parent, fx.transform.position, size * radius * 0.5f, d, _rocks, BrownRock());
         }
     }
 

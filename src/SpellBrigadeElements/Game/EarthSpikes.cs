@@ -70,6 +70,33 @@ internal static class EarthSpikes
         }
     }
 
+    /// <summary>2-4 boulders heave up inside the cracked area at the moment of the burst.</summary>
+    public static void SpawnBoulders(Transform parent, Vector3 center, float half, float burstAt, Mesh[] meshes, Material? mat)
+    {
+        if (meshes.Length == 0) return;
+        var now = Time.time;
+        var n = Rnd.Next(2, 5);
+        var a0 = (float)(Rnd.NextDouble() * Math.PI * 2);
+        for (var k = 0; k < n && Live.Count < MaxLive; k++)
+        {
+            var a = a0 + k * Mathf.PI * 2f / n + UnityEngine.Random.Range(-0.5f, 0.5f);
+            var r = half * UnityEngine.Random.Range(0.2f, 0.55f);
+            var at = center + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+            var go = new GameObject("EarthBoulder");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = meshes[Rnd.Next(meshes.Length)];
+            var mr = go.AddComponent<MeshRenderer>();
+            if (mat != null) mr.sharedMaterial = mat;
+            var scale = half * UnityEngine.Random.Range(0.5f, 0.75f);
+            go.transform.rotation = Quaternion.Euler(UnityEngine.Random.Range(-14f, 14f), UnityEngine.Random.Range(0f, 360f), UnityEngine.Random.Range(-14f, 14f));
+            var rise = now + burstAt + (float)Rnd.NextDouble() * 0.08f;
+            var sink = rise + 0.6f + (float)Rnd.NextDouble() * 0.2f;
+            var s = new Spike { Go = go, Base = at, Height = scale * 0.5f, Scale = scale, Rise = rise, Sink = sink, Gone = sink + 0.35f };
+            Place(s, now);
+            Live.Add(s);
+        }
+    }
+
     public static void Tick(Transform? dustRoot)
     {
         if (Live.Count == 0) return;

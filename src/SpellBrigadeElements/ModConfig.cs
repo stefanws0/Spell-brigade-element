@@ -29,6 +29,7 @@ internal static class ModConfig
     public static ConfigEntry<bool> GameArt = null!;
     public static ConfigEntry<bool> LiveDust = null!;
     public static ConfigEntry<bool> CrackSpikes = null!;
+    public static ConfigEntry<bool> Boulders = null!;
     public static ConfigEntry<bool> TestHotkeys = null!;
     public static ConfigEntry<bool> DumpSprites = null!;
     public static ConfigEntry<bool> SelfTest = null!;
@@ -47,7 +48,7 @@ internal static class ModConfig
 
         CrackDelay = cfg.Bind("Earth", "CrackDelay", 1.0f,
             new ConfigDescription("Seconds from an Earth hit to its crack's burst.", new AcceptableValueRange<float>(0.1f, 5f)));
-        BurstRadius = cfg.Bind("Earth", "BurstRadius", 2.5f,
+        BurstRadius = cfg.Bind("Earth", "BurstRadius", 2.0f,
             new ConfigDescription("Burst radius in world units.", new AcceptableValueRange<float>(0.5f, 10f)));
         BurstDamage = cfg.Bind("Earth", "BurstDamage", 0.6f,
             new ConfigDescription("Burst damage as a share of the hit that made the crack (0.6 = 60%).", new AcceptableValueRange<float>(0f, 5f)));
@@ -73,6 +74,7 @@ internal static class ModConfig
         UnityEffects = cfg.Bind("Visuals", "UnityEffects", true, "Use the Unity-built particle effects for the crack and burst when this build has them.");
         AnimatedArt = cfg.Bind("Visuals", "AnimatedArt", true, "Use the rendered crack and burst animations. Off = the simple flat decals.");
         CrackSpikes = cfg.Bind("Visuals", "CrackSpikes", true, "Rocks punch up at the ends of each Earth crack as it spreads (instead of spikes in the burst).");
+        Boulders = cfg.Bind("Visuals", "Boulders", true, "2-4 boulders heave up inside the cracked area at each burst.");
         LiveDust = cfg.Bind("Visuals", "LiveDust", true, "Sand puffs and pebbles fly out of each burst.");
         SelfTest = cfg.Bind("Debug", "SelfTest", true, "10 s after start, load the Earth effects, spawn a crack and burst out of sight and log whether everything loaded.");
         DumpSprites = cfg.Bind("Debug", "DumpSprites", true, "Write the brown Earth sprite copies (and their Fire sources) as PNGs to BepInEx/SpellBrigadeElements-debug.");

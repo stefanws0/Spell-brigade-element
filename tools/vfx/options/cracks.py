@@ -217,3 +217,29 @@ if style in ("fissure", "glow"):
     with open(out + "/tips.txt", "w") as fh:
         for x, y, d in tips:
             fh.write(f"{(x / (S * SS) - 0.5) * 4:.3f} {(0.5 - y / (S * SS)) * 4:.3f} {d / md:.3f}\n")
+if style == "game":
+    t = Image.open(G + "tex_Tx_crack_03.png").convert("RGBA").resize((256, 256))
+    if flip:
+        t = t.transpose(Image.FLIP_LEFT_RIGHT)
+    A = np.array(t.rotate(rot, resample=Image.BICUBIC))[..., 3]
+    c = 128
+    dirs = 72
+    reach = [0.0] * dirs
+    for i in range(dirs):
+        a = i * math.tau / dirs
+        for rr in np.arange(0.35, 0.97, 0.01):
+            x = int(c + math.cos(a) * rr * c); y = int(c + math.sin(a) * rr * c)
+            if A[y, x] > 90: reach[i] = rr
+    tips = []
+    for i in range(dirs):
+        rr = reach[i]
+        if rr < 0.6 or any(reach[(i + d) % dirs] > rr for d in range(-3, 4) if d): continue
+        if tips and abs(((tips[-1][0] * 180 / math.pi) - i * 5 + 180) % 360 - 180) < 20: continue
+        a = i * math.tau / dirs
+        wob = 1 + 0.18 * math.sin(a * 3 + grit) + 0.1 * math.sin(a * 7 + grit * 2)
+        e = min(1, rr / (1.15 * wob)); p = 1 - (1 - e) ** (1 / 2.2)
+        tips.append((a, rr, p))
+    with open(out + "/tips.txt", "w") as fh:
+        for a, rr, p in tips:
+            # image y points down; world y up
+            fh.write(f"{math.cos(a) * rr * 2:.3f} {-math.sin(a) * rr * 2:.3f} {p:.3f}\n")

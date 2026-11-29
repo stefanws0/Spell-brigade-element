@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.6
+
+- 2-4 boulders heave up inside the cracked area at each burst, then sink (config Visuals.Boulders).
+- The crack now matches the real hit area: its edge sits at 0.9-0.98 of the burst radius (it reached up to 1.2x before).
+- Default burst radius 2.5 -> 2.0 (Stefan found the area too big).
+- Burst rock chunks only use the plain rock meshes (some others mapped onto orange parts of the texture).
+
 ## 0.3.5
 
 - Actual root cause of the Earth effects never loading: in the game's generated interop, every AssetBundle call that takes a string (LoadFromFile, LoadFromMemory, LoadAsset) builds Unity 6's ManagedSpanWrapper through Il2CppSystem.ReadOnlySpan.GetPinnableReference, which doesn't exist, so they all throw MissingMethodException. The mod now builds the wrapper itself from a pinned string and calls Unity's native LoadFromFile/LoadAsset entry points directly (Game/BundleCalls.cs). A scan of the mod against the interop finds no other broken calls in use.

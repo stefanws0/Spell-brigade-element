@@ -7,7 +7,7 @@ G = "/tmp/claude-0/ga/"
 V = "/tmp/claude-0/vfx/"
 crack, spike, outdir = sys.argv[-3], sys.argv[-2], sys.argv[-1]
 SEEDS = [3, 7, 11]
-XS = [-3.7, 0, 3.7]
+XS = [-4.6, 0, 4.6]
 STAGGER = [0, 5, 10]
 FORM = 26
 N = 70
@@ -113,7 +113,7 @@ def erupt(o, base, f0, h, s, lean, yaw, hold=12, overshoot=1.15):
 
 def chunks(rnd, at, f0, n, mat=ROCK_DARK):
     for i in range(n):
-        m = rnd.choice(["Mole_rock2", "Mole_rock3", "Rock2_l"])
+        m = rnd.choice(["Mole_rock2", "Rock2_l"])
         s = rnd.uniform(0.35, 0.7)
         o = obj(m, mat, at, (0, 0, 0), s)
         a = rnd.random() * math.tau; sp = rnd.uniform(0.6, 1.4); up = rnd.uniform(1.2, 2.4)
@@ -156,6 +156,32 @@ for x, seed, st in zip(XS, SEEDS, STAGGER):
             f0 = st + int(df * FORM) + 2
             erupt(o, c + Vector((px * 0.92, py * 0.92, 0)), f0, 2.2 * s, s, math.radians(rnd.uniform(12, 26)), yaw)
             chunks(rnd, c + Vector((px, py, 0.1)), f0, 2)
+    elif spike == "tipsboulders":  # 0.3.6 plan: rocks at the crack ends + boulders heaving up inside at the burst
+        half = 2.0
+        for px, py, df in sorted(tips, key=lambda p: p[2])[:6]:
+            m = rnd.choice(["Rockslider1_l", "Rockslider2_l", "Rockslider3_l", "Rockslider4_l"])
+            s = half * rnd.uniform(0.16, 0.24)
+            o = obj(m, ROCK, c, (0, 0, 0), s)
+            f0 = st + int(df * FORM * 0.58 / 0.58)
+            erupt(o, c + Vector((px * 0.88, py * 0.88, 0)), f0, 2.2 * s, s, math.radians(rnd.uniform(12, 26)), math.atan2(py, px), hold=FORM - int(df * FORM) + 8)
+        nb = rnd.randint(2, 4)
+        base = rnd.random() * math.tau
+        for k in range(nb):
+            a = base + k * math.tau / nb + rnd.uniform(-0.5, 0.5)
+            r = half * rnd.uniform(0.2, 0.55)
+            m = rnd.choice(["Rock2_l", "Mole_rock2"])
+            s = half * rnd.uniform(0.5, 0.75)
+            o = obj(m, ROCK_DARK, c, (0, 0, 0), s)
+            erupt(o, c + Vector((math.cos(a) * r, math.sin(a) * r, 0.05 * s)), st + FORM + rnd.randint(0, 2), 0.5 * s, s,
+                  math.radians(rnd.uniform(4, 14)), rnd.random() * math.tau, hold=10)
+        chunks(rnd, c + Vector((0, 0, 0.1)), st + FORM, 5)
+        # the real hit radius (decal half-size = 0.95 x radius)
+        bpy.ops.mesh.primitive_torus_add(major_radius=half / 0.95, minor_radius=0.025, location=(x, 0, 0.02))
+        ring = bpy.context.object
+        rm = bpy.data.materials.new("ring"); rm.use_nodes = True
+        rb = rm.node_tree.nodes['Principled BSDF']; rb.inputs['Base Color'].default_value = (0.9, 0.1, 0.1, 1)
+        rb.inputs['Emission Color'].default_value = (0.9, 0.1, 0.1, 1); rb.inputs['Emission Strength'].default_value = 1.5
+        ring.data.materials.append(rm)
     elif spike == "crown":  # a ring of shards bursts up all at once when the crack finishes
         f0 = st + FORM
         for px, py, _ in ring_points(rnd, rnd.randint(6, 8), 0.75, 1.05):
@@ -193,7 +219,7 @@ for fc in [a for a in bpy.data.actions]:
             kp.interpolation = 'BEZIER'
 
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
-cam.type = 'ORTHO'; cam.ortho_scale = 11.2
+cam.type = 'ORTHO'; cam.ortho_scale = 13.6
 co.rotation_euler = (math.radians(50), 0, 0); co.location = (0, -11.92, 10)
 l = bpy.data.lights.new('s', 'SUN'); l.energy = 4.0; l.angle = math.radians(8)
 lo = bpy.data.objects.new('s', l); sc.collection.objects.link(lo); lo.rotation_euler = (math.radians(38), math.radians(-18), math.radians(25))
