@@ -11,7 +11,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "com.stefanws0.spellbrigadeelements";
     public const string Name = "SpellBrigadeElements";
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
 
     public static Harmony Harmony { get; private set; } = null!;
 

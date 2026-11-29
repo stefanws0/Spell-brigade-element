@@ -48,6 +48,21 @@ internal static class Hooks
             new[] { typeof(ElementType), typeof(bool) }, prefix: nameof(StandInPrefix));
         Patch("icon", typeof(ElementIconsResource), nameof(ElementIconsResource.GetIconForElement),
             new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+        // UI lookups that switch on ElementType and throw (or return empty) for unknown elements.
+        Patch("spell-icon", typeof(SpellIconContainer), nameof(SpellIconContainer.GetIcon),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+        Patch("frame", typeof(SpellFrameVisualizer), nameof(SpellFrameVisualizer.Visualize),
+            new[] { typeof(ElementType), typeof(Sprite), typeof(int) }, prefix: nameof(StandInPrefix));
+        Patch("frame-2", typeof(SpellFrameVisualizer), nameof(SpellFrameVisualizer.Visualize),
+            new[] { typeof(ElementType), typeof(Sprite) }, prefix: nameof(StandInPrefix));
+        Patch("stats-frame", typeof(SpellStatsEntry), nameof(SpellStatsEntry.SetFrame),
+            new[] { typeof(Sprite), typeof(ElementType) }, prefix: nameof(StandInPrefix));
+        Patch("stat-loc", typeof(SpellStatDetailsPanel), nameof(SpellStatDetailsPanel.GetLocalizationEntryFor),
+            new[] { typeof(ElementType) }, prefix: nameof(StatLocPrefix));
+        Patch("color", typeof(ThemeResource), nameof(ThemeResource.GetElementColor),
+            new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(ColorPostfix));
+        Patch("hex", typeof(ThemeResource), nameof(ThemeResource.GetElementHexadecimal),
+            new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(HexPostfix));
         Patch("unlocked", typeof(InfusionInventoryGenerator), nameof(InfusionInventoryGenerator.IsUnlocked),
             new[] { typeof(ElementType) }, prefix: nameof(IsUnlockedPrefix));
         Patch("shop", typeof(InfusionInventoryGenerator), nameof(InfusionInventoryGenerator.GetAllPossibleInfusionItems),
@@ -139,6 +154,34 @@ internal static class Hooks
     private static void StandInPrefix(ref ElementType element)
     {
         if (Elements.IsNew(element)) element = Elements.StandIn(element);
+    }
+
+    private static void StatLocPrefix(ref ElementType elementName)
+    {
+        if (Elements.IsNew(elementName)) elementName = Elements.StandIn(elementName);
+    }
+
+    // Earth's UI colour: ochre. The game is asked for the stand-in's colour first so the
+    // hex string keeps whatever format the game uses ("#RRGGBB" or "RRGGBB").
+    private static readonly Color EarthColor = new(0.69f, 0.48f, 0.24f, 1f);
+    private const string EarthHex = "B07A3D";
+
+    private static void ThemePrefix(ref ElementType element, out bool __state)
+    {
+        __state = Elements.IsNew(element);
+        if (__state) element = Elements.StandIn(element);
+    }
+
+    private static void ColorPostfix(bool __state, ref Color __result)
+    {
+        if (__state) __result = EarthColor;
+    }
+
+    private static void HexPostfix(bool __state, ref string __result)
+    {
+        if (!__state) return;
+        var hash = __result != null && __result.StartsWith("#");
+        __result = (hash ? "#" : "") + EarthHex;
     }
 
     private static bool ElementNamePrefix(ElementType element, ref string __result)

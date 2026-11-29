@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Fixed the repeated "NotImplementedException" errors when Stoneskin stacks change or the stats panel opens with an Earth spell (spell icons and frames now use the stand-in look).
+- Fixed upgrade cards showing an empty `<color=>` for Earth spells; Earth text now uses an ochre colour.
+
 ## 0.1.0 (test build)
 
 - Earth element: Aftershock cracks and bursts, Stoneskin armor stacks, Earth + Earth bursts twice.
