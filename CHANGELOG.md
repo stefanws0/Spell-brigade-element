@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Test hotkeys: Ctrl+Q (Air) now works when every spell already has an element. A spell with Earth is switched to Air, and Ctrl+E switches an Air spell back to Earth. Before, a one-spell run with Earth on it couldn't get Air at all ("no spell can take Air").
+
 ## 0.4.0
 
 - New element: Air (Wind in code, ElementType 103/104), phase 2 of the spec. Placeholder look: borrows Lightning's icons and damage numbers (config Placeholder.AirStandInElement), sage green UI colour.

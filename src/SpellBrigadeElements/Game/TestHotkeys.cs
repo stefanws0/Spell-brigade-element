@@ -4,7 +4,9 @@ using System;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Test hotkeys (config Debug.TestHotkeys). Ctrl+E infuses a spell with Earth (Ctrl+Q: Air, the same way) through the game's own
+/// Test hotkeys (config Debug.TestHotkeys). Ctrl+E infuses a spell with Earth (Ctrl+Q: Air, the same way). When no
+/// spell is free, a spell holding the other new element is switched over (Earth to Air or back), so a one-spell run
+/// can test both through the game's own
 /// <c>ImprovementsManager.AddSpellInfusion</c>, without the shop: first a spell with no element, else an Earth spell
 /// (becomes Earth + Earth). Ctrl+Shift+E writes the game's element table to the log; Ctrl+Shift+F lists the
 /// game's loaded particle and VFX effects (looking for stone/rock effects Earth could reuse).
@@ -33,6 +35,9 @@ internal static class TestHotkeys
         else if (ModConfig.EarthEnabled.Value) Infuse(Elements.Earth);
     }
 
+    /// <summary>True only while a hotkey switches a spell from one new element to another (read by the combine hook).</summary>
+    public static bool Switching { get; private set; }
+
     private static void Infuse(ElementType element)
     {
         var label = Elements.DisplayName(element);
@@ -51,6 +56,17 @@ internal static class TestHotkeys
             if (stats.GetElement(spells[i]) == ElementType.None) target = spells[i];
         for (var i = 0; i < spells.Count && target == null; i++)
             if (stats.GetElement(spells[i]) == element) target = spells[i];
+        var switching = false;
+        for (var i = 0; i < spells.Count && target == null; i++)
+        {
+            var current = stats.GetElement(spells[i]);
+            if (Elements.IsNew(current) && Elements.IsEarth(current) != Elements.IsEarth(element))
+            {
+                target = spells[i];
+                switching = true;
+            }
+        }
+
         if (target == null)
         {
             ModLog.Info($"{key}: no spell can take {label} (it needs a spell with no element, or with {label}).");
@@ -60,7 +76,16 @@ internal static class TestHotkeys
         var manager = NetworkSingleton<ImprovementsManager>.Instance;
         if (manager == null) throw new InvalidOperationException("the game's ImprovementsManager is missing");
         ModLog.Step($"{key}: AddSpellInfusion({target.Value}, {label})");
-        manager.AddSpellInfusion(target.Value, element);
+        Switching = switching;
+        try
+        {
+            manager.AddSpellInfusion(target.Value, element);
+        }
+        finally
+        {
+            Switching = false;
+        }
+
         ModLog.Info($"{key}: infused {target.Value} with {label}; it is now {Elements.DisplayName(stats.GetElement(target.Value))}.");
     }
 }

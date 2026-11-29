@@ -204,6 +204,9 @@ internal static class Hooks
         try
         {
             var combined = NewElements.Combine((int)currentElement, (int)newElement);
+            // Test hotkey switching a spell between Earth and Air: the new element replaces the old one.
+            if (combined == null && TestHotkeys.Switching && Elements.IsNew(currentElement) && Elements.IsNew(newElement))
+                combined = (int)newElement;
             if (combined == null) return true;
             __result = (ElementType)combined.Value;
             if (_logged++ < 10) ModLog.Info($"Infusion: {Elements.Name(currentElement)} + {Elements.Name(newElement)} = {Elements.Name(__result)}.");
