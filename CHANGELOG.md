@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.22
+
+- Self-test step 720 now sets Earth and Air on the equipped spells itself (alternating) for its look captures, then restores their elements. Armed self-tests don't force elements, and step 700 leaves the spells as Dark pairs.
+
 ## 0.6.21
 
 - Earth and Air now recolour every colour setting of a spell's materials, not only the commonly named ones. 18 spells (Arrow, Beam, Bell, Bomb Launcher, Book, Clap, Dice, Energy Zone, Fence, Fist, Meteor, Mine, Plant, Proximity, Rifle, Sawblade, Summon, Turret) use custom shaders whose colours the old list missed, so parts of them kept their plain look.

@@ -240,25 +240,48 @@ internal static class KitSelfTest
         Mark($"look audit: {ok} recoloured, {bad} with problems");
         Check(ok > 0, $"at least one spell gets an Earth/Air look ({ok})");
 
-        // The spells that carry Earth or Air right now (forced by the Test Kit's Elements.SpellN config, or infused).
+        // Show every equipped spell in its pure Earth/Air look. An armed self-test clears the Test Kit's forced
+        // elements, and step 700 leaves the spells as Dark pairs (which use the Dark look), so set the elements
+        // here directly (Earth, Air, Earth, Air) and put the old ones back afterwards.
         var stats = PlayerAccess.Local(Time.unscaledTime)?.stats;
-        if (stats != null)
+        if (stats == null) { Mark("no local player: no in-game look capture"); yield break; }
+        var spells = stats.GetEquippedSpells();
+        var saved = new List<(SpellType spell, ElementType element)>();
+        var names = new List<string>();
+        string? setError = null;
+        try
         {
-            var spells = stats.GetEquippedSpells();
-            var names = new List<string>();
             for (var i = 0; i < spells.Count; i++)
             {
-                var e = stats.GetElement(spells[i]);
-                if (Elements.LooksEarth(e) || Elements.LooksWind(e)) names.Add($"{spells[i]} = {Elements.DisplayName(e)}");
+                if (!stats.attributeForSpells.TryGetValue(spells[i], out var attributes) || attributes == null) continue;
+                var element = i % 2 == 0 ? Elements.Earth : Elements.Wind;
+                saved.Add((spells[i], attributes.Element));
+                attributes.SetElement(element);
+                names.Add($"{spells[i]} = {Elements.DisplayName(stats.GetElement(spells[i]))}");
             }
-            Mark(names.Count == 0 ? "no equipped spell has Earth or Air right now" : "Earth/Air spells: " + string.Join(", ", names));
-            if (names.Count > 0)
-            {
-                yield return 2f;
-                Capture("earth-air-spells");
-                yield return 3f;
-                Capture("earth-air-spells-b");
-            }
+            stats.CreateCachedSpellStats();
+        }
+        catch (Exception ex)
+        {
+            setError = $"{ex.GetType().Name}: {ex.Message}";
+        }
+        Mark(setError != null ? $"couldn't set Earth/Air on the spells ({setError})" : "Earth/Air spells: " + string.Join(", ", names));
+        if (names.Count > 0)
+        {
+            yield return 4f;
+            Capture("earth-air-spells");
+            yield return 4f;
+            Capture("earth-air-spells-b");
+        }
+        try
+        {
+            foreach (var (spell, element) in saved)
+                if (stats.attributeForSpells.TryGetValue(spell, out var attributes) && attributes != null) attributes.SetElement(element);
+            if (saved.Count > 0) stats.CreateCachedSpellStats();
+        }
+        catch (Exception ex)
+        {
+            Mark($"couldn't put the spells' elements back ({ex.GetType().Name})");
         }
     }
 
