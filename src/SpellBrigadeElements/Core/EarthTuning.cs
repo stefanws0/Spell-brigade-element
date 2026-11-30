@@ -24,6 +24,10 @@ public sealed class EarthTuning
     /// <summary>After a burst hits an enemy, that enemy can't get a new crack for this many seconds (no chain reactions).</summary>
     public float BurstShield { get; set; } = 1.5f;
 
+    /// <summary>An enemy takes at most one burst per this many seconds, however many cracks overlap it. Keeps Earth's
+    /// damage growing with the crowd, not with the crowd squared. 0 turns the cap off.</summary>
+    public float BurstHitCooldown { get; set; } = 0.45f;
+
     /// <summary>At most this many cracks waiting at once, across all enemies.</summary>
     public int MaxPendingCracks { get; set; } = 40;
 

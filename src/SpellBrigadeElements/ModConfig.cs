@@ -35,6 +35,7 @@ internal static class ModConfig
     public static ConfigEntry<float> SecondBurstDamage = null!;
     public static ConfigEntry<float> PerEnemyCooldown = null!;
     public static ConfigEntry<float> BurstShield = null!;
+    public static ConfigEntry<float> BurstHitCooldown = null!;
     public static ConfigEntry<int> MaxPendingCracks = null!;
 
     public static ConfigEntry<float> ArmorPerStack = null!;
@@ -113,6 +114,8 @@ internal static class ModConfig
             new ConfigDescription("One new crack per enemy per this many seconds.", new AcceptableValueRange<float>(0f, 5f)));
         BurstShield = cfg.Bind("Earth", "BurstShield", 1.5f,
             "Seconds an enemy hit by a burst can't get a new crack. Stops one Earth hit from snowballing into bursts everywhere.");
+        BurstHitCooldown = cfg.Bind("Earth", "BurstHitCooldown", 0.45f,
+            "An enemy takes at most one Earth burst per this many seconds, however many cracks overlap it (0 = no cap).");
         MaxPendingCracks = cfg.Bind("Earth", "MaxPendingCracks", 40,
             new ConfigDescription("Most cracks waiting to burst at once.", new AcceptableValueRange<int>(1, 200)));
 
@@ -166,6 +169,7 @@ internal static class ModConfig
         SecondBurstFactor = SecondBurstDamage.Value,
         PerEnemyCooldown = PerEnemyCooldown.Value,
         BurstShield = BurstShield.Value,
+        BurstHitCooldown = BurstHitCooldown.Value,
         MaxPendingCracks = MaxPendingCracks.Value,
         ArmorPerStack = ArmorPerStack.Value,
         StackSeconds = StackSeconds.Value,

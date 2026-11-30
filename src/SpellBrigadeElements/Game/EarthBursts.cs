@@ -110,6 +110,7 @@ internal static class EarthBursts
         var r2 = _tuning.BurstRadius * _tuning.BurstRadius;
         var hits = 0;
         var targets = new List<Hitbox>();
+        var capped = 0;
         for (var i = 0; i < enemies.Count; i++)
         {
             var e = enemies[i];
@@ -121,6 +122,7 @@ internal static class EarthBursts
             var hb = e.hitbox;
             var health = hb == null ? null : hb.HealthContainer;
             if (hb == null || health == null || health.CurrentHealth <= 0f) continue;
+            if (!Schedule.TryBurstHit(health.Pointer.ToInt64(), now, _tuning)) { capped++; continue; }
             targets.Add(hb);
         }
 
@@ -149,7 +151,7 @@ internal static class EarthBursts
         {
             _loggedBursts++;
             ModLog.Info(FormattableString.Invariant(
-                $"Earth: burst {burst.Index + 1} for {burst.Damage:0.#} hit {hits} enemy(ies); Stoneskin stacks: {Stoneskin.Count}."));
+                $"Earth: burst {burst.Index + 1} for {burst.Damage:0.#} hit {hits} enemy(ies) ({capped} already hit by another burst); Stoneskin stacks: {Stoneskin.Count}."));
         }
     }
 

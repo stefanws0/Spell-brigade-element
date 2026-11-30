@@ -83,3 +83,17 @@ public class CrackScheduleChainTests
         Assert.NotNull(s.TryAdd(3, 0, 0, 10, false, 5.2f, T, 0)); // other enemies unaffected
     }
 }
+
+public class CrackScheduleOverlapTests
+{
+    [Fact]
+    public void One_burst_per_enemy_per_cooldown()
+    {
+        var t = new SpellBrigadeElements.Core.EarthTuning();
+        var s = new SpellBrigadeElements.Core.CrackSchedule<int>();
+        Assert.True(s.TryBurstHit(1, 1f, t));
+        Assert.False(s.TryBurstHit(1, 1.01f, t)); // second overlapping burst in the same moment
+        Assert.True(s.TryBurstHit(2, 1.01f, t));
+        Assert.True(s.TryBurstHit(1, 1.5f, t));   // Earth + Earth's second burst 0.5 s later still lands
+    }
+}

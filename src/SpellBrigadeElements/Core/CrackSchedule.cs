@@ -14,6 +14,7 @@ public sealed class CrackSchedule<T>
     private readonly List<Crack> _pending = new();
     private readonly Dictionary<long, float> _lastCrack = new();
     private readonly Dictionary<long, float> _shieldUntil = new();
+    private readonly Dictionary<long, float> _lastBurstHit = new();
 
     public sealed class Crack
     {
@@ -109,8 +110,25 @@ public sealed class CrackSchedule<T>
         }
     }
 
+    /// <summary>True if a burst may hit this enemy now (at most one burst per <see cref="EarthTuning.BurstHitCooldown"/>,
+    /// so overlapping bursts in a crowd don't stack). Records the hit when it returns true.</summary>
+    public bool TryBurstHit(long target, float now, EarthTuning t)
+    {
+        if (_lastBurstHit.TryGetValue(target, out var last) && now - last < t.BurstHitCooldown) return false;
+        _lastBurstHit[target] = now;
+        if (_lastBurstHit.Count > 512)
+        {
+            var stale = new List<long>();
+            foreach (var kv in _lastBurstHit)
+                if (now - kv.Value >= t.BurstHitCooldown) stale.Add(kv.Key);
+            foreach (var key in stale) _lastBurstHit.Remove(key);
+        }
+        return true;
+    }
+
     public void Clear()
     {
+        _lastBurstHit.Clear();
         _pending.Clear();
         _lastCrack.Clear();
         _shieldUntil.Clear();
