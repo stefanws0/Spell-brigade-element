@@ -27,6 +27,7 @@ internal static class EarthBursts
     private static int _loggedBursts;
     private static int _errors;
     private static bool _bursting;
+    public static bool Bursting => _bursting;
     private static int _blockedInBurst;
 
     /// <summary>Called from the damage hook. Must never throw.</summary>

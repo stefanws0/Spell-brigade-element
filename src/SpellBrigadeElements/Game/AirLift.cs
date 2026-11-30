@@ -33,6 +33,9 @@ internal static class AirLift
     private static int _logged;
     private static int _loggedLandings;
 
+    /// <summary>While landing hits go out: 1 = thud, 2 = Air + Air slam, 0 = none.</summary>
+    public static int Landing { get; private set; }
+
     public static bool TakesBonus(long healthContainer, float now) => Air.TakesBonus(healthContainer, now);
 
     public static float DamageBonus => _tuning.DamageTakenBonus;
@@ -212,13 +215,21 @@ internal static class AirLift
             targets.Add(hb);
         }
 
-        foreach (var hb in targets)
+        Landing = landing.Slam ? 2 : 1; // read by the balance probe's damage log
+        try
         {
-            var info = new PlayerSpellDamageInfo(s.Payload.Owner, s.Payload.Spell, new IPlayerStats(stats.Pointer));
-            info.Damage = landing.Damage;
-            info.Element = ElementType.None;
-            info.CriticalChance = 0f; // the lifting hit already rolled its crit
-            hb.Hit(info);
+            foreach (var hb in targets)
+            {
+                var info = new PlayerSpellDamageInfo(s.Payload.Owner, s.Payload.Spell, new IPlayerStats(stats.Pointer));
+                info.Damage = landing.Damage;
+                info.Element = ElementType.None;
+                info.CriticalChance = 0f; // the lifting hit already rolled its crit
+                hb.Hit(info);
+            }
+        }
+        finally
+        {
+            Landing = 0;
         }
 
         if (ModConfig.VerboseLog.Value && _loggedLandings < 6)

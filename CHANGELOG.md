@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For other mods: `SpellBrigadeElements.DamageSource.Current` names the Elements effect dealing damage right now ("Earth burst", "Air thud", "Air slam"; null otherwise), so a damage log can label those hits.
 - Log clean-up: no more Unity errors or warnings from Elements at startup. VFX Graph outputs are no longer given material copies (Unity ignored them: 10 "not allowed to set the material of a VFXRenderer" warnings and 2 "doesn't have a color property '_Color'" errors on Clap), and the self-test and Earth crack textures no longer read or write `_MainTex` on Shader Graph materials that only have `_BaseMap` ("doesn't have a texture property '_MainTex'" error on EarthRock). Looks are unchanged: VFX colours were already restyled through the VisualEffect.
 
 ## 0.5.0
