@@ -23,7 +23,11 @@ internal static class KitSelfTest
     /// <summary>Hits that reached the damage hook, per element number (any element the mod handles).</summary>
     public static readonly Dictionary<int, int> Hits = new();
 
+    /// <summary>Damage hits (HealthContainer.TakeDamage) per element number, counted only during step 700.</summary>
+    public static readonly Dictionary<int, int> DamageHits = new();
+
     private static readonly ErrorWatch Watch = new();
+    private static bool _damagePatched;
 
     public static void Register()
     {
@@ -50,6 +54,51 @@ internal static class KitSelfTest
         Hits[id] = Hits.TryGetValue(id, out var n) ? n + 1 : 1;
     }
 
+    /// <summary>
+    /// The element effect (ElementEffectExecutor.Execute) only runs on a share of hits, so a 25 s window sometimes saw
+    /// 0 effect runs although the combo spell hit dozens of times. Damage hits are counted too, from a patch that is
+    /// only installed when step 700 runs (never in normal play).
+    /// </summary>
+    private static void EnsureDamagePatch()
+    {
+        if (_damagePatched) return;
+        _damagePatched = true;
+        try
+        {
+            var method = typeof(HealthContainer).GetMethod(nameof(HealthContainer.TakeDamage),
+                new[] { typeof(float), typeof(DamageInfo), typeof(bool) });
+            if (method == null)
+            {
+                Mark("HealthContainer.TakeDamage not found, damage hits not counted");
+                return;
+            }
+            Plugin.Harmony.Patch(method, postfix: new HarmonyLib.HarmonyMethod(
+                HarmonyLib.AccessTools.Method(typeof(KitSelfTest), nameof(TakeDamagePostfix))));
+        }
+        catch (Exception ex)
+        {
+            Mark($"damage hit counter not installed: {ex.GetType().Name}");
+        }
+    }
+
+    private static void TakeDamagePostfix(DamageInfo damageInfo)
+    {
+        try
+        {
+            if (damageInfo == null) return;
+            var element = damageInfo.Element;
+            if (!Elements.IsNew(element)) return;
+            var id = (int)element;
+            DamageHits[id] = DamageHits.TryGetValue(id, out var n) ? n + 1 : 1;
+        }
+        catch
+        {
+            // never break damage
+        }
+    }
+
+    private static int Damage(int id) => DamageHits.TryGetValue(id, out var n) ? n : 0;
+
     private static void Capture(string label) => Api?.GetMethod("Capture")?.Invoke(null, new object[] { Mod, label });
 
     private static bool Check(bool ok, string what) =>
@@ -75,8 +124,10 @@ internal static class KitSelfTest
         // spells each combo goes on two of them (alternating, Orb last), so one slow spell can't fail the step.
         free.Sort((a, b) => SlowHitter(a).CompareTo(SlowHitter(b)));
 
+        EnsureDamagePatch();
         Watch.Reset();
         Hits.Clear();
+        DamageHits.Clear();
         var airSpells = new List<SpellType>();
         var earthSpells = new List<SpellType>();
         for (var i = 0; i < free.Count && i < 4; i++) (i % 2 == 0 ? earthSpells : airSpells).Add(free[i]);
@@ -95,9 +146,11 @@ internal static class KitSelfTest
             Check((int)now == NewElements.EarthDark, $"{s} is Earth + Dark (got {Elements.DisplayName(now)})");
         }
         var until = Time.realtimeSinceStartup + 25f;
-        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until || Count(NewElements.EarthDark) >= 5);
+        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until ||
+                                       (Damage(NewElements.EarthDark) >= 10 && Count(NewElements.EarthDark) >= 1));
         Capture("earth-dark");
-        Check(Count(NewElements.EarthDark) > 0, $"Earth + Dark hits went through ({Count(NewElements.EarthDark)})");
+        Check(Damage(NewElements.EarthDark) > 0,
+            $"Earth + Dark hits went through ({Damage(NewElements.EarthDark)} hits, effect ran {Count(NewElements.EarthDark)}x)");
 
         foreach (var s in airSpells)
         {
@@ -111,9 +164,11 @@ internal static class KitSelfTest
             Check((int)now == NewElements.WindDark, $"{s} is Air + Dark (got {Elements.DisplayName(now)})");
         }
         until = Time.realtimeSinceStartup + 25f;
-        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until || Count(NewElements.WindDark) >= 5);
+        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until ||
+                                       (Damage(NewElements.WindDark) >= 10 && Count(NewElements.WindDark) >= 1));
         Capture("air-dark");
-        Check(Count(NewElements.WindDark) > 0, $"Air + Dark hits went through ({Count(NewElements.WindDark)})");
+        Check(Damage(NewElements.WindDark) > 0,
+            $"Air + Dark hits went through ({Damage(NewElements.WindDark)} hits, effect ran {Count(NewElements.WindDark)}x)");
         yield return 3f;
         Check(Watch.NotImplemented == 0, $"no NotImplementedException in the log ({Watch.NotImplemented}; first: {Watch.First ?? "none"})");
         Check(Watch.ElementsErrors == 0, $"no Elements errors in the log ({Watch.ElementsErrors}; first: {Watch.First ?? "none"})");

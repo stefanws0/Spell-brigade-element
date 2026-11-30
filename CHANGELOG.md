@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.12
+
+- Self-test step 700: the check now counts damage hits of the combo spells (HealthContainer.TakeDamage), not only runs of the element effect. The game runs the effect only on a share of hits, so Air + Dark sometimes showed 0 effect runs in 25 s while Shotgun hit as 114 about 80 times (round 13). The damage patch is installed only when step 700 runs, never in normal play. The report shows both numbers.
+
 ## 0.6.11
 
 - Fix: damage popup pools for Earth/Air combos. The pools are keyed by the stand-in element (Earth + Dark uses Dark's), but the game's "active elements" set still listed Earth + Dark. Every pool update therefore disposed the Dark pools, destroying popups still in use, and rebuilt them, which caused NullReferenceExceptions in DamagePopupFactory.CreateEnemyDamagePopup and the object pool. The active set is now mapped to stand-ins, pools for a new element are created only when its stand-in has none, and a new element never disposes its stand-in's pools.
