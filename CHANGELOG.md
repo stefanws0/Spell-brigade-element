@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.19
+
+- Self-test step 698 no longer closes the shop itself: StoreManager.ExitStoreRpc doesn't exist in this game build, and the MissingMethodException failed the step before it checked anything (round 28). The Test Kit closes the leftover shop. Opening the shop is guarded too, so a missing method marks the step inconclusive instead of failing it.
+
 ## 0.6.18
 
 - Earth and Air shop cards now use the game's own wording, like the other elements: "Infuse this Spell with Earth.", "Infuse this Earth Spell with more Earth to make Earth + Earth." and "Infuse this Fire Spell with Earth to make Magma." The longer explanations stay in the tooltips and the escape menu.

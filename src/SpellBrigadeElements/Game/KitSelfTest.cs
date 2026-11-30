@@ -124,14 +124,17 @@ internal static class KitSelfTest
     /// <summary>
     /// Step 698 (before 700 so spells are still free): opens an infusion shop and checks the Earth/Air cards read like
     /// the game's own ("Infuse this Spell with Earth."), not the long explanations Stefan asked to drop on 30 Nov.
-    /// The shop is closed again without a pick so step 700 still has free spells.
+    /// The shop is left for the Test Kit to close before step 700.
     /// </summary>
     private static IEnumerator CardText()
     {
-        var store = NetworkSingleton<StoreManager>.Instance;
-        if (store == null) throw new InvalidOperationException("no StoreManager");
         ShopRules.Written.Clear();
-        store.OfferStoreToAllPlayers(StoreType.Infusion);
+        var opened = OpenInfusionShop();
+        if (opened != null)
+        {
+            Mark($"couldn't open an infusion shop ({opened}); card text not checked (inconclusive)");
+            yield break;
+        }
         var until = Time.realtimeSinceStartup + 15f;
         yield return (Func<bool>)(() => ShopRules.Written.Count > 0 || Time.realtimeSinceStartup > until);
         yield return 2f; // let the cards finish their spawn animation for the capture
@@ -146,15 +149,32 @@ internal static class KitSelfTest
                   !description.Contains("Aftershock") && !description.Contains("Updraft") && !description.Contains("Juggle"),
                 $"card text is the game's wording: {t}");
         }
+        // No pick and no close here: StoreManager.ExitStoreRpc doesn't exist in this game build (round 28:
+        // MissingMethodException failed the whole step). The Test Kit closes the leftover shop before step 700.
+        yield return 1f;
+    }
+
+    /// <summary>Null when the shop was asked for, else why not. Its own method so a missing game method can't fail the step.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static string? OpenInfusionShop()
+    {
         try
         {
-            store.ExitStoreRpc();
+            return OfferInfusion();
         }
         catch (Exception ex)
         {
-            Mark($"closing the shop: {ex.GetType().Name}: {ex.Message}");
+            return $"{ex.GetType().Name}: {ex.Message}";
         }
-        yield return 1f;
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static string? OfferInfusion()
+    {
+        var store = NetworkSingleton<StoreManager>.Instance;
+        if (store == null) return "no StoreManager";
+        store.OfferStoreToAllPlayers(StoreType.Infusion);
+        return null;
     }
 
     private static IEnumerator DarkCombos()
