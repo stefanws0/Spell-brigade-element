@@ -37,10 +37,11 @@ internal static class KitSelfTest
             if (Api == null) return;
             var add = Api.GetMethod("AddStep");
             if (add == null) return;
+            add.Invoke(null, new object[] { Mod, "Earth/Air shop card text", 698, (Func<IEnumerator>)CardText });
             add.Invoke(null, new object[] { Mod, "Dark combos (Air + Dark, Earth + Dark)", 700, (Func<IEnumerator>)DarkCombos });
             add.Invoke(null, new object[] { Mod, "element names (escape menu)", 710, (Func<IEnumerator>)Names });
             BepInEx.Logging.Logger.Listeners.Add(Watch);
-            ModLog.Info("Self-test: Test Kit found, Elements steps registered (orders 700, 710).");
+            ModLog.Info("Self-test: Test Kit found, Elements steps registered (orders 698, 700, 710).");
         }
         catch (Exception ex)
         {
@@ -119,6 +120,42 @@ internal static class KitSelfTest
         Api?.GetMethod("Check")?.Invoke(null, new object[] { Mod, ok, what }) is bool b ? b : ok;
 
     private static void Mark(string text) => Api?.GetMethod("Mark")?.Invoke(null, new object[] { Mod, text });
+
+    /// <summary>
+    /// Step 698 (before 700 so spells are still free): opens an infusion shop and checks the Earth/Air cards read like
+    /// the game's own ("Infuse this Spell with Earth."), not the long explanations Stefan asked to drop on 30 Nov.
+    /// The shop is closed again without a pick so step 700 still has free spells.
+    /// </summary>
+    private static IEnumerator CardText()
+    {
+        var store = NetworkSingleton<StoreManager>.Instance;
+        if (store == null) throw new InvalidOperationException("no StoreManager");
+        ShopRules.Written.Clear();
+        store.OfferStoreToAllPlayers(StoreType.Infusion);
+        var until = Time.realtimeSinceStartup + 15f;
+        yield return (Func<bool>)(() => ShopRules.Written.Count > 0 || Time.realtimeSinceStartup > until);
+        yield return 2f; // let the cards finish their spawn animation for the capture
+        Capture("shop-card-text");
+        var texts = new List<string>(ShopRules.Written);
+        foreach (var t in texts) Mark($"card: {t}");
+        if (texts.Count == 0) Mark("no Earth/Air card in this shop (inconclusive)");
+        foreach (var t in texts)
+        {
+            var description = t.Substring(t.IndexOf('|') + 1).Trim();
+            Check(description.StartsWith("Infuse this ") && description.Length < 260 &&
+                  !description.Contains("Aftershock") && !description.Contains("Updraft") && !description.Contains("Juggle"),
+                $"card text is the game's wording: {t}");
+        }
+        try
+        {
+            store.ExitStoreRpc();
+        }
+        catch (Exception ex)
+        {
+            Mark($"closing the shop: {ex.GetType().Name}: {ex.Message}");
+        }
+        yield return 1f;
+    }
 
     private static IEnumerator DarkCombos()
     {

@@ -112,28 +112,33 @@ internal static class ShopRules
         return null;
     }
 
-    /// <summary>Overwrites the card's title and description with Earth's or Air's own text (no localisation entries exist for them).</summary>
+    /// <summary>
+    /// Overwrites the card's title and description for Earth or Air (no localisation entries exist for them). The
+    /// description uses the game's own wording ("Infuse this Spell with Earth."), as Stefan asked on 30 Nov: the
+    /// vanilla cards don't explain the element, the tooltips do.
+    /// </summary>
+    /// <summary>Every Earth/Air card text written this session ("title | description"), newest last; read by self-test step 698.</summary>
+    public static readonly System.Collections.Generic.List<string> Written = new();
+
     public static void WriteCardText(SpellInfusionCard card, ElementType element)
     {
-        var upgrade = false;
+        var current = ElementType.None;
         try
         {
             var stats = PlayerAccess.Local(UnityEngine.Time.unscaledTime)?.stats;
-            upgrade = stats != null && stats.GetElement(card.Spell) == element;
+            if (stats != null) current = stats.GetElement(card.Spell);
         }
         catch
         {
-            // the card still works with the single-Earth text
+            // the card still works with the single text
         }
 
         try
         {
-            var stats = PlayerAccess.Local(UnityEngine.Time.unscaledTime)?.stats;
-            var current = stats == null ? ElementType.None : stats.GetElement(card.Spell);
             var result = NewElements.Combine((int)current, (int)element);
             if (result != null && NewElements.IsPair(result.Value))
             {
-                WritePair(card, result.Value);
+                WritePair(card, current, element, result.Value);
                 return;
             }
         }
@@ -142,26 +147,23 @@ internal static class ShopRules
             // fall back to the single text
         }
 
-        string title, description;
-        if (Elements.IsWind(element))
-        {
-            title = upgrade ? "Air + Air" : "Air";
-            description = upgrade
-                ? "Juggle: hitting an enemy that's already in the air throws it higher. The third hit slams it down on everything nearby."
-                : "Updraft: hits throw enemies into the air. Up there they can't move or attack and take 20% more damage, " +
-                  "and their landing hurts the enemies underneath. Bosses can't be lifted but still take the extra damage.";
-        }
-        else
-        {
-            title = upgrade ? "Earth + Earth" : "Earth";
-            description = upgrade
-                ? "Aftershock: each crack bursts twice. Stoneskin: you can hold more armor stacks."
-                : "Aftershock: hits crack the ground under enemies; a second later it bursts and hits everything nearby. " +
-                  "Stoneskin: each burst that lands gives you armor for a few seconds.";
-        }
+        var upgrade = current == element;
+        var single = Elements.IsWind(element) ? "Air" : "Earth";
+        var title = upgrade ? $"{single} + {single}" : single;
+        var hex = Hex(card, element);
+        var description = upgrade
+            ? CardTexts.Second(single, hex, single, hex, title, Hex(card, (ElementType)(Elements.IsWind(element) ? NewElements.WindDouble : NewElements.EarthDouble)), more: true)
+            : CardTexts.First(single, hex);
         Set(card.localizedTitle, title);
         Set(card.localizedDescription, description);
         if (card.fusionText != null) card.fusionText.text = title;
+        Remember(title, description);
+    }
+
+    private static void Remember(string title, string description)
+    {
+        if (Written.Count > 50) Written.RemoveAt(0);
+        Written.Add($"{title} | {description}");
     }
 
     /// <summary>A game element's card on an Earth or Air spell: the card shows the pair it makes.</summary>
@@ -173,15 +175,47 @@ internal static class ShopRules
         if (!Elements.IsNew(current)) return;
         var pair = NewElements.Combine((int)current, (int)cardElement);
         if (pair == null || !NewElements.IsPair(pair.Value)) return;
-        WritePair(card, pair.Value);
+        WritePair(card, current, cardElement, pair.Value);
     }
 
-    private static void WritePair(SpellInfusionCard card, int pair)
+    private static void WritePair(SpellInfusionCard card, ElementType current, ElementType added, int pair)
     {
         var title = PairTexts.Title(pair);
+        var result = NewElements.PairName(pair) ?? NewElements.DisplayName(pair);
+        var description = CardTexts.Second(NameOf(card, current), Hex(card, current), NameOf(card, added), Hex(card, added),
+            result, Hex(card, (ElementType)pair), more: false);
         Set(card.localizedTitle, title);
-        Set(card.localizedDescription, PairTexts.Description(pair));
+        Set(card.localizedDescription, description);
         if (card.fusionText != null) card.fusionText.text = title;
+        Remember(title, description);
+    }
+
+    private static string NameOf(SpellInfusionCard card, ElementType element)
+    {
+        if (Elements.IsNew(element)) return Elements.DisplayName(element);
+        try
+        {
+            var name = card.GetLocalizedElementName(element);
+            if (!string.IsNullOrEmpty(name)) return name;
+        }
+        catch
+        {
+            // fall back to the enum name
+        }
+        return element.ToString();
+    }
+
+    /// <summary>The game's colour for the element (the mod's hex patch answers for Earth and Air; pairs get their game element's colour).</summary>
+    private static string Hex(SpellInfusionCard card, ElementType element)
+    {
+        try
+        {
+            return card.theme?.GetElementHexadecimal(element) ?? "";
+        }
+        catch
+        {
+            return "";
+        }
     }
 
     public static void RestoreLocalisation(SpellInfusionCard card)

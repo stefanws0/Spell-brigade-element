@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.18
+
+- Earth and Air shop cards now use the game's own wording, like the other elements: "Infuse this Spell with Earth.", "Infuse this Earth Spell with more Earth to make Earth + Earth." and "Infuse this Fire Spell with Earth to make Magma." The longer explanations stay in the tooltips and the escape menu.
+- New self-test step 698 opens an infusion shop and checks the Earth/Air card texts.
+
 ## 0.6.17
 
 - Self-test step 700: spells are ranked long range (Falling Star, Meteor, Beam, Plant, Turret, ...), mid range (Smg, Shotgun, Fist, Dice, Splinter), short range, then Orb, so each combo gets a long-range spell. Round 24 gave Earth + Dark Smg and Slash: 1 hit in 47 s.
