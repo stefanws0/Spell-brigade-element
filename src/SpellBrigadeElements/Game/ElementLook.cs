@@ -123,6 +123,10 @@ internal static class ElementLook
         var n = new Counts();
         foreach (var r in root.GetComponentsInChildren<Renderer>(true))
         {
+            // A VFX Graph output's materials belong to the graph: Unity ignores setting them ("It is not allowed to set
+            // the material of a VFXRenderer") and their colour properties can't be read ("doesn't have a color property
+            // '_Color'"). Their colours are restyled through the VisualEffect below instead.
+            if (r.TryCast<VFXRenderer>() != null) continue;
             var mats = r.sharedMaterials;
             var changed = false;
             for (var i = 0; i < mats.Length; i++)

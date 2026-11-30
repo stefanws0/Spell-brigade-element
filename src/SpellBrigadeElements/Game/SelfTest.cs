@@ -158,7 +158,11 @@ internal static class SelfTest
         {
             var m = r.sharedMaterial;
             var shader = m == null || m.shader == null ? "none" : m.shader.name;
-            var tex = m == null || m.mainTexture == null ? "-" : m.mainTexture.name;
+            // mainTexture reads _MainTex; Shader Graph materials (the Earth rocks) only have _BaseMap, and reading a
+            // missing _MainTex logs a Unity error.
+            var texProp = m == null ? null : m.HasProperty("_MainTex") ? "_MainTex" : m.HasProperty("_BaseMap") ? "_BaseMap" : null;
+            var texture = texProp == null ? null : m!.GetTexture(texProp);
+            var tex = texture == null ? "-" : texture.name;
             if (m == null || shader.Contains("Error") || !m.shader.isSupported) bad++;
             names += $" {r.gameObject.name}[{(r.gameObject.activeSelf ? "" : "off,")}{shader},{tex}]";
         }

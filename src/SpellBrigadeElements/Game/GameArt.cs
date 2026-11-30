@@ -186,7 +186,7 @@ internal static class GameArt
     private static void SetTexture(ParticleSystemRenderer r, Texture t)
     {
         var m = r.material; // per-instance copy of the bundle material
-        m.mainTexture = t;
+        if (m.HasProperty("_MainTex")) m.mainTexture = t; // without _MainTex the setter logs a Unity error
         var baseMap = Ids.Of("_BaseMap");
         if (m.HasProperty(baseMap)) m.SetTexture(baseMap, t);
     }
