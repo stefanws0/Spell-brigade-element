@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Balance (Stefan's pick "Cap Air"): an Air landing thud hits at most 6 enemies and an Air + Air slam at most 8, nearest first (config Air.ThudMaxTargets / Air.SlamMaxTargets, 0 = no limit). In the test-kit run a single thud hit 20 enemies.
+
 ## 0.5.1
 
 - Balance (Stefan): an enemy can be lifted by Air at most once per landing plus 2 s (was 0.6 s), so the same enemy isn't thrown up over and over. New config key Air.LiftCooldown (the old Air.RelandImmunity is no longer read).

@@ -43,6 +43,12 @@ public sealed class AirTuning
     /// overlap it, so crowd damage doesn't grow with the crowd squared. 0 = off.</summary>
     public float LandingHitCooldown { get; set; } = 0.5f;
 
+    /// <summary>A landing thud hits at most this many enemies, nearest first (0 = no limit).</summary>
+    public int ThudMaxTargets { get; set; } = 6;
+
+    /// <summary>An Air + Air slam hits at most this many enemies, nearest first (0 = no limit).</summary>
+    public int SlamMaxTargets { get; set; } = 8;
+
     /// <summary>Elites lift to this share of the height (the spec: half).</summary>
     public float EliteHeightFactor { get; set; } = 0.5f;
 

@@ -197,9 +197,7 @@ internal static class AirLift
         var enemies = Enemy.AllEnemies;
         if (enemies == null) return;
         var r2 = landing.Radius * landing.Radius;
-        var targets = new List<Hitbox>();
-        var capped = 0;
-        var now = Time.time;
+        var near = new List<(float D2, Hitbox Hb, long Key)>();
         for (var i = 0; i < enemies.Count; i++)
         {
             var e = enemies[i];
@@ -208,12 +206,24 @@ internal static class AirLift
             var p = e.transform.position;
             var dx = p.x - center.x;
             var dz = p.z - center.z;
-            if (dx * dx + dz * dz > r2) continue;
+            var d2 = dx * dx + dz * dz;
+            if (d2 > r2) continue;
             var hb = e.hitbox;
             var health = hb == null ? null : hb.HealthContainer;
             if (hb == null || health == null || health.CurrentHealth <= 0f) continue;
-            if (!Air.TryLandingHit(health.Pointer.ToInt64(), now, _tuning)) { capped++; continue; }
-            targets.Add(hb);
+            near.Add((d2, hb, health.Pointer.ToInt64()));
+        }
+
+        near.Sort((a, b) => a.D2.CompareTo(b.D2));
+        var max = landing.Slam ? _tuning.SlamMaxTargets : _tuning.ThudMaxTargets;
+        var targets = new List<Hitbox>();
+        var capped = 0;
+        var now = Time.time;
+        foreach (var n in near)
+        {
+            if (max > 0 && targets.Count >= max) break;
+            if (!Air.TryLandingHit(n.Key, now, _tuning)) { capped++; continue; }
+            targets.Add(n.Hb);
         }
 
         Landing = landing.Slam ? 2 : 1; // read by the balance probe's damage log
@@ -237,7 +247,7 @@ internal static class AirLift
         {
             _loggedLandings++;
             ModLog.Info(FormattableString.Invariant(
-                $"Air: {(landing.Slam ? "slam" : "thud")} for {landing.Damage:0.#} hit {targets.Count} enemy(ies) within {landing.Radius:0.#} ({capped} skipped by the overlap cap)."));
+                $"Air: {(landing.Slam ? "slam" : "thud")} for {landing.Damage:0.#} hit {targets.Count} enemy(ies) within {landing.Radius:0.#} ({capped} skipped by the overlap cap, {near.Count} in range, max {max})."));
         }
     }
 }

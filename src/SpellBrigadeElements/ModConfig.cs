@@ -25,6 +25,8 @@ internal static class ModConfig
     public static ConfigEntry<float> AirSlamDamage = null!;
     public static ConfigEntry<int> AirMaxAirborne = null!;
     public static ConfigEntry<float> AirLandingHitCooldown = null!;
+    public static ConfigEntry<int> AirThudMaxTargets = null!;
+    public static ConfigEntry<int> AirSlamMaxTargets = null!;
     public static ConfigEntry<bool> AirSwirl = null!;
     public static ConfigEntry<bool> AirGameTornado = null!;
     public static ConfigEntry<float> AirTornadoScale = null!;
@@ -100,6 +102,10 @@ internal static class ModConfig
         AirLandingHitCooldown = cfg.Bind("Air", "LandingHitCooldown", 0.5f,
             new ConfigDescription("An enemy takes at most one landing thud or slam per this many seconds, however many landings overlap it (0 = off).",
                 new AcceptableValueRange<float>(0f, 5f)));
+        AirThudMaxTargets = cfg.Bind("Air", "ThudMaxTargets", 6,
+            new ConfigDescription("A landing thud hits at most this many enemies, nearest first (0 = no limit).", new AcceptableValueRange<int>(0, 100)));
+        AirSlamMaxTargets = cfg.Bind("Air", "SlamMaxTargets", 8,
+            new ConfigDescription("An Air + Air slam hits at most this many enemies, nearest first (0 = no limit).", new AcceptableValueRange<int>(0, 100)));
 
         AirSwirl = cfg.Bind("Visuals", "AirWhirlwind", true, "A small whirlwind spins under every enemy Air lifts.");
         AirGameTornado = cfg.Bind("Visuals", "AirGameTornado", true,
@@ -178,6 +184,8 @@ internal static class ModConfig
         SlamDamage = AirSlamDamage.Value,
         MaxAirborne = AirMaxAirborne.Value,
         LandingHitCooldown = AirLandingHitCooldown.Value,
+        ThudMaxTargets = AirThudMaxTargets.Value,
+        SlamMaxTargets = AirSlamMaxTargets.Value,
     };
 
     /// <summary>Earth or Air is on: the mod has something to patch.</summary>
