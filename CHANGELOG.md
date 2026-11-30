@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.21
+
+- Earth and Air now recolour every colour setting of a spell's materials, not only the commonly named ones. 18 spells (Arrow, Beam, Bell, Bomb Launcher, Book, Clap, Dice, Energy Zone, Fence, Fist, Meteor, Mine, Plant, Proximity, Rifle, Sawblade, Summon, Turret) use custom shaders whose colours the old list missed, so parts of them kept their plain look.
+- Fixed the "Value type for 'Gradient' is incorrect" errors when an Earth or Air Bell explosion was created.
+
 ## 0.6.20
 
 - Air spells get their own look: a pale sage-green recoloured copy of the plain spell, the same way Earth gets its brown one. Until now Air spells used the plain, uninfused look.

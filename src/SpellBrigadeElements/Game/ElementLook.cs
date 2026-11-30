@@ -180,7 +180,8 @@ internal static class ElementLook
         ["ClapGraph"] = new[] { "ColorOverLifeTime", "RockEmmisionOverLifeTime", "Smoke ColorOverLifeTime", "TeleGraphColor" },
         ["Splinter"] = new[] { "Gradient" },
         ["Acid_Effect"] = new[] { "Gradient" },
-        ["BellExplosion"] = new[] { "ExplosionColorOverLifeTime", "FloorColorOverLifeTIme", "Gradient" },
+        // "Gradient" isn't a gradient on this graph: setting it logged "Value type for 'Gradient' is incorrect" (0.6.20)
+        ["BellExplosion"] = new[] { "ExplosionColorOverLifeTime", "FloorColorOverLifeTIme" },
         ["ExplodingTickElite_ExplosionVFX"] = new[] { "CoreGradient" },
         ["Windup"] = new[] { "InnerGradient", "OuterGradient" },
         ["PlayerDeath"] = new[] { "FloorColorOverLifeTime" },
@@ -201,6 +202,23 @@ internal static class ElementLook
         return false;
     }
 
+    /// <summary>The shader's property names and types, for the audit (strings may not marshal; never throws).</summary>
+    private static string PropertyList(Shader? shader)
+    {
+        if (shader == null) return "no shader";
+        try
+        {
+            var n = shader.GetPropertyCount();
+            var parts = new List<string>();
+            for (var i = 0; i < n && i < 16; i++) parts.Add($"#{shader.GetPropertyNameId(i)}:{shader.GetPropertyType(i)}");
+            return string.Join(", ", parts);
+        }
+        catch (Exception ex)
+        {
+            return $"properties unreadable: {ex.GetType().Name}";
+        }
+    }
+
     /// <summary>
     /// Self-test audit of a recoloured copy: material colours, particle start colours and lights that are still not
     /// in the palette, and VFX graphs the mod doesn't know how to recolour. Empty when everything is mapped.
@@ -215,15 +233,13 @@ internal static class ElementLook
             foreach (var m in r.sharedMaterials)
             {
                 if (m == null) continue;
-                var any = false;
-                foreach (var id in _matIds)
+                var ids = ColorIds(m);
+                foreach (var id in ids)
                 {
-                    if (!m.HasProperty(id)) continue;
-                    any = true;
                     var c = m.GetColor(id);
                     if (!p.IsMapped(c.r, c.g, c.b)) { found.Add($"material {m.name} on {r.name}: colour ({c.r:0.##}, {c.g:0.##}, {c.b:0.##}) not mapped"); break; }
                 }
-                if (!any) found.Add($"material {m.name} on {r.name} (shader {m.shader?.name}) has no colour property: texture colour stays");
+                if (ids.Length == 0) found.Add($"material {m.name} on {r.name} (shader {m.shader?.name}) has no colour property: texture colour stays ({PropertyList(m.shader)})");
             }
         }
         foreach (var ps in copy.GetComponentsInChildren<ParticleSystem>(true))
@@ -291,14 +307,45 @@ internal static class ElementLook
         if (Materials.TryGetValue(key, out var m) && m != null) return m;
         m = new Material(src) { name = src.name + "_" + p.Name };
         _matIds ??= Array.ConvertAll(MatColors, Ids.Of);
-        foreach (var id in _matIds)
-        {
-            if (!m.HasProperty(id)) continue;
+        // Every colour property the shader has: the game's Shader Graphs (Fence, MagicCone, PlantSpell, Dice, ...) name
+        // theirs freely, so the fixed list above found none on them (0.6.20 audit: 18 spells kept their plain colours).
+        foreach (var id in ColorIds(m))
             m.SetColor(id, Map(m.GetColor(id), p));
-        }
         m.hideFlags = HideFlags.DontUnloadUnusedAsset;
         Materials[key] = m;
         return m;
+    }
+
+    private static readonly Dictionary<IntPtr, int[]> ShaderColorIds = new();
+
+    /// <summary>Ids of the material's colour properties: the fixed names plus every Color-type property of its shader.</summary>
+    public static int[] ColorIds(Material m)
+    {
+        _matIds ??= Array.ConvertAll(MatColors, Ids.Of);
+        var shader = m.shader;
+        var ids = new List<int>();
+        foreach (var id in _matIds)
+            if (m.HasProperty(id)) ids.Add(id);
+        if (shader == null) return ids.ToArray();
+        if (!ShaderColorIds.TryGetValue(shader.Pointer, out var fromShader))
+        {
+            var list = new List<int>();
+            try
+            {
+                var n = shader.GetPropertyCount();
+                for (var i = 0; i < n; i++)
+                    if (shader.GetPropertyType(i) == UnityEngine.Rendering.ShaderPropertyType.Color) list.Add(shader.GetPropertyNameId(i));
+            }
+            catch (Exception ex)
+            {
+                ModLog.Warn($"Spell look: couldn't list the colour properties of shader '{shader.name}' ({ex.GetType().Name}).");
+            }
+            fromShader = list.ToArray();
+            ShaderColorIds[shader.Pointer] = fromShader;
+        }
+        foreach (var id in fromShader)
+            if (!ids.Contains(id)) ids.Add(id);
+        return ids.ToArray();
     }
 
     public static Color Map(Color c, Palette p)
