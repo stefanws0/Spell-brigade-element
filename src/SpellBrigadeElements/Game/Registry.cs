@@ -2,6 +2,7 @@ namespace SpellBrigadeElements.Game;
 
 using System;
 using System.Text;
+using SpellBrigadeElements.Core;
 using ElementList = Il2CppSystem.Collections.Generic.List<ElementType>;
 
 /// <summary>
@@ -42,6 +43,19 @@ internal static class Registry
             {
                 if (singles > 0) Add(table, Elements.Wind, Elements.Wind);
                 Add(table, Elements.WindDouble, Elements.Wind, Elements.Wind);
+            }
+
+            if (ModConfig.Combos.Value)
+            {
+                // [Earth, Fire] = Magma, in the order the shop card shows it ("Earth + Fire"); the game's own pairs list
+                // their two parts the same way. Code that asks "does this spell have Fire?" then finds Fire in Magma.
+                foreach (var v in NewElements.VanillaSingles)
+                {
+                    if (ModConfig.EarthEnabled.Value) Add(table, (ElementType)NewElements.PairOf(NewElements.Earth, v)!.Value, Elements.Earth, (ElementType)v);
+                    if (ModConfig.AirEnabled.Value) Add(table, (ElementType)NewElements.PairOf(NewElements.Wind, v)!.Value, Elements.Wind, (ElementType)v);
+                }
+                if (ModConfig.EarthEnabled.Value && ModConfig.AirEnabled.Value)
+                    Add(table, (ElementType)NewElements.EarthWind, Elements.Earth, Elements.Wind);
             }
 
             ModLog.Info($"Registry: new elements added to the game's element table ({table.Count} entries, {singles} single-element ones).");

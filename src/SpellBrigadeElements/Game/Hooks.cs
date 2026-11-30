@@ -38,7 +38,7 @@ internal static class Hooks
         }
 
         Patch("effects", typeof(ElementEffectExecutor), nameof(ElementEffectExecutor.Execute),
-            new[] { typeof(float), typeof(DamageInfo), typeof(HealthContainer) }, prefix: nameof(ExecutePrefix));
+            new[] { typeof(float), typeof(DamageInfo), typeof(HealthContainer) }, prefix: nameof(ExecutePrefix), finalizer: nameof(ExecuteFinalizer));
         Patch("air-bonus", typeof(Hitbox), nameof(Hitbox.Hit),
             new[] { typeof(DamageInfo) }, prefix: nameof(HitPrefix), postfix: nameof(HitPostfix));
         Patch("combine", typeof(PlayerStats), nameof(PlayerStats.GetInfusedElement),
@@ -144,31 +144,44 @@ internal static class Hooks
 
     // ---- damage ----
 
-    private static bool ExecutePrefix(float damage, DamageInfo damageInfo, HealthContainer targetHealthContainer)
+    // __state = the pair element while the hit runs as its game element (Earth + Fire runs as Fire), else None.
+    private static bool ExecutePrefix(float damage, DamageInfo damageInfo, HealthContainer targetHealthContainer, out ElementType __state)
     {
+        __state = ElementType.None;
         try
         {
             if (damageInfo == null) return true;
             var element = damageInfo.Element;
-            if (Elements.IsEarth(element))
-            {
+            if (!Elements.IsNew(element)) return true;
+
+            // Earth's and Air's own effects first, while the hit still carries the pair (the pair twists read it).
+            if (Elements.IsEarth(element) && ModConfig.EarthEnabled.Value)
                 EarthBursts.OnEarthHit(damage, damageInfo, targetHealthContainer, element == Elements.EarthDouble);
-                return false; // the game has no effect for this number; skip it
-            }
+            if (Elements.IsWind(element) && ModConfig.AirEnabled.Value)
+                AirLift.OnAirHit(damage, damageInfo, targetHealthContainer, element == Elements.WindDouble);
 
-            if (Elements.IsWind(element))
-            {
-                if (ModConfig.AirEnabled.Value) AirLift.OnAirHit(damage, damageInfo, targetHealthContainer, element == Elements.WindDouble);
-                return false;
-            }
-
+            // Earth + Fire: the game's own Fire effect (burn) runs as well. The DamageInfo may be shared by more hits of
+            // the spell, so the element is switched for this call only and put back in the finalizer.
+            var partner = Elements.Partner(element);
+            if (partner == ElementType.None) return false; // the game has no effect for this number; skip it
+            __state = element;
+            damageInfo.Element = partner;
             return true;
         }
         catch (Exception ex)
         {
             ModLog.ErrorThrottled("execute", ex, Time.unscaledTime);
-            return true;
+            return __state == ElementType.None ? false : true;
         }
+    }
+
+    private static Exception? ExecuteFinalizer(DamageInfo damageInfo, ElementType __state, Exception? __exception)
+    {
+        if (__state != ElementType.None && damageInfo != null)
+        {
+            try { damageInfo.Element = __state; } catch { /* nothing to restore */ }
+        }
+        return __exception;
     }
 
     // Airborne enemies take extra damage from players. The DamageInfo may be shared by several hits of one spell,
@@ -214,6 +227,7 @@ internal static class Hooks
             if (combined == null && TestHotkeys.Switching && Elements.IsNew(currentElement) && Elements.IsNew(newElement))
                 combined = (int)newElement;
             if (combined == null) return true;
+            if (NewElements.IsPair(combined.Value) && !ModConfig.Combos.Value) return true;
             __result = (ElementType)combined.Value;
             if (_logged++ < 10) ModLog.Info($"Infusion: {Elements.Name(currentElement)} + {Elements.Name(newElement)} = {Elements.Name(__result)}.");
             return false;
@@ -240,7 +254,9 @@ internal static class Hooks
     private static void PlainPrefix(ref ElementType element, out ElementType __state)
     {
         __state = element;
-        if (Elements.IsNew(element)) element = ElementType.None;
+        // Earth + Fire uses the Fire spell as it is; Earth, Air and Earth + Air a recoloured copy of the plain spell.
+        if (Elements.IsVanillaPair(element)) element = Elements.Partner(element);
+        else if (Elements.IsNew(element)) element = ElementType.None;
     }
 
     private static void PrefabPostfix(ref GameObject __result, ElementType __state)
@@ -290,14 +306,14 @@ internal static class Hooks
 
     private static void ColorPostfix(ElementType __state, ref Color __result)
     {
-        if (Elements.IsEarth(__state)) __result = EarthColor;
-        else if (Elements.IsWind(__state)) __result = AirColor;
+        if (Elements.LooksEarth(__state)) __result = EarthColor;
+        else if (Elements.LooksWind(__state)) __result = AirColor;
     }
 
     // Earth icons are recoloured brown; Air keeps its stand-in's icon until it has art.
     private static void BrownSpritePostfix(ElementType __state, ref Sprite __result)
     {
-        if (Elements.IsEarth(__state)) __result = EarthSprites.Brown(__result)!;
+        if (Elements.LooksEarth(__state)) __result = EarthSprites.Brown(__result)!;
     }
 
     private static void FramePrefix(SpellFrameVisualizer __instance, ref ElementType element, out ElementType __state)
@@ -309,15 +325,15 @@ internal static class Hooks
 
     private static void FramePostfix(SpellFrameVisualizer __instance, ElementType __state)
     {
-        if (!Elements.IsEarth(__state)) return;
+        if (!Elements.LooksEarth(__state)) return;
         try { EarthSprites.Paint(__instance); } catch (Exception e) { ModLog.Warn($"[frame] {e.Message}"); }
     }
 
     private static void HexPostfix(ElementType __state, ref string __result)
     {
-        if (__state == ElementType.None) return;
+        if (__state == ElementType.None || Elements.IsVanillaPair(__state)) return; // pairs keep their game element's colour
         var hash = __result != null && __result.StartsWith("#");
-        __result = (hash ? "#" : "") + (Elements.IsWind(__state) ? AirHex : EarthHex);
+        __result = (hash ? "#" : "") + (Elements.LooksWind(__state) ? AirHex : EarthHex);
     }
 
     private static bool ElementNamePrefix(ElementType element, ref string __result)
@@ -368,10 +384,15 @@ internal static class Hooks
 
     private static void CardSetupPostfix(SpellInfusionCard __instance, StoreItem item, ElementType __state)
     {
-        if (__state == ElementType.None) return;
         try
         {
-            var infusion = item.TryCast<SpellInfusionItem>();
+            var infusion = item?.TryCast<SpellInfusionItem>();
+            if (__state == ElementType.None)
+            {
+                // A game element's card on an Earth or Air spell makes a pair: show the pair's text instead of the game's.
+                if (infusion != null && NewElements.IsVanillaSingle((int)infusion.Element)) ShopRules.WritePairCardText(__instance, infusion.Element);
+                return;
+            }
             if (infusion != null) infusion._Element_k__BackingField = __state;
             ShopRules.WriteCardText(__instance, __state);
         }

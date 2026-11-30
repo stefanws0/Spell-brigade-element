@@ -31,7 +31,7 @@ internal static class ElementLook
     public static Palette? PaletteFor(ElementType e)
     {
         if (!ModConfig.SpellLook.Value) return null;
-        if (Elements.IsEarth(e)) return EarthPalette;
+        if (Elements.LooksEarth(e)) return EarthPalette; // Earth + Air too; pairs keep their game element's spell
         return null; // Air: add a palette here
     }
 

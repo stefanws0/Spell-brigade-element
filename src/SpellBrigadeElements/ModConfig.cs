@@ -12,6 +12,7 @@ internal static class ModConfig
     public static ConfigEntry<string> StandInElement = null!;
 
     public static ConfigEntry<bool> AirEnabled = null!;
+    public static ConfigEntry<bool> Combos = null!;
     public static ConfigEntry<string> AirStandInElement = null!;
     public static ConfigEntry<float> AirLiftSeconds = null!;
     public static ConfigEntry<float> AirLiftHeight = null!;
@@ -72,6 +73,9 @@ internal static class ModConfig
             "(Fire, Lightning, Acid, Ice or Dark).");
 
         AirEnabled = cfg.Bind("General", "Air", true, "Add the Air element (Updraft: hits throw enemies into the air).");
+        Combos = cfg.Bind("General", "Combos", true,
+            "Earth and Air combine with the game's elements (Earth + Fire = Magma, Air + Ice = Hailstone, ...) and with each other. " +
+            "Off: an Earth or Air spell takes only more of the same, as before 0.6.0.");
         AirStandInElement = cfg.Bind("Placeholder", "AirStandInElement", "Lightning",
             "Air has no art yet. Its damage numbers, icons and shop card borrow this game element's look " +
             "(Fire, Lightning, Acid, Ice or Dark). Its UI colour is sage green either way.");

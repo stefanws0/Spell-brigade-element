@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 /// spell is free, a spell holding the other new element is switched over (Earth to Air or back), so a one-spell run
 /// can test both through the game's own
 /// <c>ImprovementsManager.AddSpellInfusion</c>, without the shop: first a spell with no element, else an Earth spell
-/// (becomes Earth + Earth). Ctrl+Shift+E writes the game's element table to the log; Ctrl+Shift+F lists the
+/// (becomes Earth + Earth), else (with combos) a spell with a game element (becomes a pair, e.g. Magma). Ctrl+Shift+E writes the game's element table to the log; Ctrl+Shift+F lists the
 /// game's loaded particle and VFX effects (looking for stone/rock effects Earth could reuse).
 /// </summary>
 internal static class TestHotkeys
@@ -56,11 +56,14 @@ internal static class TestHotkeys
             if (stats.GetElement(spells[i]) == ElementType.None) target = spells[i];
         for (var i = 0; i < spells.Count && target == null; i++)
             if (stats.GetElement(spells[i]) == element) target = spells[i];
+        // with combos: a spell with one of the game's elements becomes a pair (Fire + Earth = Magma)
+        for (var i = 0; i < spells.Count && target == null && ModConfig.Combos.Value; i++)
+            if (Core.NewElements.IsVanillaSingle((int)stats.GetElement(spells[i]))) target = spells[i];
         var switching = false;
         for (var i = 0; i < spells.Count && target == null; i++)
         {
             var current = stats.GetElement(spells[i]);
-            if (Elements.IsNew(current) && Elements.IsEarth(current) != Elements.IsEarth(element))
+            if ((current == Elements.Earth || current == Elements.Wind) && current != element)
             {
                 target = spells[i];
                 switching = true;

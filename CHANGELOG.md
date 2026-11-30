@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+- Combos: Earth and Air now combine with the game's five elements and with each other (config General.Combos, on).
+  An Earth spell is offered Fire, Lightning, Acid, Ice, Dark and Air; a spell with a game element is offered Earth and Air.
+  A pair runs Earth's (or Air's) effect and the game element's own effect, and shows the game element's spell, icons and numbers.
+- Earth pairs: Magma (Earth + Fire, bursts cash in a burning enemy's remaining burn), Fault Charge (Earth + Lightning,
+  hits also crack under up to 2 nearby enemies), Sinkhole (Earth + Acid, bursts leave acid mud for 3 s), Shatter
+  (Earth + Ice, bursts x1.5 on chilled and x2 on frozen enemies, breaking the freeze), Dark Quake (Earth + Dark, bursts
+  corrupt and skip enemies already on your side). Earth + Air runs Aftershock and Updraft together.
+- Air pairs run Updraft plus the game element for now; their own twists follow.
+- Test hotkeys: Ctrl+E / Ctrl+Q on a spell with a game element makes the pair.
+
 ## 0.5.2
 
 - Balance (Stefan's pick "Cap Air"): an Air landing thud hits at most 6 enemies and an Air + Air slam at most 8, nearest first (config Air.ThudMaxTargets / Air.SlamMaxTargets, 0 = no limit). In the test-kit run a single thud hit 20 enemies.

@@ -44,4 +44,27 @@ public sealed class EarthTuning
 
     /// <summary>Earth + Earth's higher stack cap.</summary>
     public int MaxStacksDouble { get; set; } = 8;
+
+    // ---- pairs ----
+
+    /// <summary>Magma (Earth + Fire): share of a burning enemy's remaining burn that a burst deals at once.</summary>
+    public float MagmaBurnShare { get; set; } = 1f;
+
+    /// <summary>Fault Charge (Earth + Lightning): extra cracks a hit opens under nearby enemies.</summary>
+    public int FaultCracks { get; set; } = 2;
+
+    /// <summary>Fault Charge: how far from the hit enemy the extra cracks can open.</summary>
+    public float FaultRadius { get; set; } = 4f;
+
+    /// <summary>Fault Charge: an extra crack's burst damage as a share of a normal crack's.</summary>
+    public float FaultDamageShare { get; set; } = 0.5f;
+
+    /// <summary>Sinkhole (Earth + Acid): seconds the acid mud stays after a burst.</summary>
+    public float SinkholeSeconds { get; set; } = 3f;
+
+    /// <summary>Shatter (Earth + Ice): burst damage multiplier on a chilled enemy.</summary>
+    public float ShatterChilled { get; set; } = 1.5f;
+
+    /// <summary>Shatter: burst damage multiplier on a frozen enemy (the burst also ends the freeze).</summary>
+    public float ShatterFrozen { get; set; } = 2f;
 }

@@ -2,14 +2,16 @@ namespace SpellBrigadeElements.Game;
 
 using System;
 using Il2CppInterop.Runtime;
+using SpellBrigadeElements.Core;
 using TMPro;
 using UnityEngine.Localization.Components;
 using StoreList = Il2CppSystem.Collections.Generic.List<StoreItem>;
 
 /// <summary>
-/// What the infusion shop offers on top of the game's list. Earth is offered on a spell with no element (becomes Earth)
-/// or with Earth (becomes Earth + Earth); Air the same way. On an Earth or Air spell every other element is taken out,
-/// because the pairs don't exist yet. Nothing is offered on Earth + Earth or Air + Air.
+/// What the infusion shop offers on top of the game's list. Earth is offered on a spell with no element (becomes Earth),
+/// with Earth (Earth + Earth), with one of the game's five elements (a pair, e.g. Fire + Earth = Magma) or with Air
+/// (Earth + Air); Air the same way. An Earth or Air spell is offered more of the same, the game's five elements and the
+/// other new element. Doubles and pairs are full.
 /// </summary>
 internal static class ShopRules
 {
@@ -27,24 +29,56 @@ internal static class ShopRules
         // find the card to copy before anything is removed: on an Earth/Air spell every vanilla card goes, and
         // looking afterwards found nothing, which left the shop empty (0.4.4: the pick then failed in the game's analytics)
         var template = Template(items, generator);
+        var combos = ModConfig.Combos.Value;
 
         if (Elements.IsNew(current))
         {
-            // No pairs yet: on an Earth spell only Earth stays, on an Air spell only Air.
-            var keepEarth = Elements.IsEarth(current);
+            // Earth: more Earth, or (with combos) a game element or Air for a pair. Air the same way.
+            // Earth + Earth, Air + Air and the pairs are full: nothing more.
+            var single = current == Elements.Earth || current == Elements.Wind;
             for (var i = items.Count - 1; i >= 0; i--)
             {
                 var inf = items[i]?.TryCast<SpellInfusionItem>();
                 if (inf == null) continue;
-                if (keepEarth ? !Elements.IsEarth(inf.Element) : !Elements.IsWind(inf.Element)) items.RemoveAt(i);
+                var keep = single && (inf.Element == current || (combos && NewElements.Combine((int)current, (int)inf.Element) != null));
+                if (!keep) items.RemoveAt(i);
+            }
+
+            if (!single || !ModConfig.OfferInShop.Value) return;
+            if (combos)
+            {
+                foreach (var v in NewElements.VanillaSingles)
+                {
+                    var element = (ElementType)v;
+                    if (Unlocked(generator, element)) Offer(items, template, element, spell, current);
+                }
             }
         }
+        else if (!ModConfig.OfferInShop.Value)
+        {
+            return;
+        }
+        else if (current != ElementType.None && !(combos && NewElements.IsVanillaSingle((int)current)))
+        {
+            return; // a game double or pair is full
+        }
 
-        if (!ModConfig.OfferInShop.Value) return;
-        if (EarthUnlocked() && (current == ElementType.None || current == Elements.Earth))
+        if (EarthUnlocked() && NewElements.Combine((int)current, NewElements.Earth) is { } withEarth && (combos || !NewElements.IsPair(withEarth)))
             Offer(items, template, Elements.Earth, spell, current);
-        if (AirUnlocked() && (current == ElementType.None || current == Elements.Wind))
+        if (AirUnlocked() && NewElements.Combine((int)current, NewElements.Wind) is { } withAir && (combos || !NewElements.IsPair(withAir)))
             Offer(items, template, Elements.Wind, spell, current);
+    }
+
+    private static bool Unlocked(InfusionInventoryGenerator generator, ElementType element)
+    {
+        try
+        {
+            return generator.IsUnlocked(element);
+        }
+        catch
+        {
+            return true;
+        }
     }
 
     private static void Offer(StoreList items, SpellInfusionItem? template, ElementType element, SpellType spell, ElementType current)
@@ -92,6 +126,22 @@ internal static class ShopRules
             // the card still works with the single-Earth text
         }
 
+        try
+        {
+            var stats = PlayerAccess.Local(UnityEngine.Time.unscaledTime)?.stats;
+            var current = stats == null ? ElementType.None : stats.GetElement(card.Spell);
+            var result = NewElements.Combine((int)current, (int)element);
+            if (result != null && NewElements.IsPair(result.Value))
+            {
+                WritePair(card, result.Value);
+                return;
+            }
+        }
+        catch
+        {
+            // fall back to the single text
+        }
+
         string title, description;
         if (Elements.IsWind(element))
         {
@@ -111,6 +161,26 @@ internal static class ShopRules
         }
         Set(card.localizedTitle, title);
         Set(card.localizedDescription, description);
+        if (card.fusionText != null) card.fusionText.text = title;
+    }
+
+    /// <summary>A game element's card on an Earth or Air spell: the card shows the pair it makes.</summary>
+    public static void WritePairCardText(SpellInfusionCard card, ElementType cardElement)
+    {
+        var stats = PlayerAccess.Local(UnityEngine.Time.unscaledTime)?.stats;
+        if (stats == null) return;
+        var current = stats.GetElement(card.Spell);
+        if (!Elements.IsNew(current)) return;
+        var pair = NewElements.Combine((int)current, (int)cardElement);
+        if (pair == null || !NewElements.IsPair(pair.Value)) return;
+        WritePair(card, pair.Value);
+    }
+
+    private static void WritePair(SpellInfusionCard card, int pair)
+    {
+        var title = PairTexts.Title(pair);
+        Set(card.localizedTitle, title);
+        Set(card.localizedDescription, PairTexts.Description(pair));
         if (card.fusionText != null) card.fusionText.text = title;
     }
 

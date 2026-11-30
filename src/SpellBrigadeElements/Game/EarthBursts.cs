@@ -18,6 +18,7 @@ internal static class EarthBursts
         public ulong Owner;
         public SpellType Spell;
         public Visuals.Decal? Decal;
+        public int Pair; // the Earth pair that made the crack (Magma, ...), or 0
     }
 
     private static readonly CrackSchedule<Info> Schedule = new();
@@ -48,9 +49,12 @@ internal static class EarthBursts
             if (local == null || player.OwnerClientId != local.OwnerClientId) return;
             var pos = target.transform.position;
             var now = Time.time;
+            var pair = (int)info.Element;
+            if (!NewElements.IsPair(pair)) pair = 0;
             var crack = Schedule.TryAdd(target.Pointer.ToInt64(), pos.x, pos.z, damage, isDouble, now, _tuning,
-                new Info { Owner = player.OwnerClientId, Spell = player.Spell });
+                new Info { Owner = player.OwnerClientId, Spell = player.Spell, Pair = pair });
             if (crack == null) return;
+            if (pair == NewElements.EarthLightning) FaultCracks(target, pos, damage, player, now);
             crack.Payload.Decal = Visuals.StartCrack(new Vector3(pos.x, pos.y, pos.z), _tuning.BurstRadius, _tuning.CrackDelay);
             if (ModConfig.VerboseLog.Value && _loggedCracks < 5)
             {
@@ -65,6 +69,42 @@ internal static class EarthBursts
         }
     }
 
+    /// <summary>Fault Charge: the hit also cracks the ground under the nearest few enemies around it.</summary>
+    private static void FaultCracks(HealthContainer hit, Vector3 pos, float damage, PlayerSpellDamageInfo player, float now)
+    {
+        var enemies = Enemy.AllEnemies;
+        if (enemies == null || _tuning.FaultCracks <= 0) return;
+        var hitKey = hit.Pointer.ToInt64();
+        var r2 = _tuning.FaultRadius * _tuning.FaultRadius;
+        var near = new List<(float D2, HealthContainer H, Vector3 P)>();
+        for (var i = 0; i < enemies.Count; i++)
+        {
+            var e = enemies[i];
+            if (e == null) continue;
+            var p = e.transform.position;
+            var dx = p.x - pos.x;
+            var dz = p.z - pos.z;
+            var d2 = dx * dx + dz * dz;
+            if (d2 > r2) continue;
+            var h = e.hitbox == null ? null : e.hitbox.HealthContainer;
+            if (h == null || h.CurrentHealth <= 0f || h.Pointer.ToInt64() == hitKey) continue;
+            near.Add((d2, h, p));
+        }
+
+        near.Sort((a, b) => a.D2.CompareTo(b.D2));
+        var made = 0;
+        foreach (var n in near)
+        {
+            if (made >= _tuning.FaultCracks) break;
+            // Pair 0: an extra crack is a plain crack, it doesn't open more extra cracks.
+            var crack = Schedule.TryAdd(n.H.Pointer.ToInt64(), n.P.x, n.P.z, damage * _tuning.FaultDamageShare, false, now, _tuning,
+                new Info { Owner = player.OwnerClientId, Spell = player.Spell });
+            if (crack == null) continue;
+            crack.Payload.Decal = Visuals.StartCrack(n.P, _tuning.BurstRadius, _tuning.CrackDelay);
+            made++;
+        }
+    }
+
     public static void Update(float now)
     {
         if (now >= _nextTuning)
@@ -74,6 +114,7 @@ internal static class EarthBursts
         }
 
         Visuals.Update(now);
+        EarthPairs.Update(now);
         Stoneskin.Update(now, _tuning);
         if (Schedule.Count == 0) return;
         foreach (var burst in Schedule.Due(now, _tuning))
@@ -94,6 +135,7 @@ internal static class EarthBursts
         Schedule.Clear();
         Visuals.Clear();
         EarthSpikes.Clear();
+        EarthPairs.Clear();
     }
 
     private static void Burst(CrackSchedule<Info>.Burst burst, float now)
@@ -110,8 +152,9 @@ internal static class EarthBursts
         if (enemies == null) return;
         var r2 = _tuning.BurstRadius * _tuning.BurstRadius;
         var hits = 0;
-        var inRange = new List<(float D2, Hitbox Hb, long Key)>();
-        var targets = new List<Hitbox>();
+        var inRange = new List<(float D2, Hitbox Hb, long Key, Enemy E)>();
+        var targets = new List<(Hitbox Hb, Enemy E)>();
+        var pair = c.Payload.Pair;
         var capped = 0;
         for (var i = 0; i < enemies.Count; i++)
         {
@@ -125,7 +168,8 @@ internal static class EarthBursts
             var hb = e.hitbox;
             var health = hb == null ? null : hb.HealthContainer;
             if (hb == null || health == null || health.CurrentHealth <= 0f) continue;
-            inRange.Add((d2, hb, health.Pointer.ToInt64()));
+            if (pair == NewElements.EarthDark && EarthPairs.IsCorrupted(e)) continue; // Dark Quake spares enemies on your side
+            inRange.Add((d2, hb, health.Pointer.ToInt64(), e));
         }
 
         // Nearest first, at most BurstMaxTargets (balance 0.5.0: the burst is an area hit, not a whole-pack hit).
@@ -135,14 +179,14 @@ internal static class EarthBursts
         {
             if (targets.Count >= max) break;
             if (!Schedule.TryBurstHit(t.Key, now, _tuning)) { capped++; continue; }
-            targets.Add(t.Hb);
+            targets.Add((t.Hb, t.E));
         }
 
         // Hit after collecting: a kill can change the enemy list.
         _bursting = true;
         try
         {
-            foreach (var hb in targets)
+            foreach (var (hb, enemy) in targets)
             {
                 var health = hb.HealthContainer;
                 if (health != null) Schedule.Shield(health.Pointer.ToInt64(), now, _tuning);
@@ -151,6 +195,14 @@ internal static class EarthBursts
                 info.Element = ElementType.None;
                 // The crack already holds the hit after its crit; don't let the game roll crit a second time.
                 info.CriticalChance = 0f;
+                try
+                {
+                    EarthPairs.OnBurstHit(pair, enemy, info, _tuning);
+                }
+                catch (Exception ex)
+                {
+                    Fail("a pair's burst", ex);
+                }
                 hb.Hit(info);
                 hits++;
             }
@@ -161,6 +213,7 @@ internal static class EarthBursts
         }
 
         if (hits > 0) Stoneskin.AddStack(now, _tuning, c.Double);
+        if (pair == NewElements.EarthAcid && lastBurst) EarthPairs.AddMud(center, _tuning.BurstRadius, now, _tuning);
         if (ModConfig.VerboseLog.Value && _loggedBursts < 5)
         {
             _loggedBursts++;
