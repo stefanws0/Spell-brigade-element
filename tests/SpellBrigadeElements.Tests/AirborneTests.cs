@@ -128,4 +128,37 @@ public class AirborneTests
         Assert.True(a.TryLandingHit(7, 0f, t));
         Assert.True(a.TryLandingHit(7, 0f, t));
     }
+
+    [Fact]
+    public void ScaledHopIsSmallShortAndCanSkipTheThud()
+    {
+        var a = Make();
+        Assert.Equal(LiftResult.Lifted, a.Hit(1, 0, 0, 100f, false, true, false, 0f, T, 0, 0.25f, true));
+        Assert.True(a.TryGet(1, out var s));
+        Assert.Equal(T.LiftHeight * 0.25f, s.Peak, 3);
+        Assert.Equal(T.LiftSeconds * 0.25f, s.LandAt, 3);
+        // a hop never juggles
+        Assert.Equal(LiftResult.Ignored, a.Hit(1, 0, 0, 100f, true, true, false, 0.1f, T, 0, 0.25f, true));
+        var land = Assert.Single(a.Due(T.LiftSeconds * 0.25f, T));
+        Assert.Equal(0f, land.Damage);
+        // reland immunity shrinks too, so a real lift isn't blocked for long
+        Assert.Equal(LiftResult.Lifted, a.Hit(1, 0, 0, 100f, false, true, false, T.LiftSeconds * 0.25f + T.RelandImmunity * 0.25f, T, 0));
+    }
+
+    [Fact]
+    public void ScaledHopKeepsAScaledThud()
+    {
+        var a = Make();
+        a.Hit(1, 0, 0, 100f, false, true, false, 0f, T, 0, 0.5f, false);
+        var land = Assert.Single(a.Due(T.LiftSeconds, T));
+        Assert.Equal(100f * T.ThudDamage * 0.5f, land.Damage, 3);
+    }
+
+    [Fact]
+    public void ZeroScaleDoesNothing()
+    {
+        var a = Make();
+        Assert.Equal(LiftResult.Ignored, a.Hit(1, 0, 0, 100f, false, true, false, 0f, T, 0, 0f, false));
+        Assert.False(a.IsAirborne(1));
+    }
 }

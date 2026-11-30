@@ -84,8 +84,9 @@ internal static class ModConfig
             new ConfigDescription("Radius of the landing thud in world units.", new AcceptableValueRange<float>(0f, 10f)));
         AirThudDamage = cfg.Bind("Air", "ThudDamage", 0.35f,
             new ConfigDescription("Landing thud damage as a share of the hit that lifted the enemy.", new AcceptableValueRange<float>(0f, 5f)));
-        AirRelandImmunity = cfg.Bind("Air", "RelandImmunity", 0.6f,
-            new ConfigDescription("After landing, an enemy can't be lifted again for this many seconds.", new AcceptableValueRange<float>(0f, 5f)));
+        AirRelandImmunity = cfg.Bind("Air", "LiftCooldown", 2f,
+            new ConfigDescription("After landing, an enemy can't be lifted again for this many seconds (replaces RelandImmunity, which was 0.6).",
+                new AcceptableValueRange<float>(0f, 10f)));
         AirJuggleExtraSeconds = cfg.Bind("Air", "JuggleExtraSeconds", 0.45f,
             new ConfigDescription("Air + Air: seconds each juggle adds to the airtime.", new AcceptableValueRange<float>(0f, 3f)));
         AirJugglesForSlam = cfg.Bind("Air", "JugglesForSlam", 3,

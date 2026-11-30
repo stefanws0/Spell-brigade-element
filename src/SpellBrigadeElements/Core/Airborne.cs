@@ -64,6 +64,9 @@ public sealed class Airborne<T>
         public float LandingDamage { get; set; }
 
         public T Payload { get; init; } = default!;
+
+        /// <summary>1 for a normal lift; less for a small hop asked for by another mod (see <c>ElementScale</c>).</summary>
+        public float Scale { get; init; } = 1f;
     }
 
     public readonly struct Landing
@@ -94,18 +97,26 @@ public sealed class Airborne<T>
     public bool TakesBonus(long target, float now) =>
         _up.ContainsKey(target) || (_buffetUntil.TryGetValue(target, out var until) && now < until);
 
+    /// <param name="scale">1 = a normal lift. Below 1 (a small hop for another mod): height, airtime, landing damage and
+    /// the boss damage-bonus time shrink by it, and a hop never juggles an enemy that's already up.</param>
+    /// <param name="noLanding">The hop lands without a thud.</param>
     public LiftResult Hit(long target, float x, float z, float hitDamage, bool isDouble, bool canLift, bool elite, float now, AirTuning t,
-        T payload)
+        T payload, float scale = 1f, bool noLanding = false)
     {
         if (hitDamage <= 0f || float.IsNaN(hitDamage)) return LiftResult.Ignored;
+        scale = float.IsNaN(scale) ? 1f : Math.Clamp(scale, 0f, 1f);
+        if (scale <= 0f) return LiftResult.Ignored;
+        var hop = scale < 1f;
         if (!canLift)
         {
-            _buffetUntil[target] = now + t.LiftSeconds;
+            var until = now + t.LiftSeconds * scale;
+            if (!_buffetUntil.TryGetValue(target, out var cur) || cur < until) _buffetUntil[target] = until;
             return LiftResult.Buffeted;
         }
 
         if (_up.TryGetValue(target, out var s))
         {
+            if (hop) return LiftResult.Ignored;
             if (!isDouble || s.Slamming || now - s.LastHit < JuggleGap) return LiftResult.Ignored;
             s.Double = true;
             s.LastHit = now;
@@ -140,13 +151,14 @@ public sealed class Airborne<T>
             Double = isDouble,
             Elite = elite,
             ArcStart = now,
-            LandAt = now + t.LiftSeconds,
+            LandAt = now + t.LiftSeconds * scale,
             StartHeight = 0f,
-            Peak = t.LiftHeight * (elite ? t.EliteHeightFactor : 1f),
+            Peak = t.LiftHeight * (elite ? t.EliteHeightFactor : 1f) * scale,
             Hits = 1,
             LastHit = now,
-            LandingDamage = hitDamage * t.ThudDamage,
+            LandingDamage = noLanding ? 0f : hitDamage * t.ThudDamage * scale,
             Payload = payload,
+            Scale = scale,
         };
         return LiftResult.Lifted;
     }
@@ -176,7 +188,7 @@ public sealed class Airborne<T>
         foreach (var l in due)
         {
             _up.Remove(l.State.Target);
-            _immuneUntil[l.State.Target] = now + t.RelandImmunity;
+            _immuneUntil[l.State.Target] = now + t.RelandImmunity * l.State.Scale;
         }
 
         if (_immuneUntil.Count > 512) Prune(_immuneUntil, now);

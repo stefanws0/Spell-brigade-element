@@ -19,7 +19,7 @@ public sealed class AirTuning
     public float ThudDamage { get; set; } = 0.35f;
 
     /// <summary>After landing, an enemy can't be lifted again for this long (so fast spells can't pin it in the air).</summary>
-    public float RelandImmunity { get; set; } = 0.6f;
+    public float RelandImmunity { get; set; } = 2f;
 
     /// <summary>Air + Air: seconds added to the airtime by each juggle.</summary>
     public float JuggleExtraSeconds { get; set; } = 0.45f;

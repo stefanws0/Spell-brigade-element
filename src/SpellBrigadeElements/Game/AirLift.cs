@@ -74,7 +74,8 @@ internal static class AirLift
             }
 
             var pos = target.transform.position;
-            var result = Air.Hit(key, pos.x, pos.z, damage, isDouble, canLift, false, now, _tuning, payload!);
+            var result = Air.Hit(key, pos.x, pos.z, damage, isDouble, canLift, false, now, _tuning, payload!,
+                ElementScale.Strength, ElementScale.NoLanding);
             if (result == LiftResult.Lifted && payload != null)
             {
                 payload.Freeze?.AddFreezeStack(FreezeSource);

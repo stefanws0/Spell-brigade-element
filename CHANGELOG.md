@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
+- Balance (Stefan): an enemy can be lifted by Air at most once per landing plus 2 s (was 0.6 s), so the same enemy isn't thrown up over and over. New config key Air.LiftCooldown (the old Air.RelandImmunity is no longer read).
+- For other mods: `SpellBrigadeElements.ElementScale.Set(strength, noLanding)` / `Reset()` scale Elements' on-hit effects for hits dealt in between. For Air, strength scales the lift's height, airtime and thud, a scaled hop never juggles, and noLanding drops the thud.
 - For other mods: `SpellBrigadeElements.DamageSource.Current` names the Elements effect dealing damage right now ("Earth burst", "Air thud", "Air slam"; null otherwise), so a damage log can label those hits.
 - Log clean-up: no more Unity errors or warnings from Elements at startup. VFX Graph outputs are no longer given material copies (Unity ignored them: 10 "not allowed to set the material of a VFXRenderer" warnings and 2 "doesn't have a color property '_Color'" errors on Clap), and the self-test and Earth crack textures no longer read or write `_MainTex` on Shader Graph materials that only have `_BaseMap` ("doesn't have a texture property '_MainTex'" error on EarthRock). Looks are unchanged: VFX colours were already restyled through the VisualEffect.
 
