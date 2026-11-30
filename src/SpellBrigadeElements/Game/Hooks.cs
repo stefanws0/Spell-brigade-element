@@ -172,6 +172,7 @@ internal static class Hooks
             if (damageInfo == null) return true;
             var element = damageInfo.Element;
             if (!Elements.IsNew(element)) return true;
+            KitSelfTest.CountHit(element);
 
             // Earth's and Air's own effects first, while the hit still carries the pair (the pair twists read it).
             if (Elements.IsEarth(element) && ModConfig.EarthEnabled.Value)

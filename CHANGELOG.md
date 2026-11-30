@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.6
+
+- Test Kit self-test steps (only in an armed self-test session; nothing changes in normal play). At order 700, two free spells get Air + Dark and Earth + Dark through the game's own infusion. The step checks that both are set, that their hits go through, and that the log shows no NotImplementedException and no Elements errors. At order 710, the escape menu is opened, its spell panel is asked for all 15 Earth/Air element names, and the step checks that none is untranslated. Screenshots are taken.
+
 ## 0.6.5
 
 - Fix: hits from Air + Dark (Drop Zone) and Earth + Dark (Dark Quake) threw "NotImplementedException: No corruptionFactor available for 114" in the game's damage code (dozens of errors in the log, so those hits most likely did no damage). HealthContainer.GetCorruptionFactorForElement now gets the pair's game element (Dark), like the other element lookups. GetCorruptionElementBehaviourForElement gets the same treatment.

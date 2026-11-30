@@ -1,0 +1,232 @@
+namespace SpellBrigadeElements.Game;
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using BepInEx.Logging;
+using Il2CppInterop.Runtime;
+using SpellBrigadeElements.Core;
+using TMPro;
+using UnityEngine;
+
+/// <summary>
+/// Steps for the Test Kit's hands-free self-test (found by reflection, no reference to the kit). Only runs in an armed
+/// self-test session. Order 700: a spell gets Air + Dark and another Earth + Dark through the game's own infusion, and the
+/// horde is hit with them. Order 710: the escape menu's spell panel is asked for every Earth/Air element's name.
+/// Throughout: the log is watched for the errors earlier versions threw (NotImplementedException, Elements errors).
+/// </summary>
+internal static class KitSelfTest
+{
+    private const string Mod = "Elements";
+    private static readonly Type? Api = Type.GetType("SpellBrigadeTestKit.SelfTestApi, SpellBrigadeTestKit");
+
+    /// <summary>Hits that reached the damage hook, per element number (any element the mod handles).</summary>
+    public static readonly Dictionary<int, int> Hits = new();
+
+    private static readonly ErrorWatch Watch = new();
+
+    public static void Register()
+    {
+        try
+        {
+            if (Api == null) return;
+            var add = Api.GetMethod("AddStep");
+            if (add == null) return;
+            add.Invoke(null, new object[] { Mod, "Dark combos (Air + Dark, Earth + Dark)", 700, (Func<IEnumerator>)DarkCombos });
+            add.Invoke(null, new object[] { Mod, "element names (escape menu)", 710, (Func<IEnumerator>)Names });
+            BepInEx.Logging.Logger.Listeners.Add(Watch);
+            ModLog.Info("Self-test: Test Kit found, Elements steps registered (orders 700, 710).");
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"Self-test: couldn't register with the Test Kit ({ex.GetType().Name}: {ex.Message}).");
+        }
+    }
+
+    public static void CountHit(ElementType element)
+    {
+        if (Api == null) return;
+        var id = (int)element;
+        Hits[id] = Hits.TryGetValue(id, out var n) ? n + 1 : 1;
+    }
+
+    private static void Capture(string label) => Api?.GetMethod("Capture")?.Invoke(null, new object[] { Mod, label });
+
+    private static bool Check(bool ok, string what) =>
+        Api?.GetMethod("Check")?.Invoke(null, new object[] { Mod, ok, what }) is bool b ? b : ok;
+
+    private static void Mark(string text) => Api?.GetMethod("Mark")?.Invoke(null, new object[] { Mod, text });
+
+    private static IEnumerator DarkCombos()
+    {
+        var stats = PlayerAccess.Local(Time.unscaledTime)?.stats;
+        if (stats == null) throw new InvalidOperationException("no local player stats");
+        var manager = NetworkSingleton<ImprovementsManager>.Instance;
+        if (manager == null) throw new InvalidOperationException("no ImprovementsManager");
+
+        var spells = stats.GetEquippedSpells();
+        var free = new List<SpellType>();
+        for (var i = 0; i < spells.Count; i++)
+            if (stats.GetElement(spells[i]) == ElementType.None) free.Add(spells[i]);
+        Mark($"{spells.Count} spell(s), {free.Count} without an element");
+        if (free.Count < 2) throw new InvalidOperationException("needs two spells without an element");
+
+        Watch.Reset();
+        Hits.Clear();
+        var air = free[0];
+        var earth = free[1];
+        manager.AddSpellInfusion(air, ElementType.Dark);
+        manager.AddSpellInfusion(air, Elements.Wind);
+        manager.AddSpellInfusion(earth, ElementType.Dark);
+        manager.AddSpellInfusion(earth, Elements.Earth);
+        yield return 0.5f;
+
+        var airNow = stats.GetElement(air);
+        var earthNow = stats.GetElement(earth);
+        Check((int)airNow == NewElements.WindDark, $"{air} is Air + Dark (got {Elements.DisplayName(airNow)})");
+        Check((int)earthNow == NewElements.EarthDark, $"{earth} is Earth + Dark (got {Elements.DisplayName(earthNow)})");
+
+        var until = Time.realtimeSinceStartup + 20f;
+        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until ||
+                                       (Count(NewElements.WindDark) >= 5 && Count(NewElements.EarthDark) >= 5));
+        Capture("dark-combos");
+        Check(Count(NewElements.WindDark) > 0, $"Air + Dark hits went through ({Count(NewElements.WindDark)})");
+        Check(Count(NewElements.EarthDark) > 0, $"Earth + Dark hits went through ({Count(NewElements.EarthDark)})");
+        yield return 3f;
+        Check(Watch.NotImplemented == 0, $"no NotImplementedException in the log ({Watch.NotImplemented}; first: {Watch.First ?? "none"})");
+        Check(Watch.ElementsErrors == 0, $"no Elements errors in the log ({Watch.ElementsErrors}; first: {Watch.First ?? "none"})");
+    }
+
+    private static IEnumerator Names()
+    {
+        var pause = PauseMenuManager.Instance;
+        var opened = false;
+        try
+        {
+            if (pause != null && !pause.IsOpen)
+            {
+                pause.Open();
+                opened = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Mark($"couldn't open the escape menu: {ex.GetType().Name}");
+        }
+
+        yield return 1f;
+        Capture("escape-menu");
+
+        SpellStatDetailsPanel? panel = null;
+        var found = Resources.FindObjectsOfTypeAll(Il2CppType.Of<SpellStatDetailsPanel>());
+        for (var i = 0; found != null && i < found.Length && panel == null; i++)
+        {
+            var p = found[i].TryCast<SpellStatDetailsPanel>();
+            if (p != null && p.gameObject.scene.IsValid()) panel = p;
+        }
+
+        if (!Check(panel != null, "escape menu spell panel found"))
+        {
+            Close(pause, opened);
+            yield break;
+        }
+
+        var original = panel!.currentElement;
+        var bad = new List<string>();
+        for (var id = NewElements.Earth; id <= NewElements.EarthWind; id++)
+        {
+            panel.SetElement((ElementType)id);
+            panel.TranslateCombinedElements();
+            yield return null;
+            yield return null;
+            var name = TextOf(panel.elementName);
+            var combined = panel.combinedElements == null ? "" : panel.combinedElements.text ?? "";
+            var all = name + " | " + combined;
+            Mark($"{id}: {all}");
+            if (string.IsNullOrWhiteSpace(name) || all.ToUpperInvariant().Contains("TRANSLATION") ||
+                all.Contains(id.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+                bad.Add($"{id} '{all}'");
+            if (id == NewElements.WindDark) Capture("escape-menu-air-dark");
+        }
+
+        Check(bad.Count == 0, bad.Count == 0 ? "all 15 Earth/Air names translated" : "untranslated: " + string.Join("; ", bad));
+        try
+        {
+            panel.SetElement(original);
+        }
+        catch
+        {
+            // best effort
+        }
+
+        Close(pause, opened);
+    }
+
+    private static void Close(PauseMenuManager? pause, bool opened)
+    {
+        try
+        {
+            if (opened && pause != null) pause.ForceClose();
+        }
+        catch
+        {
+            // best effort
+        }
+    }
+
+    private static int Count(int id) => Hits.TryGetValue(id, out var n) ? n : 0;
+
+    private static string TextOf(UnityEngine.Localization.Components.LocalizeStringEvent? ev)
+    {
+        if (ev == null) return "";
+        var tmp = ev.GetComponent(Il2CppType.Of<TMP_Text>())?.TryCast<TMP_Text>();
+        if (tmp == null) tmp = ev.GetComponentInChildren(Il2CppType.Of<TMP_Text>(), true)?.TryCast<TMP_Text>();
+        return tmp?.text ?? "";
+    }
+
+    private sealed class ErrorWatch : ILogListener
+    {
+        public int NotImplemented;
+        public int ElementsErrors;
+        public string? First;
+
+        public LogLevel LogLevelFilter => LogLevel.All;
+
+        public void Reset()
+        {
+            NotImplemented = 0;
+            ElementsErrors = 0;
+            First = null;
+        }
+
+        public void LogEvent(object sender, LogEventArgs e)
+        {
+            try
+            {
+                var text = e.Data?.ToString() ?? "";
+                var source = e.Source?.SourceName ?? "";
+                var hit = false;
+                if (text.Contains("NotImplementedException") || text.Contains("No corruptionFactor"))
+                {
+                    NotImplemented++;
+                    hit = true;
+                }
+                else if ((e.Level & (LogLevel.Error | LogLevel.Fatal)) != 0 && (source.Contains("Elements") || text.Contains("SpellBrigadeElements")))
+                {
+                    ElementsErrors++;
+                    hit = true;
+                }
+
+                if (hit && First == null) First = text.Length > 200 ? text.Substring(0, 200) : text;
+            }
+            catch
+            {
+                // never break logging
+            }
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+}
