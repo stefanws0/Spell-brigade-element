@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.16
+
+- Self-test step 700 gives each Dark combo a ranged spell first (short-range spells next, Orb last), and Air + Dark picks first. In round 23 Boomerang and Slash got Air + Dark while ranged Beam and Plant (Earth + Dark) cleared the horde, so Air + Dark saw 0 hits in 50 s.
+
 ## 0.6.15
 
 - Self-test step 700 now counts damage hits on EnemyHealthContainer.RecordDamageDealtToEnemy, the hook the Test Kit damage log uses. Enemies override TakeDamage, so the base HealthContainer patch saw only a handful of hits (54 calls in 25 s in round 18).

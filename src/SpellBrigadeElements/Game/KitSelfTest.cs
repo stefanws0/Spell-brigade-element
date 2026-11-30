@@ -134,7 +134,9 @@ internal static class KitSelfTest
         if (free.Count < 2) throw new InvalidOperationException("needs two spells without an element");
 
         // A single spell per combo was flaky: Orb hit 0-2 times in 20 s, and Fence once got 0 hits. With four free
-        // spells each combo goes on two of them (alternating, Orb last), so one slow spell can't fail the step.
+        // spells each combo goes on two of them (alternating: ranged first, short range next, Orb last), so one slow
+        // spell can't fail the step. Air + Dark picks first: it runs second, when the Earth + Dark spells already
+        // clear the enemies near the player.
         free.Sort((a, b) => SlowHitter(a).CompareTo(SlowHitter(b)));
 
         EnsureDamagePatch();
@@ -144,7 +146,7 @@ internal static class KitSelfTest
         _takeDamageCalls = 0;
         var airSpells = new List<SpellType>();
         var earthSpells = new List<SpellType>();
-        for (var i = 0; i < free.Count && i < 4; i++) (i % 2 == 0 ? earthSpells : airSpells).Add(free[i]);
+        for (var i = 0; i < free.Count && i < 4; i++) (i % 2 == 0 ? airSpells : earthSpells).Add(free[i]);
 
         // Earth + Dark goes first and on its own: once Air + Dark juggles the horde, lifted enemies near the
         // player are often out of reach of the other (short-range) spells, which left Earth + Dark at 0 hits.
@@ -331,7 +333,19 @@ internal static class KitSelfTest
         return path;
     }
 
-    private static int SlowHitter(SpellType spell) => spell.ToString().Contains("Orb") ? 1 : 0;
+    /// <summary>
+    /// 0 = ranged, 1 = short range (needs enemies close to the player), 2 = Orb (slow). Round 23 put Boomerang and
+    /// Slash on Air + Dark while ranged Beam and Plant (Earth + Dark) killed the horde before it came close: 0 Air hits
+    /// in 50 s. Each combo now gets a ranged spell first when there is one.
+    /// </summary>
+    private static int SlowHitter(SpellType spell) => spell switch
+    {
+        SpellType.Orb => 2,
+        SpellType.Boomerang or SpellType.EnergyZone or SpellType.Proximity or SpellType.Trail or SpellType.Mine or
+            SpellType.Fence or SpellType.Slash or SpellType.Book or SpellType.Bell or SpellType.Clap or
+            SpellType.Sawblade or SpellType.Fist => 1,
+        _ => 0,
+    };
 
     private static int Count(int id) => Hits.TryGetValue(id, out var n) ? n : 0;
 
