@@ -39,6 +39,10 @@ public sealed class AirTuning
     /// <summary>Air + Air: slam damage as a share of the hit that triggered it.</summary>
     public float SlamDamage { get; set; } = 1.5f;
 
+    /// <summary>An enemy takes at most one landing hit (thud or slam) per this many seconds, however many landings
+    /// overlap it, so crowd damage doesn't grow with the crowd squared. 0 = off.</summary>
+    public float LandingHitCooldown { get; set; } = 0.5f;
+
     /// <summary>Elites lift to this share of the height (the spec: half).</summary>
     public float EliteHeightFactor { get; set; } = 0.5f;
 

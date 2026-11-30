@@ -194,6 +194,8 @@ internal static class AirLift
         if (enemies == null) return;
         var r2 = landing.Radius * landing.Radius;
         var targets = new List<Hitbox>();
+        var capped = 0;
+        var now = Time.time;
         for (var i = 0; i < enemies.Count; i++)
         {
             var e = enemies[i];
@@ -206,6 +208,7 @@ internal static class AirLift
             var hb = e.hitbox;
             var health = hb == null ? null : hb.HealthContainer;
             if (hb == null || health == null || health.CurrentHealth <= 0f) continue;
+            if (!Air.TryLandingHit(health.Pointer.ToInt64(), now, _tuning)) { capped++; continue; }
             targets.Add(hb);
         }
 
@@ -221,7 +224,7 @@ internal static class AirLift
         {
             _loggedLandings++;
             ModLog.Info(FormattableString.Invariant(
-                $"Air: {(landing.Slam ? "slam" : "thud")} for {landing.Damage:0.#} hit {targets.Count} enemy(ies) within {landing.Radius:0.#}."));
+                $"Air: {(landing.Slam ? "slam" : "thud")} for {landing.Damage:0.#} hit {targets.Count} enemy(ies) within {landing.Radius:0.#} ({capped} skipped by the overlap cap)."));
         }
     }
 }

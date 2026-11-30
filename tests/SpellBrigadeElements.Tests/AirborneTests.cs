@@ -109,4 +109,23 @@ public class AirborneTests
 
     [Fact]
     public void NoDamageNoLift() => Assert.Equal(LiftResult.Ignored, Make().Hit(1, 0, 0, 0f, false, true, false, 0f, T, 0));
+
+    [Fact]
+    public void LandingHitsAreCappedPerEnemy()
+    {
+        var a = Make();
+        Assert.True(a.TryLandingHit(7, 0f, T));
+        Assert.False(a.TryLandingHit(7, 0.3f, T));
+        Assert.True(a.TryLandingHit(8, 0.3f, T));
+        Assert.True(a.TryLandingHit(7, T.LandingHitCooldown, T));
+    }
+
+    [Fact]
+    public void LandingCapOffWhenZero()
+    {
+        var a = Make();
+        var t = new AirTuning { LandingHitCooldown = 0f };
+        Assert.True(a.TryLandingHit(7, 0f, t));
+        Assert.True(a.TryLandingHit(7, 0f, t));
+    }
 }

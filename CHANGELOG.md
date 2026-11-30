@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.9
+
+- Balance (Stefan's pick): an enemy takes at most one Air landing hit (thud or Air + Air slam) per 0.5 s, however many landings overlap it (config Air.LandingHitCooldown, 0 = off). Before, many enemies landing in a crowd each thudded the whole crowd, so the damage grew with the crowd squared.
+
 ## 0.4.8
 
 - Balance (Stefan's pick): an enemy takes at most one Earth burst per 0.45 s, however many cracks overlap it (config Earth.BurstHitCooldown, 0 = off). Before, one volley into a crowd cracked many enemies and every burst hit the whole crowd, so the bonus grew with the crowd squared. Earth + Earth's second burst (0.5 s later) still lands.

@@ -34,6 +34,7 @@ public sealed class Airborne<T>
     private readonly Dictionary<long, State> _up = new();
     private readonly Dictionary<long, float> _immuneUntil = new();
     private readonly Dictionary<long, float> _buffetUntil = new();
+    private readonly Dictionary<long, float> _lastLandingHit = new();
 
     /// <summary>Two hits closer together than this count as one for juggling (one spell often hits on several frames).</summary>
     public const float JuggleGap = 0.15f;
@@ -183,6 +184,23 @@ public sealed class Airborne<T>
         return due;
     }
 
+    /// <summary>True if a landing (thud or slam) may hit this enemy now: at most one per
+    /// <see cref="AirTuning.LandingHitCooldown"/>. Records the hit when it returns true.</summary>
+    public bool TryLandingHit(long target, float now, AirTuning t)
+    {
+        if (t.LandingHitCooldown <= 0f) return true;
+        if (_lastLandingHit.TryGetValue(target, out var last) && now - last < t.LandingHitCooldown) return false;
+        _lastLandingHit[target] = now;
+        if (_lastLandingHit.Count > 512)
+        {
+            var stale = new List<long>();
+            foreach (var kv in _lastLandingHit)
+                if (now - kv.Value >= t.LandingHitCooldown) stale.Add(kv.Key);
+            foreach (var key in stale) _lastLandingHit.Remove(key);
+        }
+        return true;
+    }
+
     /// <summary>Drops a target (it died or despawned) without a landing.</summary>
     public bool Remove(long target) => _up.Remove(target);
 
@@ -191,6 +209,7 @@ public sealed class Airborne<T>
         _up.Clear();
         _immuneUntil.Clear();
         _buffetUntil.Clear();
+        _lastLandingHit.Clear();
     }
 
     private static void Prune(Dictionary<long, float> map, float now)
