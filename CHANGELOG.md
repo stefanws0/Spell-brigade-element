@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3
+
+- Removed 0.6.2's random-infusion reroll: the Earth that showed up on its own came from the test kit's config, and random rolls may give Earth/Air.
+
 ## 0.6.2
 
 - Fix: Earth + Lightning (and Air + Lightning) hits now chain. The game's lightning ricochets keep using the hit's info over the next frames; the mod had already switched its element back to the pair by then, so the chain found no targets. The partner's effect now runs on a copy that stays Lightning.
