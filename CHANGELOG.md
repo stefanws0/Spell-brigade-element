@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.14
+
+- Self-test step 700: if a combo shows no hits after its 25 s window, it waits one more 25 s window. Each phase now logs game and real seconds, the time scale, and every element id counted, with TakeDamage calls, to explain the rare 0-hit rounds (round 16: Dice and Orb hit as 114 per the damage log, yet 0 were counted).
+
 ## 0.6.13
 
 - Self-test step 700: each hit window is now 25 s of game time, with a 90 s real-time cap. In round 14 a level-up shop paused the game for most of the Earth + Dark window, so the combo spells got no chance to hit.

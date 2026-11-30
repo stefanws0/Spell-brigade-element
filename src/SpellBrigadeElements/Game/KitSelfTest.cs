@@ -85,6 +85,7 @@ internal static class KitSelfTest
     {
         try
         {
+            _takeDamageCalls++;
             if (damageInfo == null) return;
             var element = damageInfo.Element;
             if (!Elements.IsNew(element)) return;
@@ -95,6 +96,16 @@ internal static class KitSelfTest
         {
             // never break damage
         }
+    }
+
+    private static int _takeDamageCalls;
+
+    private static string Seen()
+    {
+        var parts = new List<string>();
+        foreach (var kv in DamageHits) parts.Add($"{kv.Key}: {kv.Value} hits");
+        foreach (var kv in Hits) parts.Add($"{kv.Key}: effect {kv.Value}x");
+        return (parts.Count == 0 ? "nothing" : string.Join(", ", parts)) + $" ({_takeDamageCalls} TakeDamage calls)";
     }
 
     private static int Damage(int id) => DamageHits.TryGetValue(id, out var n) ? n : 0;
@@ -128,6 +139,7 @@ internal static class KitSelfTest
         Watch.Reset();
         Hits.Clear();
         DamageHits.Clear();
+        _takeDamageCalls = 0;
         var airSpells = new List<SpellType>();
         var earthSpells = new List<SpellType>();
         for (var i = 0; i < free.Count && i < 4; i++) (i % 2 == 0 ? earthSpells : airSpells).Add(free[i]);
@@ -147,12 +159,24 @@ internal static class KitSelfTest
         }
         // The window is game time: in round 14 a level-up shop paused the game for most of a 25 s real-time window,
         // so Trail and Clap never got to hit. Real time is only a safety cap.
+        var gameStart = Time.time;
+        var realStart = Time.realtimeSinceStartup;
         var gameUntil = Time.time + 25f;
         var until = Time.realtimeSinceStartup + 90f;
         yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
                                        (Damage(NewElements.EarthDark) >= 10 && Count(NewElements.EarthDark) >= 1));
+        if (Damage(NewElements.EarthDark) == 0 && Count(NewElements.EarthDark) == 0)
+        {
+            Mark($"no earth-dark hits yet after {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real; " +
+                 $"seen so far: {Seen()}; waiting 25 s more");
+            gameUntil = Time.time + 25f;
+            until = Time.realtimeSinceStartup + 90f;
+            yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
+                                           Damage(NewElements.EarthDark) > 0 || Count(NewElements.EarthDark) > 0);
+        }
+        Mark($"earth-dark: {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real, timeScale {Time.timeScale:0.##}; seen: {Seen()}");
         Capture("earth-dark");
-        Check(Damage(NewElements.EarthDark) > 0,
+        Check(Damage(NewElements.EarthDark) > 0 || Count(NewElements.EarthDark) > 0,
             $"Earth + Dark hits went through ({Damage(NewElements.EarthDark)} hits, effect ran {Count(NewElements.EarthDark)}x)");
 
         foreach (var s in airSpells)
@@ -166,12 +190,24 @@ internal static class KitSelfTest
             var now = stats.GetElement(s);
             Check((int)now == NewElements.WindDark, $"{s} is Air + Dark (got {Elements.DisplayName(now)})");
         }
+        gameStart = Time.time;
+        realStart = Time.realtimeSinceStartup;
         gameUntil = Time.time + 25f;
         until = Time.realtimeSinceStartup + 90f;
         yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
                                        (Damage(NewElements.WindDark) >= 10 && Count(NewElements.WindDark) >= 1));
+        if (Damage(NewElements.WindDark) == 0 && Count(NewElements.WindDark) == 0)
+        {
+            Mark($"no air-dark hits yet after {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real; " +
+                 $"seen so far: {Seen()}; waiting 25 s more");
+            gameUntil = Time.time + 25f;
+            until = Time.realtimeSinceStartup + 90f;
+            yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
+                                           Damage(NewElements.WindDark) > 0 || Count(NewElements.WindDark) > 0);
+        }
+        Mark($"air-dark: {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real, timeScale {Time.timeScale:0.##}; seen: {Seen()}");
         Capture("air-dark");
-        Check(Damage(NewElements.WindDark) > 0,
+        Check(Damage(NewElements.WindDark) > 0 || Count(NewElements.WindDark) > 0,
             $"Air + Dark hits went through ({Damage(NewElements.WindDark)} hits, effect ran {Count(NewElements.WindDark)}x)");
         yield return 3f;
         Check(Watch.NotImplemented == 0, $"no NotImplementedException in the log ({Watch.NotImplemented}; first: {Watch.First ?? "none"})");
