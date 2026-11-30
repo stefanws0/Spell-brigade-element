@@ -3,6 +3,7 @@ namespace SpellBrigadeElements.Game;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using BepInEx.Logging;
 using Il2CppInterop.Runtime;
 using SpellBrigadeElements.Core;
@@ -134,10 +135,10 @@ internal static class KitSelfTest
         if (free.Count < 2) throw new InvalidOperationException("needs two spells without an element");
 
         // A single spell per combo was flaky: Orb hit 0-2 times in 20 s, and Fence once got 0 hits. With four free
-        // spells each combo goes on two of them (alternating: ranged first, short range next, Orb last), so one slow
+        // spells each combo goes on two of them (alternating: longest range first, Orb last), so one slow
         // spell can't fail the step. Air + Dark picks first: it runs second, when the Earth + Dark spells already
         // clear the enemies near the player.
-        free.Sort((a, b) => SlowHitter(a).CompareTo(SlowHitter(b)));
+        free = free.Select((spell, i) => (spell, i)).OrderBy(x => SlowHitter(x.spell)).ThenBy(x => x.i).Select(x => x.spell).ToList();
 
         EnsureDamagePatch();
         Watch.Reset();
@@ -150,72 +151,42 @@ internal static class KitSelfTest
 
         // Earth + Dark goes first and on its own: once Air + Dark juggles the horde, lifted enemies near the
         // player are often out of reach of the other (short-range) spells, which left Earth + Dark at 0 hits.
-        foreach (var s in earthSpells)
-        {
-            manager.AddSpellInfusion(s, ElementType.Dark);
-            manager.AddSpellInfusion(s, Elements.Earth);
-        }
-        yield return 0.5f;
-        foreach (var s in earthSpells)
-        {
-            var now = stats.GetElement(s);
-            Check((int)now == NewElements.EarthDark, $"{s} is Earth + Dark (got {Elements.DisplayName(now)})");
-        }
-        // The window is game time: in round 14 a level-up shop paused the game for most of a 25 s real-time window,
-        // so Trail and Clap never got to hit. Real time is only a safety cap.
-        var gameStart = Time.time;
-        var realStart = Time.realtimeSinceStartup;
-        var gameUntil = Time.time + 25f;
-        var until = Time.realtimeSinceStartup + 90f;
-        yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
-                                       (Damage(NewElements.EarthDark) >= 10 && Count(NewElements.EarthDark) >= 1));
-        if (Damage(NewElements.EarthDark) == 0 && Count(NewElements.EarthDark) == 0)
-        {
-            Mark($"no earth-dark hits yet after {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real; " +
-                 $"seen so far: {Seen()}; waiting 25 s more");
-            gameUntil = Time.time + 25f;
-            until = Time.realtimeSinceStartup + 90f;
-            yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
-                                           Damage(NewElements.EarthDark) > 0 || Count(NewElements.EarthDark) > 0);
-        }
-        Mark($"earth-dark: {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real, timeScale {Time.timeScale:0.##}; seen: {Seen()}");
-        Capture("earth-dark");
-        Check(Damage(NewElements.EarthDark) > 0 || Count(NewElements.EarthDark) > 0,
-            $"Earth + Dark hits went through ({Damage(NewElements.EarthDark)} hits, effect ran {Count(NewElements.EarthDark)}x)");
-
-        foreach (var s in airSpells)
-        {
-            manager.AddSpellInfusion(s, ElementType.Dark);
-            manager.AddSpellInfusion(s, Elements.Wind);
-        }
-        yield return 0.5f;
-        foreach (var s in airSpells)
-        {
-            var now = stats.GetElement(s);
-            Check((int)now == NewElements.WindDark, $"{s} is Air + Dark (got {Elements.DisplayName(now)})");
-        }
-        gameStart = Time.time;
-        realStart = Time.realtimeSinceStartup;
-        gameUntil = Time.time + 25f;
-        until = Time.realtimeSinceStartup + 90f;
-        yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
-                                       (Damage(NewElements.WindDark) >= 10 && Count(NewElements.WindDark) >= 1));
-        if (Damage(NewElements.WindDark) == 0 && Count(NewElements.WindDark) == 0)
-        {
-            Mark($"no air-dark hits yet after {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real; " +
-                 $"seen so far: {Seen()}; waiting 25 s more");
-            gameUntil = Time.time + 25f;
-            until = Time.realtimeSinceStartup + 90f;
-            yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
-                                           Damage(NewElements.WindDark) > 0 || Count(NewElements.WindDark) > 0);
-        }
-        Mark($"air-dark: {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real, timeScale {Time.timeScale:0.##}; seen: {Seen()}");
-        Capture("air-dark");
-        Check(Damage(NewElements.WindDark) > 0 || Count(NewElements.WindDark) > 0,
-            $"Air + Dark hits went through ({Damage(NewElements.WindDark)} hits, effect ran {Count(NewElements.WindDark)}x)");
-        yield return 3f;
+        // The Test Kit stops a step after 60 s, so each phase gets at most 26 s of game time (27 s real) and ends
+        // as soon as 3 hits went through: the check only needs one.
+        foreach (var step in Phase(manager, stats, earthSpells, Elements.Earth, NewElements.EarthDark, "Earth + Dark", "earth-dark"))
+            yield return step;
+        foreach (var step in Phase(manager, stats, airSpells, Elements.Wind, NewElements.WindDark, "Air + Dark", "air-dark"))
+            yield return step;
+        yield return 1f;
         Check(Watch.NotImplemented == 0, $"no NotImplementedException in the log ({Watch.NotImplemented}; first: {Watch.First ?? "none"})");
         Check(Watch.ElementsErrors == 0, $"no Elements errors in the log ({Watch.ElementsErrors}; first: {Watch.First ?? "none"})");
+    }
+
+    private static IEnumerable<object?> Phase(ImprovementsManager manager, PlayerStats stats, List<SpellType> spells,
+        ElementType element, int combo, string label, string shot)
+    {
+        foreach (var s in spells)
+        {
+            manager.AddSpellInfusion(s, ElementType.Dark);
+            manager.AddSpellInfusion(s, element);
+        }
+        yield return 0.5f;
+        foreach (var s in spells)
+        {
+            var now = stats.GetElement(s);
+            Check((int)now == combo, $"{s} is {label} (got {Elements.DisplayName(now)})");
+        }
+        // The window is game time: in round 14 a level-up shop paused the game for most of a real-time window.
+        // Real time is only a safety cap.
+        var gameStart = Time.time;
+        var realStart = Time.realtimeSinceStartup;
+        var gameUntil = Time.time + 26f;
+        var until = Time.realtimeSinceStartup + 27f;
+        yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until || Damage(combo) >= 3);
+        Mark($"{shot}: {string.Join(" + ", spells)}, {Time.time - gameStart:0.0} s game / {Time.realtimeSinceStartup - realStart:0.0} s real, " +
+             $"timeScale {Time.timeScale:0.##}; seen: {Seen()}");
+        Capture(shot);
+        Check(Damage(combo) > 0 || Count(combo) > 0, $"{label} hits went through ({Damage(combo)} hits, effect ran {Count(combo)}x)");
     }
 
     private static IEnumerator Names()
@@ -334,16 +305,18 @@ internal static class KitSelfTest
     }
 
     /// <summary>
-    /// 0 = ranged, 1 = short range (needs enemies close to the player), 2 = Orb (slow). Round 23 put Boomerang and
-    /// Slash on Air + Dark while ranged Beam and Plant (Earth + Dark) killed the horde before it came close: 0 Air hits
-    /// in 50 s. Each combo now gets a ranged spell first when there is one.
+    /// 0 = long range (auto-targets far enemies), 1 = mid range, 2 = short range (needs enemies close to the player),
+    /// 3 = Orb (slow). Round 23 put Boomerang and Slash on Air + Dark while Beam and Plant (Earth + Dark) killed the horde
+    /// before it came close: 0 Air hits in 50 s. Round 24 gave Earth + Dark Smg and Slash while Falling Star and Meteor
+    /// hit far away: 1 hit in 47 s. Each combo now gets one of the longest-range spells.
     /// </summary>
     private static int SlowHitter(SpellType spell) => spell switch
     {
-        SpellType.Orb => 2,
+        SpellType.Orb => 3,
         SpellType.Boomerang or SpellType.EnergyZone or SpellType.Proximity or SpellType.Trail or SpellType.Mine or
             SpellType.Fence or SpellType.Slash or SpellType.Book or SpellType.Bell or SpellType.Clap or
-            SpellType.Sawblade or SpellType.Fist => 1,
+            SpellType.Sawblade => 2,
+        SpellType.Smg or SpellType.Shotgun or SpellType.Fist or SpellType.Dice or SpellType.Splinter => 1,
         _ => 0,
     };
 

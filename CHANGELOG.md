@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.17
+
+- Self-test step 700: spells are ranked long range (Falling Star, Meteor, Beam, Plant, Turret, ...), mid range (Smg, Shotgun, Fist, Dice, Splinter), short range, then Orb, so each combo gets a long-range spell. Round 24 gave Earth + Dark Smg and Slash: 1 hit in 47 s.
+- Each phase now ends after 3 hits or 26 s of game time (27 s real), so both fit in the Test Kit's 60 s step limit.
+
 ## 0.6.16
 
 - Self-test step 700 gives each Dark combo a ranged spell first (short-range spells next, Orb last), and Air + Dark picks first. In round 23 Boomerang and Slash got Air + Dark while ranged Beam and Plant (Earth + Dark) cleared the horde, so Air + Dark saw 0 hits in 50 s.
