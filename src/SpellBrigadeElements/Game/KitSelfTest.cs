@@ -23,7 +23,7 @@ internal static class KitSelfTest
     /// <summary>Hits that reached the damage hook, per element number (any element the mod handles).</summary>
     public static readonly Dictionary<int, int> Hits = new();
 
-    /// <summary>Damage hits (HealthContainer.TakeDamage) per element number, counted only during step 700.</summary>
+    /// <summary>Damage hits (EnemyHealthContainer.RecordDamageDealtToEnemy) per element number, counted only during step 700.</summary>
     public static readonly Dictionary<int, int> DamageHits = new();
 
     private static readonly ErrorWatch Watch = new();
@@ -65,11 +65,13 @@ internal static class KitSelfTest
         _damagePatched = true;
         try
         {
-            var method = typeof(HealthContainer).GetMethod(nameof(HealthContainer.TakeDamage),
-                new[] { typeof(float), typeof(DamageInfo), typeof(bool) });
+            // Enemies override TakeDamage, so the base HealthContainer method saw only a few hits (54 in 25 s in
+            // round 18). RecordDamageDealtToEnemy is what the Test Kit's damage log counts.
+            var method = typeof(EnemyHealthContainer).GetMethod(nameof(EnemyHealthContainer.RecordDamageDealtToEnemy),
+                new[] { typeof(float), typeof(DamageInfo) });
             if (method == null)
             {
-                Mark("HealthContainer.TakeDamage not found, damage hits not counted");
+                Mark("EnemyHealthContainer.RecordDamageDealtToEnemy not found, damage hits not counted");
                 return;
             }
             Plugin.Harmony.Patch(method, postfix: new HarmonyLib.HarmonyMethod(
@@ -81,13 +83,13 @@ internal static class KitSelfTest
         }
     }
 
-    private static void TakeDamagePostfix(DamageInfo damageInfo)
+    private static void TakeDamagePostfix(DamageInfo damageSource)
     {
         try
         {
             _takeDamageCalls++;
-            if (damageInfo == null) return;
-            var element = damageInfo.Element;
+            if (damageSource == null) return;
+            var element = damageSource.Element;
             if (!Elements.IsNew(element)) return;
             var id = (int)element;
             DamageHits[id] = DamageHits.TryGetValue(id, out var n) ? n + 1 : 1;
@@ -105,7 +107,7 @@ internal static class KitSelfTest
         var parts = new List<string>();
         foreach (var kv in DamageHits) parts.Add($"{kv.Key}: {kv.Value} hits");
         foreach (var kv in Hits) parts.Add($"{kv.Key}: effect {kv.Value}x");
-        return (parts.Count == 0 ? "nothing" : string.Join(", ", parts)) + $" ({_takeDamageCalls} TakeDamage calls)";
+        return (parts.Count == 0 ? "nothing" : string.Join(", ", parts)) + $" ({_takeDamageCalls} enemy damage records)";
     }
 
     private static int Damage(int id) => DamageHits.TryGetValue(id, out var n) ? n : 0;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.15
+
+- Self-test step 700 now counts damage hits on EnemyHealthContainer.RecordDamageDealtToEnemy, the hook the Test Kit damage log uses. Enemies override TakeDamage, so the base HealthContainer patch saw only a handful of hits (54 calls in 25 s in round 18).
+
 ## 0.6.14
 
 - Self-test step 700: if a combo shows no hits after its 25 s window, it waits one more 25 s window. Each phase now logs game and real seconds, the time scale, and every element id counted, with TakeDamage calls, to explain the rare 0-hit rounds (round 16: Dice and Orb hit as 114 per the damage log, yet 0 were counted).
