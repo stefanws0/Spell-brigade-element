@@ -49,6 +49,28 @@ public sealed class AirTuning
     /// <summary>An Air + Air slam hits at most this many enemies, nearest first (0 = no limit).</summary>
     public int SlamMaxTargets { get; set; } = 8;
 
+    /// <summary>Thermal (Air + Fire): a burning enemy's lift peak is multiplied by this.</summary>
+    public float ThermalHeight { get; set; } = 2f;
+
+    /// <summary>Thermal: a burning enemy's airtime is multiplied by this (higher means longer up).</summary>
+    public float ThermalAirtime { get; set; } = 1.3f;
+
+    /// <summary>Lightning Rod (Air + Lightning): an Air + Lightning hit on an enemy that's already in the air calls the
+    /// game's own lightning double strike on it, at this share of the hit's damage. 0 = off.</summary>
+    public float RodStrikeDamage { get; set; } = 0.6f;
+
+    /// <summary>Acid Rain (Air + Acid): seconds the acid puddle stays where the enemy lands. 0 = no puddle.</summary>
+    public float AcidRainSeconds { get; set; } = 3f;
+
+    /// <summary>Hailstone (Air + Ice): a chilled enemy stays up this much longer (frozen mid-air).</summary>
+    public float HailExtraSeconds { get; set; } = 0.4f;
+
+    /// <summary>Hailstone: a chilled enemy's landing hit is multiplied by this.</summary>
+    public float HailThudFactor { get; set; } = 1.5f;
+
+    /// <summary>Drop Zone (Air + Dark): a corrupted enemy's landing hit is multiplied by this.</summary>
+    public float DropZoneThudFactor { get; set; } = 2f;
+
     /// <summary>Elites lift to this share of the height (the spec: half).</summary>
     public float EliteHeightFactor { get; set; } = 0.5f;
 

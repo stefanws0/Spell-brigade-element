@@ -24,6 +24,9 @@ internal static class AirLift
         public Transform? Visuals;
         public Vector3 BaseLocal;
         public bool Raised;
+        public int Pair;
+        public bool Twist;
+        public bool RodUsed;
     }
 
     private static readonly Airborne<Info> Air = new();
@@ -66,11 +69,19 @@ internal static class AirLift
                     Enemy = enemy,
                     Freeze = freeze,
                     Visuals = enemy == null ? null : enemy.visualsRoot,
+                    Pair = (int)info.Element,
                 };
             }
             else
             {
                 canLift = true;
+                // Lightning Rod: an Air + Lightning hit on an enemy that's already up strikes it again, once per lift.
+                if ((int)info.Element == NewElements.WindLightning && Air.TryGet(key, out var up) && up.Payload != null && !up.Payload.RodUsed
+                    && ElementScale.Strength >= 1f)
+                {
+                    up.Payload.RodUsed = true;
+                    AirPairs.QueueRod(up.Payload.Enemy, damage, player.OwnerClientId, player.Spell, _tuning);
+                }
             }
 
             var pos = target.transform.position;
@@ -80,6 +91,8 @@ internal static class AirLift
             {
                 payload.Freeze?.AddFreezeStack(FreezeSource);
                 if (payload.Visuals != null) payload.BaseLocal = payload.Visuals.localPosition;
+                if (NewElements.IsPair(payload.Pair) && ElementScale.Strength >= 1f && Air.TryGet(key, out var st))
+                    payload.Twist = AirPairs.OnLift(payload.Pair, payload.Enemy, st, _tuning);
             }
 
             if (ModConfig.VerboseLog.Value && result != LiftResult.Ignored && _logged < 8)
@@ -104,6 +117,7 @@ internal static class AirLift
             _tuning = ModConfig.AirTuning();
         }
 
+        AirPairs.Update();
         if (Air.Count == 0) return;
         foreach (var landing in Air.Due(now, _tuning))
         {
@@ -159,6 +173,7 @@ internal static class AirLift
         foreach (var s in Air.All) Release(s.Payload);
         Air.Clear();
         AirSwirl.Clear();
+        AirPairs.Clear();
     }
 
     private static void Release(Info? p)
@@ -211,6 +226,7 @@ internal static class AirLift
             var hb = e.hitbox;
             var health = hb == null ? null : hb.HealthContainer;
             if (hb == null || health == null || health.CurrentHealth <= 0f) continue;
+            if (AirPairs.SkipTarget(s.Payload.Pair, e)) continue;
             near.Add((d2, hb, health.Pointer.ToInt64()));
         }
 
@@ -226,6 +242,9 @@ internal static class AirLift
             targets.Add(n.Hb);
         }
 
+        // Thermal / Acid Rain / Hailstone: the landing carries the game element, so its burn/acid/chill spreads.
+        var element = AirPairs.LandingElement(s.Payload.Pair, s.Payload.Twist);
+        AirPairs.OnLanding(s.Payload.Pair, s.Payload.Twist, center, landing.Radius, now, _tuning);
         Landing = landing.Slam ? 2 : 1; // read by the balance probe's damage log
         try
         {
@@ -233,7 +252,7 @@ internal static class AirLift
             {
                 var info = new PlayerSpellDamageInfo(s.Payload.Owner, s.Payload.Spell, new IPlayerStats(stats.Pointer));
                 info.Damage = landing.Damage;
-                info.Element = ElementType.None;
+                info.Element = element;
                 info.CriticalChance = 0f; // the lifting hit already rolled its crit
                 hb.Hit(info);
             }

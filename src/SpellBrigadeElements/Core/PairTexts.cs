@@ -23,11 +23,16 @@ public static class PairTexts
             "Corruption and Aftershock. Dark Quake: bursts corrupt too, and never hit enemies that already fight for you.",
         NewElements.EarthWind =>
             "Aftershock and Updraft together: hits crack the ground and throw enemies into the air.",
-        NewElements.WindFire => "Burn and Updraft: hits burn and throw enemies into the air.",
-        NewElements.WindLightning => "Lightning's chain and Updraft: hits chain and throw enemies into the air.",
-        NewElements.WindAcid => "Acid and Updraft: hits corrode and throw enemies into the air.",
-        NewElements.WindIce => "Chill and Updraft: hits chill and throw enemies into the air.",
-        NewElements.WindDark => "Corruption and Updraft: hits corrupt and throw enemies into the air.",
+        NewElements.WindFire =>
+            "Burn and Updraft. Thermal: burning enemies fly twice as high, and their landing spreads burn to the enemies below.",
+        NewElements.WindLightning =>
+            "Lightning's chain and Updraft. Lightning Rod: hitting an enemy that's already in the air strikes it again with a double strike.",
+        NewElements.WindAcid =>
+            "Acid and Updraft. Acid Rain: lifted enemies land in a splash of acid that leaves a puddle for 3 seconds.",
+        NewElements.WindIce =>
+            "Chill and Updraft. Hailstone: chilled enemies freeze mid-air, then crash down 50% harder and chill everything they land on.",
+        NewElements.WindDark =>
+            "Corruption and Updraft. Drop Zone: corrupted enemies are dropped on their old allies for double landing damage.",
         _ => "",
     };
 }

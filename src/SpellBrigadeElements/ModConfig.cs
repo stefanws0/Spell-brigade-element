@@ -28,6 +28,11 @@ internal static class ModConfig
     public static ConfigEntry<float> AirLandingHitCooldown = null!;
     public static ConfigEntry<int> AirThudMaxTargets = null!;
     public static ConfigEntry<int> AirSlamMaxTargets = null!;
+    public static ConfigEntry<float> AirThermalHeight = null!;
+    public static ConfigEntry<float> AirRodStrikeDamage = null!;
+    public static ConfigEntry<float> AirAcidRainSeconds = null!;
+    public static ConfigEntry<float> AirHailThudFactor = null!;
+    public static ConfigEntry<float> AirDropZoneThudFactor = null!;
     public static ConfigEntry<bool> AirSwirl = null!;
     public static ConfigEntry<bool> AirGameTornado = null!;
     public static ConfigEntry<float> AirTornadoScale = null!;
@@ -110,6 +115,21 @@ internal static class ModConfig
             new ConfigDescription("A landing thud hits at most this many enemies, nearest first (0 = no limit).", new AcceptableValueRange<int>(0, 100)));
         AirSlamMaxTargets = cfg.Bind("Air", "SlamMaxTargets", 8,
             new ConfigDescription("An Air + Air slam hits at most this many enemies, nearest first (0 = no limit).", new AcceptableValueRange<int>(0, 100)));
+        AirThermalHeight = cfg.Bind("Air pairs", "ThermalHeight", 2f,
+            new ConfigDescription("Thermal (Air + Fire): burning enemies fly this many times as high, and their landing spreads burn.",
+                new AcceptableValueRange<float>(1f, 4f)));
+        AirRodStrikeDamage = cfg.Bind("Air pairs", "LightningRodStrike", 0.6f,
+            new ConfigDescription("Lightning Rod (Air + Lightning): hitting an enemy that's already in the air strikes it again with the game's lightning double strike, at this share of the hit (0 = off).",
+                new AcceptableValueRange<float>(0f, 3f)));
+        AirAcidRainSeconds = cfg.Bind("Air pairs", "AcidRainSeconds", 3f,
+            new ConfigDescription("Acid Rain (Air + Acid): seconds the acid puddle stays where a lifted enemy lands (0 = none).",
+                new AcceptableValueRange<float>(0f, 10f)));
+        AirHailThudFactor = cfg.Bind("Air pairs", "HailstoneLanding", 1.5f,
+            new ConfigDescription("Hailstone (Air + Ice): chilled enemies freeze mid-air a little longer and land this many times as hard, chilling around them.",
+                new AcceptableValueRange<float>(1f, 5f)));
+        AirDropZoneThudFactor = cfg.Bind("Air pairs", "DropZoneLanding", 2f,
+            new ConfigDescription("Drop Zone (Air + Dark): corrupted enemies land this many times as hard on their old allies (corrupted enemies are never hit).",
+                new AcceptableValueRange<float>(1f, 5f)));
 
         AirSwirl = cfg.Bind("Visuals", "AirWhirlwind", true, "A small whirlwind spins under every enemy Air lifts.");
         AirGameTornado = cfg.Bind("Visuals", "AirGameTornado", true,
@@ -190,6 +210,11 @@ internal static class ModConfig
         LandingHitCooldown = AirLandingHitCooldown.Value,
         ThudMaxTargets = AirThudMaxTargets.Value,
         SlamMaxTargets = AirSlamMaxTargets.Value,
+        ThermalHeight = AirThermalHeight.Value,
+        RodStrikeDamage = AirRodStrikeDamage.Value,
+        AcidRainSeconds = AirAcidRainSeconds.Value,
+        HailThudFactor = AirHailThudFactor.Value,
+        DropZoneThudFactor = AirDropZoneThudFactor.Value,
     };
 
     /// <summary>Earth or Air is on: the mod has something to patch.</summary>

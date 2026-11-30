@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.1
+
+- Air pairs get their twists (config section [Air pairs]):
+  - Thermal (Air + Fire): burning enemies fly twice as high and stay up a bit longer; their landing carries Fire, so it spreads burn.
+  - Lightning Rod (Air + Lightning): hitting an enemy that's already in the air calls the game's own lightning double strike on it (60% of the hit, once per lift).
+  - Acid Rain (Air + Acid): landings carry Acid and leave an acid puddle for 3 s (the Sinkhole mud, reused).
+  - Hailstone (Air + Ice): chilled enemies stay frozen mid-air 0.4 s longer, land 50% harder and chill what they land on.
+  - Drop Zone (Air + Dark): corrupted enemies land twice as hard, and landings never hit corrupted enemies (they fight for you).
+- Card texts for the Air pairs.
+
 ## 0.6.0
 
 - Combos: Earth and Air now combine with the game's five elements and with each other (config General.Combos, on).
