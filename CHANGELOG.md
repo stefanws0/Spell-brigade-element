@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.13
+
+- Self-test step 700: each hit window is now 25 s of game time, with a 90 s real-time cap. In round 14 a level-up shop paused the game for most of the Earth + Dark window, so the combo spells got no chance to hit.
+
 ## 0.6.12
 
 - Self-test step 700: the check now counts damage hits of the combo spells (HealthContainer.TakeDamage), not only runs of the element effect. The game runs the effect only on a share of hits, so Air + Dark sometimes showed 0 effect runs in 25 s while Shotgun hit as 114 about 80 times (round 13). The damage patch is installed only when step 700 runs, never in normal play. The report shows both numbers.

@@ -145,8 +145,11 @@ internal static class KitSelfTest
             var now = stats.GetElement(s);
             Check((int)now == NewElements.EarthDark, $"{s} is Earth + Dark (got {Elements.DisplayName(now)})");
         }
-        var until = Time.realtimeSinceStartup + 25f;
-        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until ||
+        // The window is game time: in round 14 a level-up shop paused the game for most of a 25 s real-time window,
+        // so Trail and Clap never got to hit. Real time is only a safety cap.
+        var gameUntil = Time.time + 25f;
+        var until = Time.realtimeSinceStartup + 90f;
+        yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
                                        (Damage(NewElements.EarthDark) >= 10 && Count(NewElements.EarthDark) >= 1));
         Capture("earth-dark");
         Check(Damage(NewElements.EarthDark) > 0,
@@ -163,8 +166,9 @@ internal static class KitSelfTest
             var now = stats.GetElement(s);
             Check((int)now == NewElements.WindDark, $"{s} is Air + Dark (got {Elements.DisplayName(now)})");
         }
-        until = Time.realtimeSinceStartup + 25f;
-        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until ||
+        gameUntil = Time.time + 25f;
+        until = Time.realtimeSinceStartup + 90f;
+        yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until ||
                                        (Damage(NewElements.WindDark) >= 10 && Count(NewElements.WindDark) >= 1));
         Capture("air-dark");
         Check(Damage(NewElements.WindDark) > 0,
