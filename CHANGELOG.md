@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.4
+
+- Fix: "NO TRANSLATION FOR ELEMENT_114" (and every other Earth/Air number). Any game text looked up by an Earth/Air element number that has no translation (names, descriptions, any menu) now gets the mod's name for it: the combo's name (Drop Zone, Fault Charge, ...) or Earth / Air / Earth + Earth / Air + Air, and the combo's card text for descriptions. Each such key is logged once ("Text: no game translation for ...").
+
 ## 0.6.3
 
 - Removed 0.6.2's random-infusion reroll: the Earth that showed up on its own came from the test kit's config, and random rolls may give Earth/Air.

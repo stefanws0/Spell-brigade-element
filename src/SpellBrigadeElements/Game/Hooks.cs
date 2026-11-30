@@ -105,6 +105,12 @@ internal static class Hooks
             new[] { typeof(ElementType) }, postfix: nameof(PauseElementPostfix));
         Patch("pause-combined", typeof(SpellStatDetailsPanel), nameof(SpellStatDetailsPanel.TranslateCombinedElements),
             Type.EmptyTypes, postfix: nameof(PauseCombinedPostfix));
+        // Any text the game looks up by element number ("ELEMENT_114", ...) that has no translation: our own name.
+        Patch("missing-text", typeof(UnityEngine.Localization.Settings.LocalizedStringDatabase), "ProcessUntranslatedText",
+            new[] { typeof(string), typeof(long), typeof(UnityEngine.Localization.Tables.TableReference),
+                typeof(UnityEngine.Localization.Tables.StringTable), typeof(UnityEngine.Localization.Locale) },
+            postfix: nameof(MissingTextPostfix));
+
         var on = new List<string>();
         var off = new List<string>();
         foreach (var kv in Installed) (kv.Value ? on : off).Add(kv.Key);
@@ -454,6 +460,25 @@ internal static class Hooks
         catch (Exception ex)
         {
             ModLog.ErrorThrottled("pause-combined", ex, Time.unscaledTime);
+        }
+    }
+
+    // ---- missing translations ----
+
+    private static readonly HashSet<string> SeenMissing = new();
+
+    private static void MissingTextPostfix(string key, long keyId, ref string __result)
+    {
+        try
+        {
+            var text = MissingText.For(key);
+            if (text == null) return;
+            __result = text;
+            if (SeenMissing.Add(key ?? "")) ModLog.Info($"Text: no game translation for '{key}', using \"{text}\".");
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("missing-text", ex, Time.unscaledTime);
         }
     }
 }
