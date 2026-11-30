@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.8
+
+- Self-test step 700: one spell per combo was still flaky (Fence once got 0 Earth + Dark hits). With four free spells, each combo now goes on two spells, so one slow spell can't fail the step.
+
 ## 0.6.7
 
 - Self-test step 700 was flaky. Orb (always the Air + Dark spell) hit only 0 to 2 times in 20 s. The step now gives the combos to the faster-hitting spells, leaves Orb last, and waits up to 30 s. The log watcher also ignores the self-test's own check lines, so the "first error" field no longer quotes a PASS line.

@@ -71,24 +71,37 @@ internal static class KitSelfTest
         Mark($"{spells.Count} spell(s), {free.Count} without an element");
         if (free.Count < 2) throw new InvalidOperationException("needs two spells without an element");
 
-        // Orb hits rarely (0-2 hits in 20 s in the Test Kit horde), so it made Air + Dark flaky: give the
-        // two combos to the spells that hit most often and leave Orb last.
+        // A single spell per combo was flaky: Orb hit 0-2 times in 20 s, and Fence once got 0 hits. With four free
+        // spells each combo goes on two of them (alternating, Orb last), so one slow spell can't fail the step.
         free.Sort((a, b) => SlowHitter(a).CompareTo(SlowHitter(b)));
 
         Watch.Reset();
         Hits.Clear();
-        var air = free[0];
-        var earth = free[1];
-        manager.AddSpellInfusion(air, ElementType.Dark);
-        manager.AddSpellInfusion(air, Elements.Wind);
-        manager.AddSpellInfusion(earth, ElementType.Dark);
-        manager.AddSpellInfusion(earth, Elements.Earth);
+        var airSpells = new List<SpellType>();
+        var earthSpells = new List<SpellType>();
+        for (var i = 0; i < free.Count && i < 4; i++) (i % 2 == 0 ? airSpells : earthSpells).Add(free[i]);
+        foreach (var s in airSpells)
+        {
+            manager.AddSpellInfusion(s, ElementType.Dark);
+            manager.AddSpellInfusion(s, Elements.Wind);
+        }
+        foreach (var s in earthSpells)
+        {
+            manager.AddSpellInfusion(s, ElementType.Dark);
+            manager.AddSpellInfusion(s, Elements.Earth);
+        }
         yield return 0.5f;
 
-        var airNow = stats.GetElement(air);
-        var earthNow = stats.GetElement(earth);
-        Check((int)airNow == NewElements.WindDark, $"{air} is Air + Dark (got {Elements.DisplayName(airNow)})");
-        Check((int)earthNow == NewElements.EarthDark, $"{earth} is Earth + Dark (got {Elements.DisplayName(earthNow)})");
+        foreach (var s in airSpells)
+        {
+            var now = stats.GetElement(s);
+            Check((int)now == NewElements.WindDark, $"{s} is Air + Dark (got {Elements.DisplayName(now)})");
+        }
+        foreach (var s in earthSpells)
+        {
+            var now = stats.GetElement(s);
+            Check((int)now == NewElements.EarthDark, $"{s} is Earth + Dark (got {Elements.DisplayName(now)})");
+        }
 
         var until = Time.realtimeSinceStartup + 30f;
         yield return (Func<bool>)(() => Time.realtimeSinceStartup > until ||
