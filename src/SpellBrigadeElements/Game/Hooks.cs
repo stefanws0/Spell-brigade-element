@@ -100,6 +100,19 @@ internal static class Hooks
         Patch("store-analytics", typeof(StoreManager), "LogStoreEvent",
             new[] { typeof(Il2CppSystem.Collections.Generic.List<StoreItem>), typeof(StoreItem) }, finalizer: nameof(AnalyticsFinalizer));
 
+        // The escape menu's spell details: element name and "X + Y" line for Earth/Air and their pairs.
+        Patch("pause-element", typeof(SpellStatDetailsPanel), nameof(SpellStatDetailsPanel.SetElement),
+            new[] { typeof(ElementType) }, postfix: nameof(PauseElementPostfix));
+        Patch("pause-combined", typeof(SpellStatDetailsPanel), nameof(SpellStatDetailsPanel.TranslateCombinedElements),
+            Type.EmptyTypes, postfix: nameof(PauseCombinedPostfix));
+        // Random infusions (the game's random element modes) never hand out Earth or Air by themselves.
+        Patch("random-element", typeof(RandomElementDeterminer), nameof(RandomElementDeterminer.GetRandomElement),
+            Type.EmptyTypes, postfix: nameof(RandomElementPostfix));
+        Patch("random-combined", typeof(RandomElementDeterminer), nameof(RandomElementDeterminer.GetRandomCombinedElementWith),
+            new[] { typeof(ElementType) }, postfix: nameof(RandomCombinedPostfix));
+        Patch("random-double", typeof(RandomElementDeterminer), nameof(RandomElementDeterminer.GetRandomElementForDoubleInfusion),
+            new[] { typeof(ElementType) }, postfix: nameof(RandomCombinedPostfix));
+
         var on = new List<string>();
         var off = new List<string>();
         foreach (var kv in Installed) (kv.Value ? on : off).Add(kv.Key);
@@ -145,7 +158,8 @@ internal static class Hooks
     // ---- damage ----
 
     // __state = the pair element while the hit runs as its game element (Earth + Fire runs as Fire), else None.
-    private static bool ExecutePrefix(float damage, DamageInfo damageInfo, HealthContainer targetHealthContainer, out ElementType __state)
+    private static bool ExecutePrefix(ElementEffectExecutor __instance, float damage, DamageInfo damageInfo, HealthContainer targetHealthContainer,
+        out ElementType __state)
     {
         __state = ElementType.None;
         try
@@ -164,6 +178,17 @@ internal static class Hooks
             // the spell, so the element is switched for this call only and put back in the finalizer.
             var partner = Elements.Partner(element);
             if (partner == ElementType.None) return false; // the game has no effect for this number; skip it
+            // The partner's effect runs on a copy that keeps the partner element. Lightning's chain (and other
+            // effects) keep using the DamageInfo after this call (its ricochets run over the next frames); with the
+            // original, the element was already back to the pair by then and the chain found no targets.
+            var copy = damageInfo.ShallowClone();
+            if (copy != null)
+            {
+                copy.Element = partner;
+                __instance.Execute(damage, copy, targetHealthContainer);
+                return false;
+            }
+
             __state = element;
             damageInfo.Element = partner;
             return true;
@@ -399,6 +424,91 @@ internal static class Hooks
         catch (Exception ex)
         {
             ModLog.ErrorThrottled("card-post", ex, Time.unscaledTime);
+        }
+    }
+
+    // ---- escape menu ----
+
+    private static void PauseElementPostfix(SpellStatDetailsPanel __instance, ElementType element)
+    {
+        try
+        {
+            if (Elements.IsNew(element))
+            {
+                var pair = NewElements.PairName((int)element);
+                UiText.Set(__instance.elementName, pair ?? Elements.DisplayName(element));
+                PauseCombinedPostfix(__instance);
+            }
+            else
+            {
+                UiText.Restore(__instance.elementName);
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("pause-element", ex, Time.unscaledTime);
+        }
+    }
+
+    private static void PauseCombinedPostfix(SpellStatDetailsPanel __instance)
+    {
+        try
+        {
+            var element = __instance.currentElement;
+            if (!Elements.IsNew(element) || __instance.combinedElements == null) return;
+            var combined = NewElements.IsDouble((int)element) || NewElements.IsPair((int)element);
+            __instance.combinedElements.text = combined ? Elements.DisplayName(element) : "";
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("pause-combined", ex, Time.unscaledTime);
+        }
+    }
+
+    // ---- random infusions ----
+
+    [ThreadStatic] private static int _rerolling;
+
+    private static void RandomElementPostfix(RandomElementDeterminer __instance, ref ElementType __result)
+    {
+        if (!Elements.IsNew(__result) || _rerolling > 0) return;
+        ModLog.Info($"Random infusion picked {Elements.DisplayName(__result)}; rerolling (random infusions don't give Earth or Air).");
+        _rerolling++;
+        try
+        {
+            for (var i = 0; i < 12 && Elements.IsNew(__result); i++) __result = __instance.GetRandomElement();
+            if (Elements.IsNew(__result)) __result = ElementType.Fire;
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("random-element", ex, Time.unscaledTime);
+            if (Elements.IsNew(__result)) __result = ElementType.Fire;
+        }
+        finally
+        {
+            _rerolling--;
+        }
+    }
+
+    // Combining with a game element: never turn it into Earth/Air. (A spell that already has Earth/Air may.)
+    private static void RandomCombinedPostfix(RandomElementDeterminer __instance, ElementType elementType, ref ElementType __result)
+    {
+        if (Elements.IsNew(elementType) || !Elements.IsNew(__result) || _rerolling > 0) return;
+        ModLog.Info($"Random infusion turned {elementType} into {Elements.DisplayName(__result)}; rerolling.");
+        _rerolling++;
+        try
+        {
+            for (var i = 0; i < 12 && Elements.IsNew(__result); i++) __result = __instance.GetRandomCombinedElementWith(elementType);
+            if (Elements.IsNew(__result)) __result = elementType;
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("random-combined", ex, Time.unscaledTime);
+            if (Elements.IsNew(__result)) __result = elementType;
+        }
+        finally
+        {
+            _rerolling--;
         }
     }
 }

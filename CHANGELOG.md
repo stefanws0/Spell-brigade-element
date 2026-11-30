@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- Fix: Earth + Lightning (and Air + Lightning) hits now chain. The game's lightning ricochets keep using the hit's info over the next frames; the mod had already switched its element back to the pair by then, so the chain found no targets. The partner's effect now runs on a copy that stays Lightning.
+- Fix: the escape menu's spell details showed "NO TRANSLATION FOR ELEMENT_106" and "fire + lightning" for Earth + Lightning. It now shows the pair's name (e.g. Fault Charge) and "Earth + Lightning" (likewise for every Earth/Air element).
+- Fix: the game's random infusions no longer hand out Earth or Air on their own (they reroll), so a spell doesn't turn Earth without you picking it.
+
 ## 0.6.1
 
 - Air pairs get their twists (config section [Air pairs]):
