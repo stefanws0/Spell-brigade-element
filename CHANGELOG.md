@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.9
+
+- Self-test step 700 now tests Earth + Dark first, on its own (up to 25 s), and Air + Dark after it. Once Air + Dark juggled the horde, the short-range Earth + Dark spells often had nothing in reach and got 0 hits.
+- Self-test step 710 picks the escape menu's active spell panel instead of possibly the inactive shop one, which is the likely source of the "Coroutine couldn't be started … Store_Panel is inactive" error. It also logs which panel it used.
+
 ## 0.6.8
 
 - Self-test step 700: one spell per combo was still flaky (Fence once got 0 Earth + Dark hits). With four free spells, each combo now goes on two spells, so one slow spell can't fail the step.

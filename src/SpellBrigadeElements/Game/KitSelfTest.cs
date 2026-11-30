@@ -79,36 +79,41 @@ internal static class KitSelfTest
         Hits.Clear();
         var airSpells = new List<SpellType>();
         var earthSpells = new List<SpellType>();
-        for (var i = 0; i < free.Count && i < 4; i++) (i % 2 == 0 ? airSpells : earthSpells).Add(free[i]);
-        foreach (var s in airSpells)
-        {
-            manager.AddSpellInfusion(s, ElementType.Dark);
-            manager.AddSpellInfusion(s, Elements.Wind);
-        }
+        for (var i = 0; i < free.Count && i < 4; i++) (i % 2 == 0 ? earthSpells : airSpells).Add(free[i]);
+
+        // Earth + Dark goes first and on its own: once Air + Dark juggles the horde, lifted enemies near the
+        // player are often out of reach of the other (short-range) spells, which left Earth + Dark at 0 hits.
         foreach (var s in earthSpells)
         {
             manager.AddSpellInfusion(s, ElementType.Dark);
             manager.AddSpellInfusion(s, Elements.Earth);
         }
         yield return 0.5f;
-
-        foreach (var s in airSpells)
-        {
-            var now = stats.GetElement(s);
-            Check((int)now == NewElements.WindDark, $"{s} is Air + Dark (got {Elements.DisplayName(now)})");
-        }
         foreach (var s in earthSpells)
         {
             var now = stats.GetElement(s);
             Check((int)now == NewElements.EarthDark, $"{s} is Earth + Dark (got {Elements.DisplayName(now)})");
         }
-
-        var until = Time.realtimeSinceStartup + 30f;
-        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until ||
-                                       (Count(NewElements.WindDark) >= 5 && Count(NewElements.EarthDark) >= 5));
-        Capture("dark-combos");
-        Check(Count(NewElements.WindDark) > 0, $"Air + Dark hits went through ({Count(NewElements.WindDark)})");
+        var until = Time.realtimeSinceStartup + 25f;
+        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until || Count(NewElements.EarthDark) >= 5);
+        Capture("earth-dark");
         Check(Count(NewElements.EarthDark) > 0, $"Earth + Dark hits went through ({Count(NewElements.EarthDark)})");
+
+        foreach (var s in airSpells)
+        {
+            manager.AddSpellInfusion(s, ElementType.Dark);
+            manager.AddSpellInfusion(s, Elements.Wind);
+        }
+        yield return 0.5f;
+        foreach (var s in airSpells)
+        {
+            var now = stats.GetElement(s);
+            Check((int)now == NewElements.WindDark, $"{s} is Air + Dark (got {Elements.DisplayName(now)})");
+        }
+        until = Time.realtimeSinceStartup + 25f;
+        yield return (Func<bool>)(() => Time.realtimeSinceStartup > until || Count(NewElements.WindDark) >= 5);
+        Capture("air-dark");
+        Check(Count(NewElements.WindDark) > 0, $"Air + Dark hits went through ({Count(NewElements.WindDark)})");
         yield return 3f;
         Check(Watch.NotImplemented == 0, $"no NotImplementedException in the log ({Watch.NotImplemented}; first: {Watch.First ?? "none"})");
         Check(Watch.ElementsErrors == 0, $"no Elements errors in the log ({Watch.ElementsErrors}; first: {Watch.First ?? "none"})");
@@ -134,13 +139,20 @@ internal static class KitSelfTest
         yield return 1f;
         Capture("escape-menu");
 
+        // The shop (Store_Panel, inactive here) has its own SpellStatDetailsPanel. Using that one made the game try
+        // to start a coroutine on an inactive object, so take the escape menu's active panel when there is one.
         SpellStatDetailsPanel? panel = null;
+        SpellStatDetailsPanel? fallback = null;
         var found = Resources.FindObjectsOfTypeAll(Il2CppType.Of<SpellStatDetailsPanel>());
         for (var i = 0; found != null && i < found.Length && panel == null; i++)
         {
             var p = found[i].TryCast<SpellStatDetailsPanel>();
-            if (p != null && p.gameObject.scene.IsValid()) panel = p;
+            if (p == null || !p.gameObject.scene.IsValid()) continue;
+            if (p.gameObject.activeInHierarchy) panel = p;
+            else fallback ??= p;
         }
+        panel ??= fallback;
+        if (panel != null) Mark($"panel: {PathOf(panel.transform)} (active: {panel.gameObject.activeInHierarchy})");
 
         if (!Check(panel != null, "escape menu spell panel found"))
         {
@@ -169,7 +181,7 @@ internal static class KitSelfTest
         Check(bad.Count == 0, bad.Count == 0 ? "all 15 Earth/Air names translated" : "untranslated: " + string.Join("; ", bad));
         try
         {
-            panel.SetElement(original);
+            if (panel.gameObject.activeInHierarchy) panel.SetElement(original);
         }
         catch
         {
@@ -189,6 +201,13 @@ internal static class KitSelfTest
         {
             // best effort
         }
+    }
+
+    private static string PathOf(Transform t)
+    {
+        var path = t.name;
+        for (var p = t.parent; p != null; p = p.parent) path = p.name + "/" + path;
+        return path;
     }
 
     private static int SlowHitter(SpellType spell) => spell.ToString().Contains("Orb") ? 1 : 0;
