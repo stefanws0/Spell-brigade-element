@@ -44,11 +44,16 @@ internal static class Hooks
         Patch("combine", typeof(PlayerStats), nameof(PlayerStats.GetInfusedElement),
             new[] { typeof(ElementType), typeof(ElementType) }, prefix: nameof(GetInfusedElementPrefix));
         Patch("popup-pools", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreatePoolsForElement),
-            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+            new[] { typeof(ElementType) }, prefix: nameof(CreatePoolsPrefix));
         Patch("popup-dispose", typeof(DamagePopupFactory), nameof(DamagePopupFactory.DisposePoolsForElement),
-            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
+            new[] { typeof(ElementType) }, prefix: nameof(DisposePoolsPrefix));
         Patch("popup", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreateEnemyDamagePopup),
             new[] { typeof(ElementType), typeof(bool) }, prefix: nameof(StandInPrefix));
+        // The pools are keyed by the stand-in element (Earth + Dark -> Dark), so the "which elements are active" set
+        // must be too. Otherwise each pool update saw Dark as unused and Earth + Dark as missing, disposed the Dark
+        // pools (destroying popups still on screen) and rebuilt them: NullReferenceExceptions in the popup pool.
+        Patch("popup-active", typeof(DamagePopupFactory), "GetActiveElements", Type.EmptyTypes,
+            postfix: nameof(ActiveElementsPostfix));
         Patch("icon", typeof(ElementIconsResource), nameof(ElementIconsResource.GetIconForElement),
             new[] { typeof(ElementType) }, prefix: nameof(ThemePrefix), postfix: nameof(BrownSpritePostfix));
         // UI lookups that switch on ElementType and throw (or return empty) for unknown elements.
@@ -275,6 +280,55 @@ internal static class Hooks
     private static void StandInPrefix(ref ElementType element)
     {
         if (Elements.IsNew(element)) element = Elements.StandIn(element);
+    }
+
+    /// <summary>A new element uses its stand-in's pools: create them only if that element has none yet.</summary>
+    private static bool CreatePoolsPrefix(DamagePopupFactory __instance, ref ElementType element)
+    {
+        if (!Elements.IsNew(element)) return true;
+        element = Elements.StandIn(element);
+        try
+        {
+            var pools = __instance.elementalPools;
+            if (pools != null && pools.ContainsKey(element)) return false;
+        }
+        catch
+        {
+            // fall through to the game's own code
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Never dispose pools on behalf of a new element: they belong to its stand-in, which other spells may still
+    /// use. The pool update disposes the stand-in itself once nothing uses it (see ActiveElementsPostfix).
+    /// </summary>
+    private static bool DisposePoolsPrefix(ElementType element) => !Elements.IsNew(element);
+
+    private static void ActiveElementsPostfix(ref Il2CppSystem.Collections.Generic.HashSet<ElementType> __result)
+    {
+        if (__result == null) return;
+        try
+        {
+            var mapped = new Il2CppSystem.Collections.Generic.HashSet<ElementType>();
+            var changed = false;
+            var e = __result.GetEnumerator();
+            while (e.MoveNext())
+            {
+                var element = e.Current;
+                if (Elements.IsNew(element))
+                {
+                    element = Elements.StandIn(element);
+                    changed = true;
+                }
+                mapped.Add(element);
+            }
+            if (changed) __result = mapped;
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"Popup pools: {ex.Message}");
+        }
     }
 
     private static void StandInPrefixElementType(ref ElementType elementType)

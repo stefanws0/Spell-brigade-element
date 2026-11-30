@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.11
+
+- Fix: damage popup pools for Earth/Air combos. The pools are keyed by the stand-in element (Earth + Dark uses Dark's), but the game's "active elements" set still listed Earth + Dark. Every pool update therefore disposed the Dark pools, destroying popups still in use, and rebuilt them, which caused NullReferenceExceptions in DamagePopupFactory.CreateEnemyDamagePopup and the object pool. The active set is now mapped to stand-ins, pools for a new element are created only when its stand-in has none, and a new element never disposes its stand-in's pools.
+
 ## 0.6.10
 
 - Self-test step 710: the spell panel it finds is an inactive root object. It is now switched on for the test and back off afterwards, so SetElement no longer runs on an inactive object. The escape menu is closed through its normal Close path (ForceClose only as a fallback). Both changes aim at the "Store_Panel is inactive" coroutine error after this step.
