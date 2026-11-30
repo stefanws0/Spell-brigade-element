@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix: hits from Air + Dark (Drop Zone) and Earth + Dark (Dark Quake) threw "NotImplementedException: No corruptionFactor available for 114" in the game's damage code (dozens of errors in the log, so those hits most likely did no damage). HealthContainer.GetCorruptionFactorForElement now gets the pair's game element (Dark), like the other element lookups.
+
 ## 0.6.4
 
 - Fix: "NO TRANSLATION FOR ELEMENT_114" (and every other Earth/Air number). Any game text looked up by an Earth/Air element number that has no translation (names, descriptions, any menu) now gets the mod's name for it: the combo's name (Drop Zone, Fault Charge, ...) or Earth / Air / Earth + Earth / Air + Air, and the combo's card text for descriptions. Each such key is logged once ("Text: no game translation for ...").

@@ -79,6 +79,11 @@ internal static class Hooks
             new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
         Patch("corruption-fx", typeof(CorruptionVisualizer), nameof(CorruptionVisualizer.PlayHitEffect),
             new[] { typeof(ElementType) }, prefix: nameof(StandInPrefixElementType));
+        // Damage on a corrupting hit asks for the element's corruption factor; the game throws NotImplementedException
+        // ("No corruptionFactor available for 114") for any element it doesn't know, so Air + Dark (Drop Zone) and
+        // Earth + Dark (Dark Quake) hits on enemies failed. A pair uses its game element's factor (Dark).
+        Patch("corruption-factor", typeof(HealthContainer), nameof(HealthContainer.GetCorruptionFactorForElement),
+            new[] { typeof(ElementType), typeof(DamageInfo) }, prefix: nameof(StandInPrefixElementType));
         Patch("popup-config", typeof(DamagePopupConfiguration), nameof(DamagePopupConfiguration.Get),
             new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
         Patch("infusion-sound", typeof(StoreCardSoundPlayer), nameof(StoreCardSoundPlayer.PlayInfusionChosenSound),
