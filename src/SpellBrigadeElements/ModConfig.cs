@@ -38,6 +38,8 @@ internal static class ModConfig
     public static ConfigEntry<float> BurstShield = null!;
     public static ConfigEntry<float> BurstHitCooldown = null!;
     public static ConfigEntry<int> MaxPendingCracks = null!;
+    public static ConfigEntry<int> BurstMaxTargets = null!;
+    public static ConfigEntry<int> BalanceVersion = null!;
 
     public static ConfigEntry<float> ArmorPerStack = null!;
     public static ConfigEntry<float> StackSeconds = null!;
@@ -108,11 +110,11 @@ internal static class ModConfig
             new ConfigDescription("Seconds from an Earth hit to its crack's burst.", new AcceptableValueRange<float>(0.1f, 5f)));
         BurstRadius = cfg.Bind("Earth", "BurstRadius", 2.0f,
             new ConfigDescription("Burst radius in world units.", new AcceptableValueRange<float>(0.5f, 10f)));
-        BurstDamage = cfg.Bind("Earth", "BurstDamage", 0.6f,
-            new ConfigDescription("Burst damage as a share of the hit that made the crack (0.6 = 60%).", new AcceptableValueRange<float>(0f, 5f)));
+        BurstDamage = cfg.Bind("Earth", "BurstDamage", 0.3f,
+            new ConfigDescription("Burst damage as a share of the hit that made the crack (0.3 = 30%).", new AcceptableValueRange<float>(0f, 5f)));
         SecondBurstDelay = cfg.Bind("Earth", "SecondBurstDelay", 0.5f,
             new ConfigDescription("Earth + Earth: seconds between the first and second burst.", new AcceptableValueRange<float>(0.1f, 3f)));
-        SecondBurstDamage = cfg.Bind("Earth", "SecondBurstDamage", 0.75f,
+        SecondBurstDamage = cfg.Bind("Earth", "SecondBurstDamage", 0.6f,
             new ConfigDescription("Earth + Earth: second burst damage as a share of the first.", new AcceptableValueRange<float>(0f, 3f)));
         PerEnemyCooldown = cfg.Bind("Earth", "PerEnemyCooldown", 0.5f,
             new ConfigDescription("One new crack per enemy per this many seconds.", new AcceptableValueRange<float>(0f, 5f)));
@@ -122,6 +124,11 @@ internal static class ModConfig
             "An enemy takes at most one Earth burst per this many seconds, however many cracks overlap it (0 = no cap).");
         MaxPendingCracks = cfg.Bind("Earth", "MaxPendingCracks", 40,
             new ConfigDescription("Most cracks waiting to burst at once.", new AcceptableValueRange<int>(1, 200)));
+        BurstMaxTargets = cfg.Bind("Earth", "BurstMaxTargets", 4,
+            new ConfigDescription("A burst hits at most this many enemies, nearest first (0 = no limit).", new AcceptableValueRange<int>(0, 100)));
+        BalanceVersion = cfg.Bind("Debug", "BalanceVersion", 0,
+            "Internal: which balance migration ran on this file. Don't edit.");
+        MigrateBalance();
 
         ArmorPerStack = cfg.Bind("Stoneskin", "ArmorPerStack", 2f,
             new ConfigDescription("Armor per Stoneskin stack.", new AcceptableValueRange<float>(0f, 50f)));
@@ -144,6 +151,16 @@ internal static class ModConfig
         TestHotkeys = cfg.Bind("Debug", "TestHotkeys", true,
             "Ctrl+E infuses one of your spells with Earth, Ctrl+Q with Air (solo or host, in a mission). Ctrl+Shift+E logs the game's element table.");
         VerboseLog = cfg.Bind("Debug", "VerboseLog", true, "Log the first few cracks, bursts and armor changes.");
+    }
+
+    /// <summary>0.5.0 balance pass (Stefan's pick, 2026-11-30): Earth bursts 0.6 -> 0.3 and the Earth + Earth second
+    /// burst 0.75 -> 0.6. Only values still at the old default move; a value someone set by hand stays.</summary>
+    private static void MigrateBalance()
+    {
+        if (BalanceVersion.Value >= 1) return;
+        if (System.Math.Abs(BurstDamage.Value - 0.6f) < 0.0001f) BurstDamage.Value = 0.3f;
+        if (System.Math.Abs(SecondBurstDamage.Value - 0.75f) < 0.0001f) SecondBurstDamage.Value = 0.6f;
+        BalanceVersion.Value = 1;
     }
 
     public static AirTuning AirTuning() => new()
@@ -176,6 +193,7 @@ internal static class ModConfig
         BurstShield = BurstShield.Value,
         BurstHitCooldown = BurstHitCooldown.Value,
         MaxPendingCracks = MaxPendingCracks.Value,
+        BurstMaxTargets = BurstMaxTargets.Value,
         ArmorPerStack = ArmorPerStack.Value,
         StackSeconds = StackSeconds.Value,
         MaxStacks = MaxStacks.Value,

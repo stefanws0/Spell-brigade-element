@@ -109,6 +109,7 @@ internal static class EarthBursts
         if (enemies == null) return;
         var r2 = _tuning.BurstRadius * _tuning.BurstRadius;
         var hits = 0;
+        var inRange = new List<(float D2, Hitbox Hb, long Key)>();
         var targets = new List<Hitbox>();
         var capped = 0;
         for (var i = 0; i < enemies.Count; i++)
@@ -118,12 +119,22 @@ internal static class EarthBursts
             var p = e.transform.position;
             var dx = p.x - c.X;
             var dz = p.z - c.Z;
-            if (dx * dx + dz * dz > r2) continue;
+            var d2 = dx * dx + dz * dz;
+            if (d2 > r2) continue;
             var hb = e.hitbox;
             var health = hb == null ? null : hb.HealthContainer;
             if (hb == null || health == null || health.CurrentHealth <= 0f) continue;
-            if (!Schedule.TryBurstHit(health.Pointer.ToInt64(), now, _tuning)) { capped++; continue; }
-            targets.Add(hb);
+            inRange.Add((d2, hb, health.Pointer.ToInt64()));
+        }
+
+        // Nearest first, at most BurstMaxTargets (balance 0.5.0: the burst is an area hit, not a whole-pack hit).
+        inRange.Sort((a, b) => a.D2.CompareTo(b.D2));
+        var max = _tuning.BurstMaxTargets <= 0 ? int.MaxValue : _tuning.BurstMaxTargets;
+        foreach (var t in inRange)
+        {
+            if (targets.Count >= max) break;
+            if (!Schedule.TryBurstHit(t.Key, now, _tuning)) { capped++; continue; }
+            targets.Add(t.Hb);
         }
 
         // Hit after collecting: a kill can change the enemy list.
@@ -137,6 +148,8 @@ internal static class EarthBursts
                 var info = new PlayerSpellDamageInfo(c.Payload.Owner, c.Payload.Spell, new IPlayerStats(stats.Pointer));
                 info.Damage = burst.Damage;
                 info.Element = ElementType.None;
+                // The crack already holds the hit after its crit; don't let the game roll crit a second time.
+                info.CriticalChance = 0f;
                 hb.Hit(info);
                 hits++;
             }

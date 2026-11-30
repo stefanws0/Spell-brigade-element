@@ -10,13 +10,13 @@ public sealed class EarthTuning
     public float BurstRadius { get; set; } = 2.0f;
 
     /// <summary>Burst damage as a share of the hit that made the crack.</summary>
-    public float BurstDamageFactor { get; set; } = 0.6f;
+    public float BurstDamageFactor { get; set; } = 0.3f;
 
     /// <summary>Earth + Earth: seconds between the first and the second burst.</summary>
     public float SecondBurstDelay { get; set; } = 0.5f;
 
     /// <summary>Earth + Earth: the second burst's damage as a share of the first.</summary>
-    public float SecondBurstFactor { get; set; } = 0.75f;
+    public float SecondBurstFactor { get; set; } = 0.6f;
 
     /// <summary>The same enemy gets at most one new crack per this many seconds (fast spells would stack dozens).</summary>
     public float PerEnemyCooldown { get; set; } = 0.5f;
@@ -30,6 +30,9 @@ public sealed class EarthTuning
 
     /// <summary>At most this many cracks waiting at once, across all enemies.</summary>
     public int MaxPendingCracks { get; set; } = 40;
+
+    /// <summary>A burst hits at most this many enemies, nearest to the crack first. 0 = no limit.</summary>
+    public int BurstMaxTargets { get; set; } = 4;
 
     /// <summary>Armor added per Stoneskin stack.</summary>
     public float ArmorPerStack { get; set; } = 2f;

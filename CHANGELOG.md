@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Balance pass (Stefan's pick from the balance study, 2026-11-30). Earth was worth about 3x Lightning in a normal pack, because every burst hit the whole pack and rolled crit a second time.
+  - Earth bursts deal 0.3x the hit (was 0.6) and hit at most 4 enemies, nearest first (new config Earth.BurstMaxTargets, 0 = no limit). Earth + Earth's second burst deals 0.6 of the first (was 0.75).
+  - Earth bursts and Air landing hits (thud and slam) no longer roll crit again: the hit that made them already did.
+  - Existing config files move to the new numbers once, only where the old default was still set (Debug.BalanceVersion records it).
+  - At 5 enemies: Earth goes from about 3.2x to 1.2x the hit, Earth + Earth from 5.5x to 1.9x (Lightning 1.0x, Lightning + Lightning 2.45x).
+
 ## 0.4.9
 
 - Balance (Stefan's pick): an enemy takes at most one Air landing hit (thud or Air + Air slam) per 0.5 s, however many landings overlap it (config Air.LandingHitCooldown, 0 = off). Before, many enemies landing in a crowd each thudded the whole crowd, so the damage grew with the crowd squared.

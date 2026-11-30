@@ -217,6 +217,7 @@ internal static class AirLift
             var info = new PlayerSpellDamageInfo(s.Payload.Owner, s.Payload.Spell, new IPlayerStats(stats.Pointer));
             info.Damage = landing.Damage;
             info.Element = ElementType.None;
+            info.CriticalChance = 0f; // the lifting hit already rolled its crit
             hb.Hit(info);
         }
 

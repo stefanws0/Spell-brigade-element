@@ -13,7 +13,7 @@ public class CrackScheduleTests
         Assert.Empty(s.Due(0.5f, T));
         var due = s.Due(1.0f, T);
         Assert.Single(due);
-        Assert.Equal(60f, due[0].Damage, 3);
+        Assert.Equal(30f, due[0].Damage, 3);
         Assert.Equal(0, s.Count);
     }
 
@@ -29,7 +29,7 @@ public class CrackScheduleTests
         var second = s.Due(1.5f, T);
         Assert.Single(second);
         Assert.Equal(1, second[0].Index);
-        Assert.Equal(45f, second[0].Damage, 3);
+        Assert.Equal(18f, second[0].Damage, 3);
         Assert.Equal(0, s.Count);
     }
 
