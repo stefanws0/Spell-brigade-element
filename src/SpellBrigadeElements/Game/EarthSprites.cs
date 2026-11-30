@@ -175,6 +175,20 @@ internal static class EarthSprites
     {
         var frame = vis.GetCurrent();
         if (frame == null) return;
+        // 0.6.25: the slot's outer rim kept the stand-in's colour (blue for Air, orange for Earth) and isn't one of
+        // the element-named sprites. List every image of the first frames once, to find what draws it.
+        if (_diag < 2 && (label == "Earth" ? _diagEarth++ == 0 : _diagAir++ == 0))
+        {
+            _diag++;
+            foreach (var g in vis.GetComponentsInChildren<Graphic>(true))
+            {
+                if (g == null) continue;
+                var img = g.TryCast<Image>();
+                var mat = g.material;
+                ModLog.Info($"{label} frame part '{Path(g.transform)}' ({g.GetIl2CppType().Name}): sprite '{(img == null || img.sprite == null ? "-" : img.sprite.name)}', " +
+                            $"colour {g.color}, material '{(mat == null ? "-" : mat.name)}', active {g.gameObject.activeInHierarchy}.");
+            }
+        }
         var list = new List<(Image, Color, Sprite?)>();
         var swapped = 0;
         foreach (var img in frame.GetComponentsInChildren<Image>(true))
@@ -233,6 +247,7 @@ internal static class EarthSprites
 
     private static int _paintLogs;
     private static int _airLogs;
+    private static int _diag, _diagEarth, _diagAir;
 
     private static string Path(Transform t)
     {

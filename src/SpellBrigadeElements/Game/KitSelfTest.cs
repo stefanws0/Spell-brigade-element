@@ -130,9 +130,11 @@ internal static class KitSelfTest
     private static IEnumerator CardText()
     {
         ShopRules.Written.Clear();
+        ShopRules.TestCards = true;
         var opened = OpenInfusionShop();
         if (opened != null)
         {
+            ShopRules.TestCards = false;
             Mark($"couldn't open an infusion shop ({opened}); card text not checked (inconclusive)");
             yield break;
         }
@@ -140,6 +142,7 @@ internal static class KitSelfTest
         yield return (Func<bool>)(() => ShopRules.Written.Count > 0 || Time.realtimeSinceStartup > until);
         yield return 2f; // let the cards finish their spawn animation for the capture
         Capture("shop-card-text");
+        ShopRules.TestCards = false;
         var texts = new List<string>(ShopRules.Written);
         foreach (var t in texts) Mark($"card: {t}");
         if (texts.Count == 0) Mark("no Earth/Air card in this shop (inconclusive)");
@@ -174,6 +177,20 @@ internal static class KitSelfTest
     {
         var store = NetworkSingleton<StoreManager>.Instance;
         if (store == null) return "no StoreManager";
+        // Rounds 29-35: offering the shop alone logged "Trying to generate infusion inventory without spelltype set"
+        // and showed no cards. The game sets the spell on the infusion generator first, so do that too.
+        var stats = PlayerAccess.Local(Time.unscaledTime)?.stats;
+        if (stats == null) return "no local player stats";
+        var spells = stats.GetEquippedSpells();
+        SpellType? spell = null;
+        for (var i = 0; i < spells.Count && spell == null; i++)
+            if (stats.GetElement(spells[i]) == ElementType.None) spell = spells[i];
+        if (spell == null) return "no spell without an element";
+        var factory = store.storeInventoryGeneratorFactory?.TryCast<StoreInventoryGeneratorFactory>();
+        var generator = factory?.GetOrCreateInfusionStoreInventoryGenerator();
+        if (generator == null) return "no infusion inventory generator";
+        generator.SetSpell(spell.Value);
+        Mark($"infusion shop for {spell.Value}");
         store.OfferStoreToAllPlayers(StoreType.Infusion);
         return null;
     }

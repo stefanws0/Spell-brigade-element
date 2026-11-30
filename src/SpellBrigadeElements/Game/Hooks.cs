@@ -48,7 +48,7 @@ internal static class Hooks
         Patch("popup-dispose", typeof(DamagePopupFactory), nameof(DamagePopupFactory.DisposePoolsForElement),
             new[] { typeof(ElementType) }, prefix: nameof(DisposePoolsPrefix));
         Patch("popup", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreateEnemyDamagePopup),
-            new[] { typeof(ElementType), typeof(bool) }, prefix: nameof(StandInPrefix));
+            new[] { typeof(ElementType), typeof(bool) }, prefix: nameof(PopupPrefix), postfix: nameof(PopupPostfix));
         // The pools are keyed by the stand-in element (Earth + Dark -> Dark), so the "which elements are active" set
         // must be too. Otherwise each pool update saw Dark as unused and Earth + Dark as missing, disposed the Dark
         // pools (destroying popups still on screen) and rebuilt them: NullReferenceExceptions in the popup pool.
@@ -329,6 +329,19 @@ internal static class Hooks
         {
             ModLog.Warn($"Popup pools: {ex.Message}");
         }
+    }
+
+    private static void PopupPrefix(ref ElementType element, out ElementType __state)
+    {
+        __state = element;
+        if (Elements.IsNew(element)) element = Elements.StandIn(element);
+    }
+
+    // Air numbers come from Lightning's (blue) pool: paint them sage, and put a reused popup back for everything else.
+    private static void PopupPostfix(ElementType __state, IDamagePopup __result)
+    {
+        try { PopupColours.Apply(__result, Elements.IsPureWind(__state)); }
+        catch (Exception e) { ModLog.WarnOnce("popup-colour", $"Air damage number colour: {e.GetType().Name}: {e.Message}"); }
     }
 
     private static void StandInPrefixElementType(ref ElementType elementType)

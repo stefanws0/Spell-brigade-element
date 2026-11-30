@@ -21,9 +21,29 @@ internal static class ShopRules
 
     public static bool AirUnlocked() => ModConfig.AirEnabled.Value && ModConfig.AlwaysUnlocked.Value;
 
+    /// <summary>Self-test step 698: the shop it opens offers only Earth, Air and two game cards.</summary>
+    public static bool TestCards;
+
     public static void Adjust(InfusionInventoryGenerator generator, SpellType spell, StoreList items)
     {
         if (items == null) return;
+        AdjustNormal(generator, spell, items);
+        if (!TestCards) return;
+        // Two game cards stay, so the shop still has more choices than slots (a short list might upset the game's
+        // picker); with three slots at least one of Earth and Air always shows.
+        var keptVanilla = 0;
+        for (var i = 0; i < items.Count; i++)
+        {
+            var inf = items[i]?.TryCast<SpellInfusionItem>();
+            if (inf == null || Elements.IsNew(inf.Element)) continue;
+            if (keptVanilla < 2) { keptVanilla++; continue; }
+            items.RemoveAt(i);
+            i--;
+        }
+    }
+
+    private static void AdjustNormal(InfusionInventoryGenerator generator, SpellType spell, StoreList items)
+    {
         var stats = generator.PlayerStats;
         var current = stats == null ? ElementType.None : stats.GetElement(spell);
         // find the card to copy before anything is removed: on an Earth/Air spell every vanilla card goes, and

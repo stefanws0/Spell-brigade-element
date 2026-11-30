@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.25
+
+- Air damage numbers are sage green instead of Lightning blue.
+- Self-test step 698 sets the spell on the game's infusion shop before opening it, so the shop actually shows cards (rounds 29-35 showed none), and limits it to Earth, Air and two game cards.
+- One-time log of a spell slot's parts, to find what draws the slot's outer rim.
+
 ## 0.6.24
 
 - The rim of an Air spell's HUD slot is now sage too (it kept Lightning's blue rim in 0.6.23).
