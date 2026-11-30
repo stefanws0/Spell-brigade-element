@@ -40,8 +40,9 @@ internal static class KitSelfTest
             add.Invoke(null, new object[] { Mod, "Earth/Air shop card text", 698, (Func<IEnumerator>)CardText });
             add.Invoke(null, new object[] { Mod, "Dark combos (Air + Dark, Earth + Dark)", 700, (Func<IEnumerator>)DarkCombos });
             add.Invoke(null, new object[] { Mod, "element names (escape menu)", 710, (Func<IEnumerator>)Names });
+            add.Invoke(null, new object[] { Mod, "Earth/Air spell look audit (every spell)", 720, (Func<IEnumerator>)LookAudit });
             BepInEx.Logging.Logger.Listeners.Add(Watch);
-            ModLog.Info("Self-test: Test Kit found, Elements steps registered (orders 698, 700, 710).");
+            ModLog.Info("Self-test: Test Kit found, Elements steps registered (orders 698, 700, 710, 720).");
         }
         catch (Exception ex)
         {
@@ -175,6 +176,90 @@ internal static class KitSelfTest
         if (store == null) return "no StoreManager";
         store.OfferStoreToAllPlayers(StoreType.Infusion);
         return null;
+    }
+
+    /// <summary>
+    /// Step 720: asks every spell's prefab container (and the Fist and Bomb Launcher sub-containers) for its Earth and
+    /// Air prefab, the same call the game makes, and checks it got a recoloured copy whose colours are all in the
+    /// palette. Stefan asked on 30 Nov whether Earth and Air recolour every attack like the game's elements do.
+    /// It also captures the spells that currently carry Earth or Air.
+    /// </summary>
+    private static IEnumerator LookAudit()
+    {
+        var containers = new List<(string name, SpellPrefabContainer c)>();
+        foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppType.Of<SpellConfiguration>()))
+        {
+            var cfg = o.TryCast<SpellConfiguration>();
+            if (cfg?.PrefabContainer != null) containers.Add((cfg.SpellType.ToString(), cfg.PrefabContainer));
+        }
+        foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppType.Of<FistController>()))
+        {
+            var f = o.TryCast<FistController>();
+            if (f?.configuration?.VisualsPrefabContainer != null) containers.Add(("Fist visuals", f.configuration.VisualsPrefabContainer));
+        }
+        foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppType.Of<BombLauncherBomb>()))
+        {
+            var b = o.TryCast<BombLauncherBomb>();
+            if (b?.configuration?.PrefabContainer != null) containers.Add(("BombLauncher bomb", b.configuration.PrefabContainer));
+        }
+        Mark($"{containers.Count} prefab container(s)");
+        var seen = new HashSet<string>();
+        var ok = 0;
+        var bad = 0;
+        foreach (var (name, c) in containers)
+        {
+            foreach (var element in new[] { Elements.Earth, Elements.Wind })
+            {
+                var label = Elements.DisplayName(element);
+                GameObject? prefab = null;
+                string? error = null;
+                try { prefab = c.GetPrefab(element); } catch (Exception ex) { error = $"{ex.GetType().Name}: {ex.Message}"; }
+                var plain = c.DefaultPrefab;
+                var key = $"{name}/{label}/{(plain == null ? "" : plain.name)}";
+                if (!seen.Add(key)) continue;
+                var palette = ElementLook.PaletteFor(element);
+                if (error != null || prefab == null || palette == null)
+                {
+                    bad++;
+                    Check(false, $"{name} {label}: no prefab ({error ?? (palette == null ? "no palette" : "null")})");
+                    continue;
+                }
+                if (!prefab.name.EndsWith("_" + palette.Name))
+                {
+                    bad++;
+                    Check(false, $"{name} {label}: '{prefab.name}' is the plain prefab, not recoloured (networked or copy failed)");
+                    continue;
+                }
+                var left = ElementLook.Leftovers(prefab, palette);
+                if (left.Count == 0) { ok++; Mark($"{name} {label}: '{prefab.name}' fully recoloured"); continue; }
+                bad++;
+                Check(false, $"{name} {label}: '{prefab.name}' has {left.Count} uncoloured part(s): {string.Join("; ", left.GetRange(0, Math.Min(4, left.Count)))}");
+            }
+            if ((ok + bad) % 10 == 0) yield return null;
+        }
+        Mark($"look audit: {ok} recoloured, {bad} with problems");
+        Check(ok > 0, $"at least one spell gets an Earth/Air look ({ok})");
+
+        // The spells that carry Earth or Air right now (forced by the Test Kit's Elements.SpellN config, or infused).
+        var stats = PlayerAccess.Local(Time.unscaledTime)?.stats;
+        if (stats != null)
+        {
+            var spells = stats.GetEquippedSpells();
+            var names = new List<string>();
+            for (var i = 0; i < spells.Count; i++)
+            {
+                var e = stats.GetElement(spells[i]);
+                if (Elements.LooksEarth(e) || Elements.LooksWind(e)) names.Add($"{spells[i]} = {Elements.DisplayName(e)}");
+            }
+            Mark(names.Count == 0 ? "no equipped spell has Earth or Air right now" : "Earth/Air spells: " + string.Join(", ", names));
+            if (names.Count > 0)
+            {
+                yield return 2f;
+                Capture("earth-air-spells");
+                yield return 3f;
+                Capture("earth-air-spells-b");
+            }
+        }
     }
 
     private static IEnumerator DarkCombos()

@@ -27,12 +27,14 @@ internal static class ElementLook
     }
 
     private static readonly Palette EarthPalette = new() { Name = "Earth", Map = ElementPalette.Earth, IsMapped = ElementPalette.IsEarth };
+    private static readonly Palette AirPalette = new() { Name = "Air", Map = ElementPalette.Air, IsMapped = ElementPalette.IsAir };
 
     public static Palette? PaletteFor(ElementType e)
     {
         if (!ModConfig.SpellLook.Value) return null;
         if (Elements.LooksEarth(e)) return EarthPalette; // Earth + Air too; pairs keep their game element's spell
-        return null; // Air: add a palette here
+        if (Elements.LooksWind(e)) return AirPalette;
+        return null;
     }
 
     private static readonly Dictionary<string, Palette> BySuffix = new();
@@ -188,6 +190,53 @@ internal static class ElementLook
 
     private static readonly Dictionary<string, int[]> GradIdsByAsset = new();
 
+    /// <summary>True when the mod knows this VFX graph's gradient names (or it has one of the colour vectors).</summary>
+    public static bool KnowsVfx(VisualEffect v)
+    {
+        var asset = v.visualEffectAsset;
+        if (asset != null && VfxGradients.ContainsKey(asset.name)) return true;
+        _colIds ??= Array.ConvertAll(VfxColors, Ids.Of);
+        foreach (var id in _colIds)
+            if (v.HasVector4(id)) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Self-test audit of a recoloured copy: material colours, particle start colours and lights that are still not
+    /// in the palette, and VFX graphs the mod doesn't know how to recolour. Empty when everything is mapped.
+    /// </summary>
+    public static List<string> Leftovers(GameObject copy, Palette p)
+    {
+        var found = new List<string>();
+        _matIds ??= Array.ConvertAll(MatColors, Ids.Of);
+        foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r.TryCast<VFXRenderer>() != null) continue;
+            foreach (var m in r.sharedMaterials)
+            {
+                if (m == null) continue;
+                var any = false;
+                foreach (var id in _matIds)
+                {
+                    if (!m.HasProperty(id)) continue;
+                    any = true;
+                    var c = m.GetColor(id);
+                    if (!p.IsMapped(c.r, c.g, c.b)) { found.Add($"material {m.name} on {r.name}: colour ({c.r:0.##}, {c.g:0.##}, {c.b:0.##}) not mapped"); break; }
+                }
+                if (!any) found.Add($"material {m.name} on {r.name} (shader {m.shader?.name}) has no colour property: texture colour stays");
+            }
+        }
+        foreach (var ps in copy.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var c = ps.main.startColor.color;
+            if (ps.main.startColor.mode == ParticleSystemGradientMode.Color && !p.IsMapped(c.r, c.g, c.b))
+                found.Add($"particles {ps.name}: start colour not mapped");
+        }
+        foreach (var v in copy.GetComponentsInChildren<VisualEffect>(true))
+            if (!KnowsVfx(v)) found.Add($"VFX graph {(v.visualEffectAsset == null ? "?" : v.visualEffectAsset.name)} on {v.name}: colours unknown, not recoloured");
+        return found;
+    }
+
     /// <summary>Ids of the gradient properties this effect's graph really has (none for an unknown graph).</summary>
     public static int[] GradientIds(VisualEffect v)
     {
@@ -329,7 +378,7 @@ internal static class ElementLook
 
     public static int ApplierFixes;
 
-    // Earth colours all sit on one hue with capped saturation; a key that doesn't was never mapped.
+    // Earth and Air colours each sit on one hue with capped saturation; a key that doesn't was never mapped.
     private static bool LooksUnmapped(Gradient g, Palette p)
     {
         foreach (var k in g.colorKeys)

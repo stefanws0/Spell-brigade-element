@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.20
+
+- Air spells get their own look: a pale sage-green recoloured copy of the plain spell, the same way Earth gets its brown one. Until now Air spells used the plain, uninfused look.
+- New self-test step 720 audits every spell's Earth and Air prefab (plus the Fist and Bomb Launcher sub-prefabs): recoloured copy or not, and any material, particle system or VFX graph left in its old colours. It also captures the spells that carry Earth or Air.
+
 ## 0.6.19
 
 - Self-test step 698 no longer closes the shop itself: StoreManager.ExitStoreRpc doesn't exist in this game build, and the MissingMethodException failed the step before it checked anything (round 28). The Test Kit closes the leftover shop. Opening the shop is guarded too, so a missing method marks the step inconclusive instead of failing it.
