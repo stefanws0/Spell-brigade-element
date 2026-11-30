@@ -84,6 +84,8 @@ internal static class Hooks
         // Earth + Dark (Dark Quake) hits on enemies failed. A pair uses its game element's factor (Dark).
         Patch("corruption-factor", typeof(HealthContainer), nameof(HealthContainer.GetCorruptionFactorForElement),
             new[] { typeof(ElementType), typeof(DamageInfo) }, prefix: nameof(StandInPrefixElementType));
+        Patch("corruption-behaviour", typeof(HealthContainer), nameof(HealthContainer.GetCorruptionElementBehaviourForElement),
+            new[] { typeof(ElementType) }, prefix: nameof(StandInPrefixElementType));
         Patch("popup-config", typeof(DamagePopupConfiguration), nameof(DamagePopupConfiguration.Get),
             new[] { typeof(ElementType) }, prefix: nameof(StandInPrefix));
         Patch("infusion-sound", typeof(StoreCardSoundPlayer), nameof(StoreCardSoundPlayer.PlayInfusionChosenSound),

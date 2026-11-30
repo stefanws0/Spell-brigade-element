@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.6.5
 
-- Fix: hits from Air + Dark (Drop Zone) and Earth + Dark (Dark Quake) threw "NotImplementedException: No corruptionFactor available for 114" in the game's damage code (dozens of errors in the log, so those hits most likely did no damage). HealthContainer.GetCorruptionFactorForElement now gets the pair's game element (Dark), like the other element lookups.
+- Fix: hits from Air + Dark (Drop Zone) and Earth + Dark (Dark Quake) threw "NotImplementedException: No corruptionFactor available for 114" in the game's damage code (dozens of errors in the log, so those hits most likely did no damage). HealthContainer.GetCorruptionFactorForElement now gets the pair's game element (Dark), like the other element lookups. GetCorruptionElementBehaviourForElement gets the same treatment.
 
 ## 0.6.4
 
