@@ -124,10 +124,12 @@ internal static class EarthSprites
     // sprite is swapped for the game's own neutral twin (same name without "_fire", pale yellow-white) and that is
     // tinted brown. If no twin exists, the Fire sprite is kept and tinted.
     private static readonly Color Tint = new(0.72f, 0.50f, 0.32f, 1f);
-    private static readonly Dictionary<IntPtr, List<(Image img, Color orig, Sprite? origSprite)>> Tinted = new();
+    // Air (0.6.23): its frame borrows Lightning's (blue) and stayed blue in the HUD. Same trick with a sage tint.
+    public static readonly Color AirTint = new(0.62f, 0.75f, 0.54f, 1f);
+    private static readonly Dictionary<IntPtr, (Color tint, List<(Image img, Color orig, Sprite? origSprite)> list)> Tinted = new();
     private static Dictionary<string, Sprite>? _neutral;
 
-    private static Sprite? Neutral(string fireName)
+    private static Sprite? Neutral(string fireName, string keyword = "fire")
     {
         if (_neutral == null)
         {
@@ -141,15 +143,16 @@ internal static class EarthSprites
                 if (sp != null) _neutral[n] = sp;
             }
         }
-        var i = fireName.IndexOf("_fire", StringComparison.OrdinalIgnoreCase);
+        var i = fireName.IndexOf("_" + keyword, StringComparison.OrdinalIgnoreCase);
         if (i < 0) return null;
-        var plain = fireName.Remove(i, 5);
+        var plain = fireName.Remove(i, keyword.Length + 1);
         return _neutral.TryGetValue(plain, out var s) && s != null ? s : null;
     }
 
     public static void Restore(SpellFrameVisualizer vis)
     {
-        if (!Tinted.TryGetValue(vis.Pointer, out var list)) return;
+        if (!Tinted.TryGetValue(vis.Pointer, out var entry)) return;
+        var list = entry.list;
         foreach (var (img, orig, origSprite) in list)
         {
             if (img == null) continue;
@@ -159,7 +162,10 @@ internal static class EarthSprites
         Tinted.Remove(vis.Pointer);
     }
 
-    public static void Paint(SpellFrameVisualizer vis)
+    public static void Paint(SpellFrameVisualizer vis) => Paint(vis, Tint, new[] { "fire" }, "Earth");
+
+    /// <summary>Tints the frame's element art (sprites whose name has one of the keywords) with the given colour.</summary>
+    public static void Paint(SpellFrameVisualizer vis, Color tint, string[] keywords, string label)
     {
         var frame = vis.GetCurrent();
         if (frame == null) return;
@@ -175,10 +181,13 @@ internal static class EarthSprites
                 ModLog.Info($"Frame image '{img.gameObject.name}': sprite '{spriteName}', type {img.type}, material '{(mat == null ? "-" : mat.name)}' / shader '{(mat == null || mat.shader == null ? "-" : mat.shader.name)}', colour {img.color}.");
             }
             // Only the Fire-coloured art is tinted; shared parts (dark slot, cooldown orb, level badge, background glow) stay.
-            if (spriteName.IndexOf("fire", StringComparison.OrdinalIgnoreCase) < 0) continue;
-            if (spriteName.StartsWith("ui_spell_slot_fire", StringComparison.OrdinalIgnoreCase)) continue; // dark disc
+            string? keyword = null;
+            foreach (var k in keywords)
+                if (spriteName.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0) { keyword = k; break; }
+            if (keyword == null) continue;
+            if (spriteName.StartsWith("ui_spell_slot_" + keyword, StringComparison.OrdinalIgnoreCase)) continue; // dark disc
             var c = img.color;
-            var neutral = Neutral(spriteName);
+            var neutral = Neutral(spriteName, keyword);
             Sprite? before = null;
             if (neutral != null)
             {
@@ -187,11 +196,13 @@ internal static class EarthSprites
                 swapped++;
             }
             list.Add((img, c, before));
-            img.color = new Color(c.r * Tint.r, c.g * Tint.g, c.b * Tint.b, c.a);
+            img.color = new Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a);
         }
-        if (list.Count > 0) Tinted[vis.Pointer] = list;
+        if (list.Count > 0) Tinted[vis.Pointer] = (tint, list);
+        if (label != "Earth" && _airLogs++ < 2)
+            ModLog.Info($"Painted {label} frame: {list.Count} image(s) tinted, {swapped} on the neutral art.");
         if (_paintLogs < 4 && ModConfig.VerboseLog.Value)
-            ModLog.Info($"Painted Earth frame '{Path(vis.transform)}': {list.Count} image(s) tinted, {swapped} on the neutral art. Colour space {QualitySettings.activeColorSpace}.");
+            ModLog.Info($"Painted {label} frame '{Path(vis.transform)}': {list.Count} image(s) tinted, {swapped} on the neutral art. Colour space {QualitySettings.activeColorSpace}.");
         _paintLogs++;
     }
 
@@ -199,18 +210,19 @@ internal static class EarthSprites
     public static void Tick()
     {
         if (Tinted.Count == 0) return;
-        foreach (var list in Tinted.Values)
+        foreach (var (tint, list) in Tinted.Values)
             foreach (var (img, orig, _) in list)
             {
                 if (img == null) continue;
                 var c = img.color;
-                var want = new Color(orig.r * Tint.r, orig.g * Tint.g, orig.b * Tint.b, c.a);
+                var want = new Color(orig.r * tint.r, orig.g * tint.g, orig.b * tint.b, c.a);
                 if (Math.Abs(c.r - want.r) > 0.01f || Math.Abs(c.g - want.g) > 0.01f || Math.Abs(c.b - want.b) > 0.01f)
                     img.color = want;
             }
     }
 
     private static int _paintLogs;
+    private static int _airLogs;
 
     private static string Path(Transform t)
     {

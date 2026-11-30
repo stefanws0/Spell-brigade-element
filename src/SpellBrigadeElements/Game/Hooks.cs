@@ -410,8 +410,19 @@ internal static class Hooks
 
     private static void FramePostfix(SpellFrameVisualizer __instance, ElementType __state)
     {
-        if (!Elements.LooksEarth(__state)) return;
-        try { EarthSprites.Paint(__instance); } catch (Exception e) { ModLog.Warn($"[frame] {e.Message}"); }
+        try
+        {
+            if (Elements.LooksEarth(__state)) EarthSprites.Paint(__instance);
+            else if (Elements.LooksWind(__state)) EarthSprites.Paint(__instance, EarthSprites.AirTint, FrameKeywords(Elements.StandIn(__state)), "Air");
+        }
+        catch (Exception e) { ModLog.Warn($"[frame] {e.Message}"); }
+    }
+
+    /// <summary>Words in the sprite names of a game element's spell frame art.</summary>
+    private static string[] FrameKeywords(ElementType standIn)
+    {
+        var name = standIn.ToString().Replace("Double", "").ToLowerInvariant();
+        return name == "lightning" ? new[] { "lightning", "electric", "thunder" } : new[] { name };
     }
 
     private static void HexPostfix(ElementType __state, ref string __result)

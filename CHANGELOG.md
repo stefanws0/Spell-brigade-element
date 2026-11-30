@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.23
+
+- An Air spell's slot frame in the HUD is now sage green instead of Lightning's blue (it borrowed Lightning's frame). Earth's frame was already brown.
+
 ## 0.6.22
 
 - Self-test step 720 now sets Earth and Air on the equipped spells itself (alternating) for its look captures, then restores their elements. Armed self-tests don't force elements, and step 700 leaves the spells as Dark pairs.
