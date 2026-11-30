@@ -96,7 +96,19 @@ internal static class SelfTest
             ModLog.Warn($"Self-test: no Earth copy of '{prefab.name}' was made.");
             return false;
         }
-        var live = Object.Instantiate(copy, new Vector3(0f, -520f, 0f), Quaternion.identity);
+        // Spawned outside the game's spell system, the spell's own scripts throw (a NullReferenceException in the
+        // 0.4.6 log), so they're removed from the test copy before it wakes up; only the visuals are checked.
+        var holder = new GameObject("SelfTestHolder");
+        holder.SetActive(false);
+        var live = Object.Instantiate(copy, holder.transform);
+        foreach (var mb in live.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (mb == null || mb.TryCast<LookApplier>() != null) continue;
+            try { Object.DestroyImmediate(mb); } catch { /* keep going */ }
+        }
+        live.transform.SetParent(null, false);
+        live.transform.position = new Vector3(0f, -520f, 0f);
+        Object.Destroy(holder);
         try
         {
             var brown = 0;
@@ -114,7 +126,7 @@ internal static class SelfTest
             foreach (var v in live.GetComponentsInChildren<UnityEngine.VFX.VisualEffect>(true))
             {
                 var id = Ids.Of("ColorOverLifeTime");
-                if (!v.HasGradient(id)) continue;
+                if (Array.IndexOf(ElementLook.GradientIds(v), id) < 0 || !v.HasGradient(id)) continue;
                 vfx++;
                 var k = v.GetGradient(id).colorKeys;
                 var all = true;

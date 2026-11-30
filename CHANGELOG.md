@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.7
+
+- Fix: the Earth spell look made Unity log "Value of name 'Gradient' was not found" (and CoreGradient, InnerGradient, ...) for every spell copy. It asked each VFX graph for every gradient name used anywhere in the game; now it only asks a graph for the gradients that graph has (table read from the game's assets).
+- Fix: the startup self-test logged a NullReferenceException. Its test copy of the clap spell ran the spell's own scripts outside the game's spell system; the test copy now has those scripts removed, as it only checks colours.
+
 ## 0.4.6
 
 - Fix: Earth snowballed. A burst could lead to new cracks: its own hit (or anything the game set off from it) could come back as an Earth hit, and an enemy could stack a fresh crack every 0.5 s while its first one was still waiting. One Earth hit then kept setting off bursts across the screen. Now:

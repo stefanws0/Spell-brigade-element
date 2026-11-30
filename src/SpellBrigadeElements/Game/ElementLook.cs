@@ -167,13 +167,33 @@ internal static class ElementLook
         return n;
     }
 
-    // Colour-like exposed properties across every VFX graph in the game (read from the game's assets).
-    private static readonly string[] VfxGradients =
+    // Gradient properties per VFX graph, read from the game's assets. Asking a graph for a gradient it doesn't have
+    // makes Unity log "Value of name '...' was not found" (0.4.2-0.4.6), so only a graph's own names are asked for.
+    private static readonly Dictionary<string, string[]> VfxGradients = new()
     {
-        "Gradient", "ColorOverLifeTime", "ExplosionColorOverLifeTime", "FloorColorOverLifeTIme", "FloorColorOverLifeTime",
-        "CoreGradient", "InnerGradient", "OuterGradient", "RockEmmisionOverLifeTime", "Smoke ColorOverLifeTime",
-        "TeleGraphColor",
+        ["ClapGraph"] = new[] { "ColorOverLifeTime", "RockEmmisionOverLifeTime", "Smoke ColorOverLifeTime", "TeleGraphColor" },
+        ["Splinter"] = new[] { "Gradient" },
+        ["Acid_Effect"] = new[] { "Gradient" },
+        ["BellExplosion"] = new[] { "ExplosionColorOverLifeTime", "FloorColorOverLifeTIme", "Gradient" },
+        ["ExplodingTickElite_ExplosionVFX"] = new[] { "CoreGradient" },
+        ["Windup"] = new[] { "InnerGradient", "OuterGradient" },
+        ["PlayerDeath"] = new[] { "FloorColorOverLifeTime" },
+        ["InvulnerabilityEffect"] = new[] { "Gradient" },
+        ["Ping"] = new[] { "ColorOverLifeTime" },
     };
+
+    private static readonly Dictionary<string, int[]> GradIdsByAsset = new();
+
+    /// <summary>Ids of the gradient properties this effect's graph really has (none for an unknown graph).</summary>
+    public static int[] GradientIds(VisualEffect v)
+    {
+        var asset = v.visualEffectAsset;
+        var name = asset == null ? "" : asset.name;
+        if (GradIdsByAsset.TryGetValue(name, out var ids)) return ids;
+        ids = VfxGradients.TryGetValue(name, out var names) ? Array.ConvertAll(names, Ids.Of) : Array.Empty<int>();
+        GradIdsByAsset[name] = ids;
+        return ids;
+    }
 
     private static readonly string[] VfxColors =
     {
@@ -182,14 +202,13 @@ internal static class ElementLook
         "Emmision",
     };
 
-    private static int[]? _gradIds, _colIds;
+    private static int[]? _colIds;
 
     public static int RestyleVfx(VisualEffect v, Palette p)
     {
-        _gradIds ??= Array.ConvertAll(VfxGradients, Ids.Of);
         _colIds ??= Array.ConvertAll(VfxColors, Ids.Of);
         var n = 0;
-        foreach (var id in _gradIds)
+        foreach (var id in GradientIds(v))
         {
             if (!v.HasGradient(id)) continue;
             var g = v.GetGradient(id);
@@ -294,8 +313,7 @@ internal static class ElementLook
     // further, so only gradients that still hold an unmapped colour are mapped.
     private static void RestyleVfxFromAsset(VisualEffect v, Palette p)
     {
-        _gradIds ??= Array.ConvertAll(VfxGradients, Ids.Of);
-        foreach (var id in _gradIds)
+        foreach (var id in GradientIds(v))
         {
             if (!v.HasGradient(id)) continue;
             var g = v.GetGradient(id);
