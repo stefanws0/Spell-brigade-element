@@ -149,6 +149,12 @@ internal static class EarthSprites
         return _neutral.TryGetValue(plain, out var s) && s != null ? s : null;
     }
 
+    private static Sprite? Plain(string name)
+    {
+        Neutral("_fire");
+        return _neutral != null && _neutral.TryGetValue(name, out var s) && s != null ? s : null;
+    }
+
     public static void Restore(SpellFrameVisualizer vis)
     {
         if (!Tinted.TryGetValue(vis.Pointer, out var entry)) return;
@@ -185,9 +191,13 @@ internal static class EarthSprites
             foreach (var k in keywords)
                 if (spriteName.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0) { keyword = k; break; }
             if (keyword == null) continue;
-            if (spriteName.StartsWith("ui_spell_slot_" + keyword, StringComparison.OrdinalIgnoreCase)) continue; // dark disc
+            var disc = spriteName.StartsWith("ui_spell_slot_" + keyword, StringComparison.OrdinalIgnoreCase);
+            // The slot disc (dark middle, coloured rim). Earth keeps Fire's orange rim; Air's rim stayed Lightning blue
+            // in round 33, so Air swaps it for the game's plain disc (ui_spell_slot_default) and tints that.
+            if (disc && label == "Earth") continue;
             var c = img.color;
-            var neutral = Neutral(spriteName, keyword);
+            var neutral = disc ? Plain("ui_spell_slot_default") : Neutral(spriteName, keyword);
+            if (disc && neutral == null) continue;
             Sprite? before = null;
             if (neutral != null)
             {

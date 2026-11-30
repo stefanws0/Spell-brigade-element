@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.24
+
+- The rim of an Air spell's HUD slot is now sage too (it kept Lightning's blue rim in 0.6.23).
+
 ## 0.6.23
 
 - An Air spell's slot frame in the HUD is now sage green instead of Lightning's blue (it borrowed Lightning's frame). Earth's frame was already brown.
