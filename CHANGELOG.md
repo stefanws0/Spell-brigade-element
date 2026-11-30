@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.7
+
+- Self-test step 700 was flaky. Orb (always the Air + Dark spell) hit only 0 to 2 times in 20 s. The step now gives the combos to the faster-hitting spells, leaves Orb last, and waits up to 30 s. The log watcher also ignores the self-test's own check lines, so the "first error" field no longer quotes a PASS line.
+
 ## 0.6.6
 
 - Test Kit self-test steps (only in an armed self-test session; nothing changes in normal play). At order 700, two free spells get Air + Dark and Earth + Dark through the game's own infusion. The step checks that both are set, that their hits go through, and that the log shows no NotImplementedException and no Elements errors. At order 710, the escape menu is opened, its spell panel is asked for all 15 Earth/Air element names, and the step checks that none is untranslated. Screenshots are taken.

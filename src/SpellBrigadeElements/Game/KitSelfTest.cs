@@ -71,6 +71,10 @@ internal static class KitSelfTest
         Mark($"{spells.Count} spell(s), {free.Count} without an element");
         if (free.Count < 2) throw new InvalidOperationException("needs two spells without an element");
 
+        // Orb hits rarely (0-2 hits in 20 s in the Test Kit horde), so it made Air + Dark flaky: give the
+        // two combos to the spells that hit most often and leave Orb last.
+        free.Sort((a, b) => SlowHitter(a).CompareTo(SlowHitter(b)));
+
         Watch.Reset();
         Hits.Clear();
         var air = free[0];
@@ -86,7 +90,7 @@ internal static class KitSelfTest
         Check((int)airNow == NewElements.WindDark, $"{air} is Air + Dark (got {Elements.DisplayName(airNow)})");
         Check((int)earthNow == NewElements.EarthDark, $"{earth} is Earth + Dark (got {Elements.DisplayName(earthNow)})");
 
-        var until = Time.realtimeSinceStartup + 20f;
+        var until = Time.realtimeSinceStartup + 30f;
         yield return (Func<bool>)(() => Time.realtimeSinceStartup > until ||
                                        (Count(NewElements.WindDark) >= 5 && Count(NewElements.EarthDark) >= 5));
         Capture("dark-combos");
@@ -174,6 +178,8 @@ internal static class KitSelfTest
         }
     }
 
+    private static int SlowHitter(SpellType spell) => spell.ToString().Contains("Orb") ? 1 : 0;
+
     private static int Count(int id) => Hits.TryGetValue(id, out var n) ? n : 0;
 
     private static string TextOf(UnityEngine.Localization.Components.LocalizeStringEvent? ev)
@@ -206,6 +212,7 @@ internal static class KitSelfTest
                 var text = e.Data?.ToString() ?? "";
                 var source = e.Source?.SourceName ?? "";
                 var hit = false;
+                if (text.StartsWith("SELFTEST")) return; // our own check lines
                 if (text.Contains("NotImplementedException") || text.Contains("No corruptionFactor"))
                 {
                     NotImplemented++;
