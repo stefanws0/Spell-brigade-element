@@ -21,6 +21,9 @@ public sealed class EarthTuning
     /// <summary>The same enemy gets at most one new crack per this many seconds (fast spells would stack dozens).</summary>
     public float PerEnemyCooldown { get; set; } = 0.5f;
 
+    /// <summary>After a burst hits an enemy, that enemy can't get a new crack for this many seconds (no chain reactions).</summary>
+    public float BurstShield { get; set; } = 1.5f;
+
     /// <summary>At most this many cracks waiting at once, across all enemies.</summary>
     public int MaxPendingCracks { get; set; } = 40;
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.6
+
+- Fix: Earth snowballed. A burst could lead to new cracks: its own hit (or anything the game set off from it) could come back as an Earth hit, and an enemy could stack a fresh crack every 0.5 s while its first one was still waiting. One Earth hit then kept setting off bursts across the screen. Now:
+  - nothing that happens during a burst can make a crack;
+  - an enemy a burst hits gets no new crack for 1.5 s (config Earth.BurstShield);
+  - an enemy with a crack still waiting gets no second one.
+
 ## 0.4.5
 
 - Fix: on a spell that already has Earth or Air, the infusion shop came up empty. The card to copy was looked up after the vanilla cards had been removed, so Earth + Earth / Air + Air was never offered either. Picking from that shop then threw in the game's shop analytics (ArgumentOutOfRangeException in CreateSpellInfusionStoreEvent) and the pick failed.

@@ -26,12 +26,21 @@ internal static class EarthBursts
     private static int _loggedCracks;
     private static int _loggedBursts;
     private static int _errors;
+    private static bool _bursting;
+    private static int _blockedInBurst;
 
     /// <summary>Called from the damage hook. Must never throw.</summary>
     public static void OnEarthHit(float damage, DamageInfo info, HealthContainer target, bool isDouble)
     {
         try
         {
+            // A burst's own hit (and anything the game sets off from it) must never make a new crack: that was the
+            // snowball where one Earth hit ended up setting off everything on screen.
+            if (_bursting)
+            {
+                if (_blockedInBurst++ < 3) ModLog.Info("Earth: an Earth hit came in during a burst; no new crack (no chain reactions).");
+                return;
+            }
             var player = info.TryCast<PlayerSpellDamageInfo>();
             if (player == null || target == null) return;
             var local = PlayerAccess.Local(Time.unscaledTime);
@@ -116,13 +125,23 @@ internal static class EarthBursts
         }
 
         // Hit after collecting: a kill can change the enemy list.
-        foreach (var hb in targets)
+        _bursting = true;
+        try
         {
-            var info = new PlayerSpellDamageInfo(c.Payload.Owner, c.Payload.Spell, new IPlayerStats(stats.Pointer));
-            info.Damage = burst.Damage;
-            info.Element = ElementType.None;
-            hb.Hit(info);
-            hits++;
+            foreach (var hb in targets)
+            {
+                var health = hb.HealthContainer;
+                if (health != null) Schedule.Shield(health.Pointer.ToInt64(), now, _tuning);
+                var info = new PlayerSpellDamageInfo(c.Payload.Owner, c.Payload.Spell, new IPlayerStats(stats.Pointer));
+                info.Damage = burst.Damage;
+                info.Element = ElementType.None;
+                hb.Hit(info);
+                hits++;
+            }
+        }
+        finally
+        {
+            _bursting = false;
         }
 
         if (hits > 0) Stoneskin.AddStack(now, _tuning, c.Double);
