@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.10
+
+- Self-test step 710: the spell panel it finds is an inactive root object. It is now switched on for the test and back off afterwards, so SetElement no longer runs on an inactive object. The escape menu is closed through its normal Close path (ForceClose only as a fallback). Both changes aim at the "Store_Panel is inactive" coroutine error after this step.
+
 ## 0.6.9
 
 - Self-test step 700 now tests Earth + Dark first, on its own (up to 25 s), and Air + Dark after it. Once Air + Dark juggled the horde, the short-range Earth + Dark spells often had nothing in reach and got 0 hits.

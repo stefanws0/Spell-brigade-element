@@ -154,6 +154,15 @@ internal static class KitSelfTest
         panel ??= fallback;
         if (panel != null) Mark($"panel: {PathOf(panel.transform)} (active: {panel.gameObject.activeInHierarchy})");
 
+        // Round 7 showed the only panel is an inactive root object. SetElement starts a coroutine on it, which the
+        // game refuses on an inactive object ("Store_Panel is inactive"), so switch it on for the test and back off after.
+        var switchedOn = false;
+        if (panel != null && !panel.gameObject.activeSelf && panel.transform.parent == null)
+        {
+            panel.gameObject.SetActive(true);
+            switchedOn = true;
+        }
+
         if (!Check(panel != null, "escape menu spell panel found"))
         {
             Close(pause, opened);
@@ -188,6 +197,15 @@ internal static class KitSelfTest
             // best effort
         }
 
+        try
+        {
+            if (switchedOn) panel.gameObject.SetActive(false);
+        }
+        catch
+        {
+            // best effort
+        }
+
         Close(pause, opened);
     }
 
@@ -195,7 +213,13 @@ internal static class KitSelfTest
     {
         try
         {
-            if (opened && pause != null) pause.ForceClose();
+            // The normal resume path (Close) first; ForceClose only if the menu is still open. ForceClose is the
+            // suspected source of the "Store_Panel is inactive" coroutine error after this step.
+            if (opened && pause != null)
+            {
+                pause.Close();
+                if (pause.IsOpen) pause.ForceClose();
+            }
         }
         catch
         {
