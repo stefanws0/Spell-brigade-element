@@ -178,7 +178,8 @@ internal static class ElementLook
     private static readonly Dictionary<string, string[]> VfxGradients = new()
     {
         ["ClapGraph"] = new[] { "ColorOverLifeTime", "RockEmmisionOverLifeTime", "Smoke ColorOverLifeTime", "TeleGraphColor" },
-        ["Splinter"] = new[] { "Gradient" },
+        // Splinter's "Gradient" logged "Value type for 'Gradient' is incorrect" on every Earth/Air Splinter build and
+        // spawn (rounds 31-38, up to 24 per round), so it isn't a real gradient there either.
         ["Acid_Effect"] = new[] { "Gradient" },
         // "Gradient" isn't a gradient on this graph: setting it logged "Value type for 'Gradient' is incorrect" (0.6.20)
         ["BellExplosion"] = new[] { "ExplosionColorOverLifeTime", "FloorColorOverLifeTIme" },

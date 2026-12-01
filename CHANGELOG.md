@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.27
+
+- Fixed the "Value type for 'Gradient' is incorrect" errors from Earth/Air Splinter (the mod set a gradient its effect doesn't have).
+
 ## 0.6.26
 
 - Self-test: 698 waits for the shop panel before its capture; 720 infuses Earth/Air the game's way so the HUD frames show them; 700 logs which element each spell's damage carries (for the intermittent Air + Dark 0-hit check).
