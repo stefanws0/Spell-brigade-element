@@ -40,13 +40,19 @@ internal static class Hooks
         Patch("effects", typeof(ElementEffectExecutor), nameof(ElementEffectExecutor.Execute),
             new[] { typeof(float), typeof(DamageInfo), typeof(HealthContainer) }, prefix: nameof(ExecutePrefix), finalizer: nameof(ExecuteFinalizer));
         Patch("air-bonus", typeof(Hitbox), nameof(Hitbox.Hit),
-            new[] { typeof(DamageInfo) }, prefix: nameof(HitPrefix), postfix: nameof(HitPostfix));
+            new[] { typeof(DamageInfo) }, prefix: nameof(HitPrefix), postfix: nameof(HitPostfix), finalizer: nameof(HitFinalizer));
         Patch("combine", typeof(PlayerStats), nameof(PlayerStats.GetInfusedElement),
             new[] { typeof(ElementType), typeof(ElementType) }, prefix: nameof(GetInfusedElementPrefix));
         Patch("popup-pools", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreatePoolsForElement),
             new[] { typeof(ElementType) }, prefix: nameof(CreatePoolsPrefix));
         Patch("popup-dispose", typeof(DamagePopupFactory), nameof(DamagePopupFactory.DisposePoolsForElement),
             new[] { typeof(ElementType) }, prefix: nameof(DisposePoolsPrefix));
+        // Rounds 41/46: a Turret with Air (or Air + Dark) is followed by a stream of bare NullReferenceExceptions.
+        // These finalizers only log the first few with their il2cpp stack (and the method), then let them through.
+        Patch("turret-update", typeof(Turret), nameof(Turret.Update), Type.EmptyTypes, finalizer: nameof(TurretFinalizer));
+        Patch("turret-shot", typeof(Turret), nameof(Turret.HandleShot), new[] { typeof(Vector3) }, finalizer: nameof(TurretFinalizer));
+        Patch("turret-shoot", typeof(Turret), nameof(Turret.Shoot), new[] { typeof(Vector3) }, finalizer: nameof(TurretFinalizer));
+        Patch("turret-projectile", typeof(Turret), nameof(Turret.GetProjectileInstance), new[] { typeof(Vector3) }, finalizer: nameof(TurretFinalizer));
         Patch("popup", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreateEnemyDamagePopup),
             new[] { typeof(ElementType), typeof(bool) }, prefix: nameof(PopupPrefix), postfix: nameof(PopupPostfix));
         // The pools are keyed by the stand-in element (Earth + Dark -> Dark), so the "which elements are active" set
@@ -329,6 +335,30 @@ internal static class Hooks
         {
             ModLog.Warn($"Popup pools: {ex.Message}");
         }
+    }
+
+    private static int _hitErrors;
+
+    // Diagnostic (0.6.30): a hit that throws inside the game is logged with its element and spell (first 5 only).
+    private static Exception? HitFinalizer(Exception? __exception, DamageInfo damageInfo)
+    {
+        if (__exception != null && _hitErrors++ < 5)
+        {
+            var spell = "-";
+            try { spell = damageInfo?.TryCast<PlayerSpellDamageInfo>()?.Spell.ToString() ?? damageInfo?.GetIl2CppType().Name ?? "-"; } catch { }
+            ModLog.Warn($"Hitbox.Hit threw ({_hitErrors}) on a {Elements.DisplayName(damageInfo?.Element ?? ElementType.None)} hit from {spell} " +
+                        $"(mod hit: {AirLift.Landing != 0}): {__exception}");
+        }
+        return __exception;
+    }
+
+    private static int _turretErrors;
+
+    private static Exception? TurretFinalizer(Exception? __exception, MethodBase __originalMethod)
+    {
+        if (__exception != null && _turretErrors++ < 5)
+            ModLog.Warn($"Turret.{__originalMethod?.Name} threw ({_turretErrors}): {__exception}");
+        return __exception;
     }
 
     private static void PopupPrefix(ref ElementType element, out ElementType __state)

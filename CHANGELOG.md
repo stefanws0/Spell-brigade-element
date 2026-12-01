@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.30
+
+- Diagnostics: logs (first few, with the game's stack) any error thrown inside a hit or inside a Turret's update/shot, to find the NullReferenceExceptions seen when Turret carries Air.
+
 ## 0.6.29
 
 - Shop cards for Earth and Air are back to their 0.6.27 look (borrowed Fire/Lightning colours): recolouring them in 0.6.28 went with a stream of NullReferenceExceptions in the self-test. The HUD slot rings stay recoloured.
