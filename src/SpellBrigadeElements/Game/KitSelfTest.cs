@@ -141,6 +141,15 @@ internal static class KitSelfTest
     private static IEnumerator CardText()
     {
         ShopRules.Written.Clear();
+        // Round 39: the shop was offered while another one was queued, showed up late during step 700, and the kit's
+        // auto-pick infused Dice with Acid there (700 then failed). Only offer it when no other shop is up or queued.
+        var freeUntil = Time.realtimeSinceStartup + 10f;
+        yield return (Func<bool>)(() => NoShopPending() || Time.realtimeSinceStartup > freeUntil);
+        if (!NoShopPending())
+        {
+            Mark("another shop is open or queued; card text not checked (inconclusive)");
+            yield break;
+        }
         ShopRules.TestCards = true;
         var opened = OpenInfusionShop();
         if (opened != null)
@@ -151,11 +160,7 @@ internal static class KitSelfTest
         }
         var until = Time.realtimeSinceStartup + 15f;
         yield return (Func<bool>)(() => ShopRules.Written.Count > 0 || Time.realtimeSinceStartup > until);
-        // Round 37: the cards were written but the capture 2 s later showed no shop yet. Wait for the panel itself.
-        var panelUntil = Time.realtimeSinceStartup + 12f;
-        yield return (Func<bool>)(() => ShopShown() || Time.realtimeSinceStartup > panelUntil);
-        Mark(ShopShown() ? "shop panel is showing" : "shop panel didn't show within 12 s");
-        yield return 2.5f; // let the cards finish their spawn animation for the capture
+        yield return 2.5f; // round 38: the cards were on screen (still fading in) 2 s after their text was written
         Capture("shop-card-text");
         ShopRules.TestCards = false;
         var texts = new List<string>(ShopRules.Written);
@@ -173,12 +178,12 @@ internal static class KitSelfTest
         yield return 1f;
     }
 
-    private static bool ShopShown()
+    private static bool NoShopPending()
     {
         try
         {
             var store = NetworkSingleton<StoreManager>.Instance;
-            return store != null && (store.IsShopPanelActive || (store.storePanel != null && store.storePanel.gameObject.activeInHierarchy));
+            return store != null && !store.IsShopPanelActive && (store.storesQueue == null || store.storesQueue.Count == 0);
         }
         catch
         {

@@ -426,7 +426,7 @@ internal static class Hooks
         try
         {
             if (Elements.LooksEarth(__state)) EarthSprites.Paint(__instance);
-            else if (Elements.LooksWind(__state)) EarthSprites.Paint(__instance, EarthSprites.AirTint, FrameKeywords(Elements.StandIn(__state)), "Air");
+            else if (Elements.LooksWind(__state)) EarthSprites.Paint(__instance, EarthSprites.AirTint, FrameKeywords(Elements.StandIn(__state)), "Air", EarthSprites.AirRim);
         }
         catch (Exception e) { ModLog.Warn($"[frame] {e.Message}"); }
     }
@@ -504,11 +504,30 @@ internal static class Hooks
             }
             if (infusion != null) infusion._Element_k__BackingField = __state;
             ShopRules.WriteCardText(__instance, __state);
+            CardColours(__instance, __state);
         }
         catch (Exception ex)
         {
             ModLog.ErrorThrottled("card-post", ex, Time.unscaledTime);
         }
+    }
+
+    /// <summary>
+    /// The card was set up as its stand-in (Air as Lightning, Earth as Fire), so its panel lines, highlight and frame
+    /// came out blue or orange (round 38 capture). Recolour them to the element; the game resets them on the next Setup.
+    /// </summary>
+    private static void CardColours(SpellInfusionCard card, ElementType element)
+    {
+        var air = Elements.LooksWind(element);
+        if (!air && !Elements.LooksEarth(element)) return;
+        var col = air ? AirColor : EarthColor;
+        foreach (var img in new[] { card.panelLines, card.panelHighlight, card.panelBottomHighlight })
+            if (img != null) img.color = new Color(col.r, col.g, col.b, img.color.a);
+        if (card.fusionText != null) card.fusionText.color = new Color(col.r, col.g, col.b, card.fusionText.color.a);
+        var vis = card.spellFrameVisualizer;
+        if (vis == null) return;
+        if (air) EarthSprites.Paint(vis, EarthSprites.AirTint, FrameKeywords(Elements.StandIn(element)), "Air", EarthSprites.AirRim);
+        else EarthSprites.Paint(vis);
     }
 
     // ---- escape menu ----

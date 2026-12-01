@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.28
+
+- The outer ring of an Earth or Air spell slot (in the HUD and on shop cards) is now brown or sage, instead of the borrowed Fire gold or Lightning blue.
+- Earth and Air infusion cards in the shop use their own colour for the panel lines, highlight and spell frame (Air cards were Lightning blue).
+- Self-test 698 only opens its shop when no other shop is open or queued (round 39: a late shop's auto-pick broke step 700). Removed the slot-part diagnostic log.
+
 ## 0.6.27
 
 - Fixed the "Value type for 'Gradient' is incorrect" errors from Earth/Air Splinter (the mod set a gradient its effect doesn't have).

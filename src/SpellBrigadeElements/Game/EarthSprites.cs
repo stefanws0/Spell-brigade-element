@@ -126,6 +126,12 @@ internal static class EarthSprites
     private static readonly Color Tint = new(0.72f, 0.50f, 0.32f, 1f);
     // Air (0.6.23): its frame borrows Lightning's (blue) and stayed blue in the HUD. Same trick with a sage tint.
     public static readonly Color AirTint = new(0.62f, 0.75f, 0.54f, 1f);
+    // The slot's outer ring is Slot_BackgroundGlow_Image (sprite ui_spell_slot_glow_single/double_infusion), a white
+    // sprite the game colours per element through Image.color (Fire gold, Lightning blue; logged in round 39). It is
+    // set to these colours outright, not multiplied.
+    public static readonly Color EarthRim = new(0.80f, 0.52f, 0.22f, 1f);
+    public static readonly Color AirRim = new(0.66f, 0.86f, 0.52f, 1f);
+    private static readonly Dictionary<IntPtr, List<(Image img, Color orig, Color want)>> Fixed = new();
     private static readonly Dictionary<IntPtr, (Color tint, List<(Image img, Color orig, Sprite? origSprite)> list)> Tinted = new();
     private static Dictionary<string, Sprite>? _neutral;
 
@@ -157,6 +163,12 @@ internal static class EarthSprites
 
     public static void Restore(SpellFrameVisualizer vis)
     {
+        if (Fixed.TryGetValue(vis.Pointer, out var rims))
+        {
+            foreach (var (img, orig, _) in rims)
+                if (img != null) img.color = new Color(orig.r, orig.g, orig.b, img.color.a);
+            Fixed.Remove(vis.Pointer);
+        }
         if (!Tinted.TryGetValue(vis.Pointer, out var entry)) return;
         var list = entry.list;
         foreach (var (img, orig, origSprite) in list)
@@ -168,33 +180,28 @@ internal static class EarthSprites
         Tinted.Remove(vis.Pointer);
     }
 
-    public static void Paint(SpellFrameVisualizer vis) => Paint(vis, Tint, new[] { "fire" }, "Earth");
+    public static void Paint(SpellFrameVisualizer vis) => Paint(vis, Tint, new[] { "fire" }, "Earth", EarthRim);
 
     /// <summary>Tints the frame's element art (sprites whose name has one of the keywords) with the given colour.</summary>
-    public static void Paint(SpellFrameVisualizer vis, Color tint, string[] keywords, string label)
+    public static void Paint(SpellFrameVisualizer vis, Color tint, string[] keywords, string label, Color rim)
     {
         var frame = vis.GetCurrent();
         if (frame == null) return;
-        // 0.6.25: the slot's outer rim kept the stand-in's colour (blue for Air, orange for Earth) and isn't one of
-        // the element-named sprites. List every image of the first frames once, to find what draws it.
-        if (_diag < 2 && (label == "Earth" ? _diagEarth++ == 0 : _diagAir++ == 0))
-        {
-            _diag++;
-            foreach (var g in vis.GetComponentsInChildren<Graphic>(true))
-            {
-                if (g == null) continue;
-                var img = g.TryCast<Image>();
-                var mat = g.material;
-                ModLog.Info($"{label} frame part '{Path(g.transform)}' ({g.GetIl2CppType().Name}): sprite '{(img == null || img.sprite == null ? "-" : img.sprite.name)}', " +
-                            $"colour {g.color}, material '{(mat == null ? "-" : mat.name)}', active {g.gameObject.activeInHierarchy}.");
-            }
-        }
         var list = new List<(Image, Color, Sprite?)>();
+        var rims = new List<(Image, Color, Color)>();
         var swapped = 0;
         foreach (var img in frame.GetComponentsInChildren<Image>(true))
         {
             if (img == null || img.sprite == null) continue;
             var spriteName = img.sprite.name ?? "";
+            if (spriteName.StartsWith("ui_spell_slot_glow_single_infusion", StringComparison.OrdinalIgnoreCase) ||
+                spriteName.StartsWith("ui_spell_slot_glow_double_infusion", StringComparison.OrdinalIgnoreCase))
+            {
+                var o = img.color;
+                rims.Add((img, o, rim));
+                img.color = new Color(rim.r, rim.g, rim.b, o.a);
+                continue;
+            }
             if (_paintLogs < 4 && ModConfig.VerboseLog.Value)
             {
                 var mat = img.material;
@@ -223,8 +230,9 @@ internal static class EarthSprites
             img.color = new Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a);
         }
         if (list.Count > 0) Tinted[vis.Pointer] = (tint, list);
+        if (rims.Count > 0) Fixed[vis.Pointer] = rims;
         if (label != "Earth" && _airLogs++ < 2)
-            ModLog.Info($"Painted {label} frame: {list.Count} image(s) tinted, {swapped} on the neutral art.");
+            ModLog.Info($"Painted {label} frame: {list.Count} image(s) tinted, {swapped} on the neutral art, {rims.Count} ring(s) recoloured.");
         if (_paintLogs < 4 && ModConfig.VerboseLog.Value)
             ModLog.Info($"Painted {label} frame '{Path(vis.transform)}': {list.Count} image(s) tinted, {swapped} on the neutral art. Colour space {QualitySettings.activeColorSpace}.");
         _paintLogs++;
@@ -233,6 +241,14 @@ internal static class EarthSprites
     /// <summary>Every frame: keep the tint on (the game rewrites some colours, e.g. glow alpha pulses).</summary>
     public static void Tick()
     {
+        foreach (var rims in Fixed.Values)
+            foreach (var (img, _, want) in rims)
+            {
+                if (img == null) continue;
+                var c = img.color;
+                if (Math.Abs(c.r - want.r) > 0.01f || Math.Abs(c.g - want.g) > 0.01f || Math.Abs(c.b - want.b) > 0.01f)
+                    img.color = new Color(want.r, want.g, want.b, c.a);
+            }
         if (Tinted.Count == 0) return;
         foreach (var (tint, list) in Tinted.Values)
             foreach (var (img, orig, _) in list)
@@ -247,7 +263,6 @@ internal static class EarthSprites
 
     private static int _paintLogs;
     private static int _airLogs;
-    private static int _diag, _diagEarth, _diagAir;
 
     private static string Path(Transform t)
     {
@@ -263,5 +278,6 @@ internal static class EarthSprites
         Cache.Clear();
         Made.Clear();
         Tinted.Clear();
+        Fixed.Clear();
     }
 }
