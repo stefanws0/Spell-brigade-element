@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.26
+
+- Self-test: 698 waits for the shop panel before its capture; 720 infuses Earth/Air the game's way so the HUD frames show them; 700 logs which element each spell's damage carries (for the intermittent Air + Dark 0-hit check).
+
 ## 0.6.25
 
 - Air damage numbers are sage green instead of Lightning blue.

@@ -93,6 +93,13 @@ internal static class KitSelfTest
             _takeDamageCalls++;
             if (damageSource == null) return;
             var element = damageSource.Element;
+            // Rounds 23/30/36: Air + Dark got 0 hits with Fence in the phase. Which element does each spell's damage carry?
+            var spellHit = damageSource.TryCast<PlayerSpellDamageInfo>();
+            if (spellHit != null)
+            {
+                var k = $"{spellHit.Spell}={Elements.DisplayName(element)}";
+                BySpell[k] = BySpell.TryGetValue(k, out var m) ? m + 1 : 1;
+            }
             if (!Elements.IsNew(element)) return;
             var id = (int)element;
             DamageHits[id] = DamageHits.TryGetValue(id, out var n) ? n + 1 : 1;
@@ -110,8 +117,12 @@ internal static class KitSelfTest
         var parts = new List<string>();
         foreach (var kv in DamageHits) parts.Add($"{kv.Key}: {kv.Value} hits");
         foreach (var kv in Hits) parts.Add($"{kv.Key}: effect {kv.Value}x");
-        return (parts.Count == 0 ? "nothing" : string.Join(", ", parts)) + $" ({_takeDamageCalls} enemy damage records)";
+        var bySpell = new List<string>();
+        foreach (var kv in BySpell) bySpell.Add($"{kv.Key} {kv.Value}");
+        return (parts.Count == 0 ? "nothing" : string.Join(", ", parts)) + $" ({_takeDamageCalls} enemy damage records; by spell: {string.Join(", ", bySpell)})";
     }
+
+    private static readonly Dictionary<string, int> BySpell = new();
 
     private static int Damage(int id) => DamageHits.TryGetValue(id, out var n) ? n : 0;
 
@@ -140,7 +151,11 @@ internal static class KitSelfTest
         }
         var until = Time.realtimeSinceStartup + 15f;
         yield return (Func<bool>)(() => ShopRules.Written.Count > 0 || Time.realtimeSinceStartup > until);
-        yield return 2f; // let the cards finish their spawn animation for the capture
+        // Round 37: the cards were written but the capture 2 s later showed no shop yet. Wait for the panel itself.
+        var panelUntil = Time.realtimeSinceStartup + 12f;
+        yield return (Func<bool>)(() => ShopShown() || Time.realtimeSinceStartup > panelUntil);
+        Mark(ShopShown() ? "shop panel is showing" : "shop panel didn't show within 12 s");
+        yield return 2.5f; // let the cards finish their spawn animation for the capture
         Capture("shop-card-text");
         ShopRules.TestCards = false;
         var texts = new List<string>(ShopRules.Written);
@@ -156,6 +171,19 @@ internal static class KitSelfTest
         // No pick and no close here: StoreManager.ExitStoreRpc doesn't exist in this game build (round 28:
         // MissingMethodException failed the whole step). The Test Kit closes the leftover shop before step 700.
         yield return 1f;
+    }
+
+    private static bool ShopShown()
+    {
+        try
+        {
+            var store = NetworkSingleton<StoreManager>.Instance;
+            return store != null && (store.IsShopPanelActive || (store.storePanel != null && store.storePanel.gameObject.activeInHierarchy));
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     /// <summary>Null when the shop was asked for, else why not. Its own method so a missing game method can't fail the step.</summary>
@@ -273,7 +301,12 @@ internal static class KitSelfTest
                 if (!stats.attributeForSpells.TryGetValue(spells[i], out var attributes) || attributes == null) continue;
                 var element = i % 2 == 0 ? Elements.Earth : Elements.Wind;
                 saved.Add((spells[i], attributes.Element));
-                attributes.SetElement(element);
+                // Clear, then infuse the game's way: SetElement alone left the HUD showing the old (Dark) frames
+                // (round 37), so the slot frames were never seen in Earth/Air.
+                attributes.SetElement(ElementType.None);
+                var manager = NetworkSingleton<ImprovementsManager>.Instance;
+                if (manager != null) manager.AddSpellInfusion(spells[i], element);
+                else attributes.SetElement(element);
                 names.Add($"{spells[i]} = {Elements.DisplayName(stats.GetElement(spells[i]))}");
             }
             stats.CreateCachedSpellStats();
@@ -326,6 +359,7 @@ internal static class KitSelfTest
         Watch.Reset();
         Hits.Clear();
         DamageHits.Clear();
+        BySpell.Clear();
         _takeDamageCalls = 0;
         var airSpells = new List<SpellType>();
         var earthSpells = new List<SpellType>();
