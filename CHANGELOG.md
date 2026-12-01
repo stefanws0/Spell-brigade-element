@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.29
+
+- Shop cards for Earth and Air are back to their 0.6.27 look (borrowed Fire/Lightning colours): recolouring them in 0.6.28 went with a stream of NullReferenceExceptions in the self-test. The HUD slot rings stay recoloured.
+
 ## 0.6.28
 
 - The outer ring of an Earth or Air spell slot (in the HUD and on shop cards) is now brown or sage, instead of the borrowed Fire gold or Lightning blue.

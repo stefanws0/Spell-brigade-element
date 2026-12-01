@@ -504,7 +504,8 @@ internal static class Hooks
             }
             if (infusion != null) infusion._Element_k__BackingField = __state;
             ShopRules.WriteCardText(__instance, __state);
-            CardColours(__instance, __state);
+            // CardColours is off: 0.6.28 (with it) logged 105 bare NullReferenceExceptions from the shop step on, and
+            // 0.6.27 (without it) none (rounds 41/42). Kept for a safer retry.
         }
         catch (Exception ex)
         {
