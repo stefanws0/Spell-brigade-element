@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.31
+
+- Fix: a Turret infused Dark and then Air no longer spams NullReferenceExceptions. Its pooled projectiles came back with a dead trail or particle reference and the game's projectile reset threw on every shot; the reset now drops dead references first (logs the first few). The Turret diagnostics from 0.6.30 are removed.
+
 ## 0.6.30
 
 - Diagnostics: logs (first few, with the game's stack) any error thrown inside a hit or inside a Turret's update/shot, to find the NullReferenceExceptions seen when Turret carries Air.

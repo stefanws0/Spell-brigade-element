@@ -47,12 +47,12 @@ internal static class Hooks
             new[] { typeof(ElementType) }, prefix: nameof(CreatePoolsPrefix));
         Patch("popup-dispose", typeof(DamagePopupFactory), nameof(DamagePopupFactory.DisposePoolsForElement),
             new[] { typeof(ElementType) }, prefix: nameof(DisposePoolsPrefix));
-        // Rounds 41/46: a Turret with Air (or Air + Dark) is followed by a stream of bare NullReferenceExceptions.
-        // These finalizers only log the first few with their il2cpp stack (and the method), then let them through.
-        Patch("turret-update", typeof(Turret), nameof(Turret.Update), Type.EmptyTypes, finalizer: nameof(TurretFinalizer));
-        Patch("turret-shot", typeof(Turret), nameof(Turret.HandleShot), new[] { typeof(Vector3) }, finalizer: nameof(TurretFinalizer));
-        Patch("turret-shoot", typeof(Turret), nameof(Turret.Shoot), new[] { typeof(Vector3) }, finalizer: nameof(TurretFinalizer));
-        Patch("turret-projectile", typeof(Turret), nameof(Turret.GetProjectileInstance), new[] { typeof(Vector3) }, finalizer: nameof(TurretFinalizer));
+        // Rounds 41/46/48: after a live Turret is infused Dark and then Air, its pooled projectiles return to the pool
+        // with a TrailAndParticleResetter whose trail or particle list holds a dead reference, and Reset() throws a
+        // NullReferenceException for every shot (Player.log stack: ProjectileController.ResetProjectile). The guard
+        // drops dead entries and resets what is left, so the pool keeps working.
+        Patch("projectile-reset", typeof(TrailAndParticleResetter), nameof(TrailAndParticleResetter.Reset),
+            Type.EmptyTypes, prefix: nameof(ResetterPrefix));
         Patch("popup", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreateEnemyDamagePopup),
             new[] { typeof(ElementType), typeof(bool) }, prefix: nameof(PopupPrefix), postfix: nameof(PopupPostfix));
         // The pools are keyed by the stand-in element (Earth + Dark -> Dark), so the "which elements are active" set
@@ -352,13 +352,36 @@ internal static class Hooks
         return __exception;
     }
 
-    private static int _turretErrors;
+    private static int _resetterFixes;
 
-    private static Exception? TurretFinalizer(Exception? __exception, MethodBase __originalMethod)
+    private static bool ResetterPrefix(TrailAndParticleResetter __instance)
     {
-        if (__exception != null && _turretErrors++ < 5)
-            ModLog.Warn($"Turret.{__originalMethod?.Name} threw ({_turretErrors}): {__exception}");
-        return __exception;
+        try
+        {
+            var list = __instance.particleSystems;
+            var removed = 0;
+            if (list != null)
+                for (var i = list.Count - 1; i >= 0; i--)
+                    if (list[i] == null) { list.RemoveAt(i); removed++; }
+            var trail = __instance.trailRenderer;
+            var trailOk = trail != null;
+            if (removed == 0 && trailOk && list != null) return true; // the usual case: nothing dead, game resets it
+
+            if (_resetterFixes++ < 5)
+                ModLog.Warn($"Projectile reset on '{__instance.gameObject.name}': {(trailOk ? "trail ok" : "trail missing")}, " +
+                            $"{(list == null ? "no particle list" : $"{removed} dead particle system(s) dropped, {list.Count} left")} ({_resetterFixes}).");
+            if (trailOk && list != null) return true; // dead entries gone, the game's reset is safe now
+
+            if (trailOk) trail!.Clear();
+            if (list != null)
+                foreach (var ps in list)
+                    ps.Clear(true);
+            return false;
+        }
+        catch (Exception)
+        {
+            return true;
+        }
     }
 
     private static void PopupPrefix(ref ElementType element, out ElementType __state)
