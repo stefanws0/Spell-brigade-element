@@ -464,12 +464,15 @@ internal static class KitSelfTest
             if (Elements.IsEarth(e)) earth++;
             if (e == ElementType.None && free == null) free = spells[i];
         }
+        // Round 66: the only spell (Orb) already had an element, so nothing got Earth. Any spell will do (a pair counts).
+        if (earth == 0 && free == null && spells.Count > 0) free = spells[0];
         if (earth == 0 && free != null)
         {
             manager.AddSpellInfusion(free.Value, Elements.Earth);
             earth = 1;
             yield return 0.5f;
         }
+        if (earth > 0 && free != null) earth = Elements.IsEarth(stats.GetElement(free.Value)) ? 1 : 0;
         Mark($"{earth} Earth spell(s) for the shield");
         Check(earth > 0, "a spell has Earth");
 
@@ -479,6 +482,7 @@ internal static class KitSelfTest
         yield return 0.3f;
         Mark($"shield {Stoneskin.Value:0}/{Stoneskin.Cap:0} after the wait");
         Capture("stoneskin-bar");
+        yield return 0.5f; // round 66: the capture is taken a frame later, after the test hit, so both shots showed 60
         Check(Stoneskin.Value > 0f, $"bursts built a shield ({Stoneskin.Value:0}/{Stoneskin.Cap:0})");
         Check(Stoneskin.BarShowing, "the brown shield bar is showing");
 

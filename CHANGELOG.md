@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.48
+
+- Stoneskin bar (round 66 captures): the copy came out dark red (the fill art is orange-red, so a tint can't make brown) and carried the game's yellow Frenzy markers. The fill sprites now get a brown copy (brightness times Earth brown), the Frenzy markers are hidden, and the bar is copied under an inactive holder with every non-UI script stripped (copying the live bar threw a bare NullReferenceException once).
+- Step 730 gives a spell Earth even when every spell already has an element (round 66 had only Orb, already infused), and waits before the test hit so the first capture shows the full shield.
+
 ## 0.6.47
 
 - New public show-only API for other mods, `SpellBrigadeElements.ElementsVisuals`: `ShowEarth(GameObject enemy, float radius)`, `ShowEarthAt(Vector3 position, float radius)` (radius 0 = configured) and `ShowAir(GameObject enemy, float strength)`. They play the crack + burst or the lift + whirlwind only: no Hitbox.Hit, damage, freeze, landing thud or Stoneskin. For Hourglass to show its cog hits' Earth/Air on joining players (whose PCs never see that host-made hit).

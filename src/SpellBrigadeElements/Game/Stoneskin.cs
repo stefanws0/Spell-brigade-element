@@ -77,7 +77,8 @@ internal static class Stoneskin
     {
         try
         {
-            var p = PlayerAccess.Local(Time.unscaledTime)?.GetComponentInChildren<PlayerHealthContainer>();
+            var id = PlayerAccess.Local(Time.unscaledTime);
+            var p = id?.GetComponentInChildren<PlayerHealthContainer>() ?? id?.GetComponentInParent<PlayerHealthContainer>();
             if (p != null) return FormattableString.Invariant($"{p.CurrentHealth:0}/{p.MaxHealth:0}");
         }
         catch
@@ -167,11 +168,27 @@ internal static class Stoneskin
             Describe(src, rt);
         }
 
-        var copy = Object.Instantiate(go, go.transform.parent, false);
+        // Round 66: copying the live bar ran its scripts' Awake and threw a bare NullReferenceException. Copy it under
+        // an inactive holder (no Awake/OnEnable), strip every script that isn't plain UI, then move it into place.
+        var holder = new GameObject("Elements_StoneskinHolder");
+        holder.SetActive(false);
+        holder.transform.SetParent(go.transform.parent, false);
+        var copy = Object.Instantiate(go, holder.transform, false);
         copy.name = "Elements_StoneskinBar";
-        // Behaviours the game drives on the health bar would fight the copy (animations, the display itself).
-        foreach (var d in copy.GetComponentsInChildren<PlayerHealthDisplay>(true)) Object.Destroy(d);
-        foreach (var a in copy.GetComponentsInChildren<Animator>(true)) a.enabled = false;
+        foreach (var mb in copy.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (mb == null) continue;
+            if (mb.TryCast<Graphic>() != null || mb.TryCast<Selectable>() != null || mb.TryCast<LayoutElement>() != null ||
+                mb.TryCast<Mask>() != null || mb.TryCast<RectMask2D>() != null || mb.TryCast<LayoutGroup>() != null ||
+                mb.TryCast<ContentSizeFitter>() != null) continue;
+            Object.DestroyImmediate(mb);
+        }
+        // The yellow/purple ticks are the game's Frenzy (low-health perk) markers: not part of a shield.
+        foreach (var t in copy.GetComponentsInChildren<Transform>(true))
+            if (t != null && t.name.StartsWith("FrenzyMarker")) t.gameObject.SetActive(false);
+        copy.transform.SetParent(go.transform.parent, false);
+        copy.transform.SetSiblingIndex(go.transform.GetSiblingIndex() + 1);
+        Object.Destroy(holder);
 
         var le = copy.GetComponent<LayoutElement>() ?? copy.AddComponent<LayoutElement>();
         le.ignoreLayout = true;
@@ -187,8 +204,14 @@ internal static class Stoneskin
         slider.minValue = 0f;
         slider.maxValue = 1f;
         slider.wholeNumbers = false;
+        // The fill art is orange-red itself, so a tint alone came out dark red (round 66). Its sprites get a brown copy.
         if (slider.fillRect != null)
-            foreach (var img in slider.fillRect.GetComponentsInChildren<Image>(true)) img.color = Brown;
+            foreach (var img in slider.fillRect.GetComponentsInChildren<Image>(true))
+            {
+                var brown = BrownSprite(img.sprite);
+                if (brown != null) img.sprite = brown;
+                img.color = brown != null ? Color.white : Brown;
+            }
 
         _text = null;
         foreach (var t in copy.GetComponentsInChildren<TMP_Text>(true))
@@ -201,6 +224,56 @@ internal static class Stoneskin
         _slider = slider;
         ModLog.Info(FormattableString.Invariant(
             $"Stoneskin bar: copied '{go.name}' ({w:0}x{rt.rect.height:0}) as a {newW:0} wide bar at {crt.anchoredPosition}, text {(_text != null ? "yes" : "no")}."));
+    }
+
+    private static readonly System.Collections.Generic.Dictionary<IntPtr, Texture2D> BrownTextures = new();
+
+    /// <summary>A copy of the sprite in Earth brown: each pixel's brightness times the brown, alpha kept.</summary>
+    private static Sprite? BrownSprite(Sprite? sprite)
+    {
+        try
+        {
+            if (sprite == null || sprite.texture == null) return null;
+            var src = sprite.texture;
+            if (!BrownTextures.TryGetValue(src.Pointer, out var tex))
+            {
+                var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                var prev = RenderTexture.active;
+                Graphics.Blit(src, rt);
+                RenderTexture.active = rt;
+                tex = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
+                tex.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
+                RenderTexture.active = prev;
+                RenderTexture.ReleaseTemporary(rt);
+                var px = tex.GetPixels32();
+                // The bar's bright orange (about 0.55 brightness) maps to the brown; highlights and shading keep their contrast.
+                for (var i = 0; i < px.Length; i++)
+                {
+                    var c = px[i];
+                    var lum = (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) / 255f;
+                    var k = Mathf.Clamp(lum / 0.55f, 0f, 1.6f);
+                    px[i] = new Color32((byte)Mathf.Clamp(Brown.r * k * 255f, 0f, 255f), (byte)Mathf.Clamp(Brown.g * k * 255f, 0f, 255f),
+                        (byte)Mathf.Clamp(Brown.b * k * 255f, 0f, 255f), c.a);
+                }
+                tex.SetPixels32(px);
+                tex.Apply(false, false);
+                tex.name = src.name + "_stoneskin";
+                tex.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+                BrownTextures[src.Pointer] = tex;
+            }
+
+            var r = sprite.textureRect;
+            var pivot = new Vector2(sprite.pivot.x / sprite.rect.width, sprite.pivot.y / sprite.rect.height);
+            var copy = Sprite.Create(tex, r, pivot, sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect, sprite.border);
+            copy.name = sprite.name + "_stoneskin";
+            copy.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+            return copy;
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn($"Stoneskin bar: brown copy of '{(sprite != null ? sprite.name : "-")}' failed ({ex.GetType().Name}: {ex.Message}); tinting instead.");
+            return null;
+        }
     }
 
     private static void Describe(Slider src, RectTransform rt)
