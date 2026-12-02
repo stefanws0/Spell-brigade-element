@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.45
+
+- Performance (performance thread, PR #3): a recoloured spell copy stops its per-frame property-block check after 10 quiet frames when it has no Animator and no Dice; the Stoneskin bar text is only rewritten when the whole number changes.
+
 ## 0.6.44
 
 - Co-op, step 1 (not yet tested with two players). The game runs every player's spells on every PC and only the host's copy really damages enemies (no hit RPC: Hitbox.Hit ends in RemoveHealthOnOwner on the enemy's owner, other PCs only predict). Until now cracks, bursts, lifts, thuds and Lightning Rod only handled the local player's hits, so a joining player's Earth and Air did no real damage. Now every PC handles every player's Earth and Air hits with that player's stats (PlayerAccess.Of); the host's bursts and thuds are the real ones, and each player sees the others' cracks and lifts.

@@ -560,7 +560,8 @@ public class LookApplier : MonoBehaviour
             }
 
             if (!_sawBlock && _frames < QuietFrames && ++_frames == QuietFrames)
-                _idle = GetComponentsInChildren<Animator>(true).Length == 0; // an animator may start writing later: keep checking
+                _idle = GetComponentsInChildren<Animator>(true).Length == 0 // an animator may start writing later: keep checking
+                    && GetComponentsInChildren<Dice>(true).Length == 0;   // the Dice writes its face glow at runtime (0.6.37/0.6.38)
         }
         catch (Exception)
         {
