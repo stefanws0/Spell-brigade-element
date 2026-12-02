@@ -94,11 +94,37 @@ internal static class ElementLook
         copy.name = prefab.name + "_" + p.Name;
         BySuffix["_" + p.Name] = p;
         var n = Restyle(copy, p);
+        if (p == EarthPalette && prefab.name.StartsWith("Dice", StringComparison.OrdinalIgnoreCase)) Darken(copy, DiceEarthShade);
         if (_registered) copy.AddComponent<LookApplier>();
         Built++;
         if (_logs++ < 8)
             ModLog.Info($"Spell look: made '{copy.name}' ({n.materials} material(s), {n.particles} particle system(s), {n.vfx} VFX colour(s), {n.other} trail/light/sprite).");
         return copy;
+    }
+
+    // Stefan (2 Dec): the Earth Dice read gold, not brown. Its body colour maps to a light tan that the gold dice
+    // texture keeps golden, so the dice's own mesh materials (not its particles) are darkened further.
+    private const float DiceEarthShade = 0.6f;
+
+    private static void Darken(GameObject copy, float shade)
+    {
+        foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r.TryCast<MeshRenderer>() == null && r.TryCast<SkinnedMeshRenderer>() == null) continue;
+            var mats = r.sharedMaterials;
+            for (var i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                var m = new Material(mats[i]) { name = mats[i].name + "_Dark", hideFlags = HideFlags.DontUnloadUnusedAsset };
+                foreach (var id in ColorIds(m))
+                {
+                    var c = m.GetColor(id);
+                    m.SetColor(id, new Color(c.r * shade, c.g * shade, c.b * shade, c.a));
+                }
+                mats[i] = m;
+            }
+            r.sharedMaterials = mats;
+        }
     }
 
     private static void Register()

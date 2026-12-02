@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.33
+
+- Earth Dice are a darker brown (they read gold before): the dice mesh colours are shaded down to 60% on top of the Earth palette.
+
 ## 0.6.32
 
 - The Earth and Air shop cards get their own colours again (panel lines, highlight, frame): Air was still Lightning blue. The recolour was switched off in 0.6.29 over NullReferenceExceptions that turned out to come from the Turret projectile pool (fixed in 0.6.31).
