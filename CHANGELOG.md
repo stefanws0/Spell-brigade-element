@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.42
+
+- Same code as 0.6.41. Player-facing store texts: new README (Earth, Air, doubles, combos, shop rules, looks, co-op status), manifest description and a player changelog (thunderstore/CHANGELOG.md, now the one packed into the zip).
+
 ## 0.6.41
 
 - The 720 "Live look:" lines list every colour and texture property of the Fist and Dice mesh materials (both still read yellow/gold in round 61).

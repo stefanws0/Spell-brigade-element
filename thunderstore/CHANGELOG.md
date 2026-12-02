@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.6.42
+
+The first full release of both elements.
+
+- **Air (Updraft)** joins Earth: hits throw enemies into the air, where they take extra damage and thud into the enemies below when they land. Air + Air juggles and slams.
+- **Combos with the game's elements:** Magma, Fault Charge, Sinkhole, Shatter and Dark Quake for Earth; Thermal, Lightning Rod, Acid Rain, Hailstone and Drop Zone for Air; Eruption for Earth + Air.
+- **Shop:** Earth and Air are offered next to the game's elements, on spells with no element, the same element, a game element or each other.
+- **Looks:** every spell has its own brown Earth and sage Air look, plus damage numbers, frames, HUD rings, icons and shop cards. Earth cracks show real rocks and dust; Air lifts spin a small whirlwind.
+- **Fixes:** Summon and Fist with Earth or Air no longer lose hits; Turret with Air no longer throws errors; the Dice and Energy Zone recolour properly.
+
+## 0.1.0 – 0.6.41
+
+Test builds: Earth only at first, then Air, combos and the new looks.

@@ -4,7 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>SpellBrigadeElements</AssemblyName>
     <RootNamespace>SpellBrigadeElements</RootNamespace>
-    <Version>0.6.41</Version>
+    <Version>0.6.42</Version>
     <!-- C# 10: newer versions emit extra compiler attributes that could clash with interop copies. -->
     <LangVersion>10</LangVersion>
     <!-- See CompilerAttributes.cs: the game's interop exposes a broken NullableAttribute. -->
@@ -66,7 +66,7 @@
            Text="thunderstore/manifest.json's version_number doesn't match the project Version $(Version)." />
     <RemoveDir Directories="$(StageDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(StageDir)" />
-    <Copy SourceFiles="$(RepoRoot)thunderstore\manifest.json;$(RepoRoot)thunderstore\icon.png;$(RepoRoot)thunderstore\README.md;$(RepoRoot)CHANGELOG.md" DestinationFolder="$(StageDir)" />
+    <Copy SourceFiles="$(RepoRoot)thunderstore\manifest.json;$(RepoRoot)thunderstore\icon.png;$(RepoRoot)thunderstore\README.md;$(RepoRoot)thunderstore\CHANGELOG.md" DestinationFolder="$(StageDir)" />
     <MakeDir Directories="$(DistDir)" />
     <ZipDirectory SourceDirectory="$(StageDir)" DestinationFile="$(DistDir)SpellBrigadeElements-$(Version).zip" Overwrite="true" />
     <Message Importance="high" Text="Package: $(DistDir)SpellBrigadeElements-$(Version).zip" />
