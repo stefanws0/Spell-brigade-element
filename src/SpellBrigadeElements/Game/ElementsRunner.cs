@@ -34,6 +34,15 @@ public class ElementsRunner : MonoBehaviour
         if (!ModConfig.AnyEnabled) return;
         try
         {
+            CoopGuard.Tick(Time.unscaledTime);
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("coop", ex, Time.unscaledTime);
+        }
+
+        try
+        {
             EarthBursts.Update(Time.time);
         }
         catch (Exception ex)

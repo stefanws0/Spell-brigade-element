@@ -17,9 +17,9 @@ internal static class ShopRules
 {
     private static int _logged;
 
-    public static bool EarthUnlocked() => ModConfig.EarthEnabled.Value && ModConfig.AlwaysUnlocked.Value;
+    public static bool EarthUnlocked() => ModConfig.EarthEnabled.Value && ModConfig.AlwaysUnlocked.Value && CoopGuard.Open;
 
-    public static bool AirUnlocked() => ModConfig.AirEnabled.Value && ModConfig.AlwaysUnlocked.Value;
+    public static bool AirUnlocked() => ModConfig.AirEnabled.Value && ModConfig.AlwaysUnlocked.Value && CoopGuard.Open;
 
     /// <summary>Self-test step 698: the shop it opens offers only Earth, Air and two game cards.</summary>
     public static bool TestCards;

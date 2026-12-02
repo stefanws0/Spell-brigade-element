@@ -9,7 +9,8 @@ using UnityEngine;
 /// Aftershock: an Earth hit (seen in <see cref="Hooks"/>) leaves a crack under the enemy; after the delay it bursts
 /// and hits every enemy in the radius through the game's own <c>Hitbox.Hit</c> (popups, crits, resistances). Each
 /// burst that hits at least one enemy gives the caster a Stoneskin stack. Burst hits carry no element, so they never
-/// make new cracks. Only hits from the local player are handled, on this PC.
+/// make new cracks. Every player's hits are handled on every PC, as the game does with spells (co-op: the host's
+/// burst is the one that really damages; the caster's own PC gives him Stoneskin).
 /// </summary>
 internal static class EarthBursts
 {
@@ -45,8 +46,9 @@ internal static class EarthBursts
             }
             var player = info.TryCast<PlayerSpellDamageInfo>();
             if (player == null || target == null) return;
-            var local = PlayerAccess.Local(Time.unscaledTime);
-            if (local == null || player.OwnerClientId != local.OwnerClientId) return;
+            // Every player's Earth hits, on every PC: the game runs each player's spells everywhere, and only the
+            // host's copy of the burst really damages enemies (the others show it and predict the health).
+            if (PlayerAccess.Of(player.OwnerClientId, Time.unscaledTime) == null) return;
             var pos = target.transform.position;
             var now = Time.time;
             var pair = (int)info.Element;
@@ -145,9 +147,8 @@ internal static class EarthBursts
         var center = c.Payload.Decal != null ? c.Payload.Decal.Position : new Vector3(c.X, 0f, c.Z);
         Visuals.Burst(center, _tuning.BurstRadius, c.Payload.Decal, lastBurst);
 
-        var local = PlayerAccess.Local(Time.unscaledTime);
-        var stats = local?.stats;
-        if (local == null || stats == null || local.OwnerClientId != c.Payload.Owner) return;
+        var stats = PlayerAccess.Of(c.Payload.Owner, Time.unscaledTime)?.stats; // the caster's, also a teammate's
+        if (stats == null) return;
         var enemies = Enemy.AllEnemies;
         if (enemies == null) return;
         var r2 = _tuning.BurstRadius * _tuning.BurstRadius;
@@ -212,7 +213,8 @@ internal static class EarthBursts
             _bursting = false;
         }
 
-        if (hits > 0) Stoneskin.AddStack(now, _tuning, c.Double);
+        // Stoneskin is the caster's own: only this PC's wizard gets it, from his own bursts.
+        if (hits > 0 && PlayerAccess.IsLocal(c.Payload.Owner, Time.unscaledTime)) Stoneskin.AddStack(now, _tuning, c.Double);
         if (pair == NewElements.EarthAcid && lastBurst) EarthPairs.AddMud(center, _tuning.BurstRadius, now, _tuning);
         if (ModConfig.VerboseLog.Value && _loggedBursts < 5)
         {

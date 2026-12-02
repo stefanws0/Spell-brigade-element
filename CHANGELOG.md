@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.44
+
+- Co-op, step 1 (not yet tested with two players). The game runs every player's spells on every PC and only the host's copy really damages enemies (no hit RPC: Hitbox.Hit ends in RemoveHealthOnOwner on the enemy's owner, other PCs only predict). Until now cracks, bursts, lifts, thuds and Lightning Rod only handled the local player's hits, so a joining player's Earth and Air did no real damage. Now every PC handles every player's Earth and Air hits with that player's stats (PlayerAccess.Of); the host's bursts and thuds are the real ones, and each player sees the others' cracks and lifts.
+- Stoneskin stays the caster's own: only bursts from this PC's wizard fill his shield.
+- Co-op guard (CoopGuard, one Netcode named message "SpellBrigadeElements.Hello"): a client says hello to the host, the host answers whether every player in the run has the mod. Earth and Air are only offered in the shop while everyone has it (same protocol "E1"); alone nothing changes. Logged once per change.
+
 ## 0.6.43
 
 - Stoneskin is a shield now (Stefan, 2 Dec): each Earth burst that hits something adds 40 shield HP (cap 200, Earth + Earth 320). Damage comes out of the shield before your health (prefix on PlayerHealthContainer.RemoveHealthOnOwner, runs on the wizard's own PC, so co-op players each guard only themselves). It holds 5 s after the last top-up, then crumbles over 1.5 s. The old armor stacks and their [Stoneskin] config keys are gone; new keys under [Stoneskin shield] and Visuals.StoneskinBar.
