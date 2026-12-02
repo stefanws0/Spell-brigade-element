@@ -304,7 +304,8 @@ internal static class KitSelfTest
             for (var i = 0; i < spells.Count; i++)
             {
                 if (!stats.attributeForSpells.TryGetValue(spells[i], out var attributes) || attributes == null) continue;
-                var element = i % 2 == 0 ? Elements.Earth : Elements.Wind;
+                // Dice always gets Earth so its darker Earth shade (0.6.33) is in every audit capture; the rest alternate.
+                var element = spells[i] == SpellType.Dice ? Elements.Earth : i % 2 == 0 ? Elements.Earth : Elements.Wind;
                 saved.Add((spells[i], attributes.Element));
                 // Clear, then infuse the game's way: SetElement alone left the HUD showing the old (Dark) frames
                 // (round 37), so the slot frames were never seen in Earth/Air.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.34
+
+- Self-test step 720 always gives Dice Earth, so the Earth Dice shade shows up in its captures.
+
 ## 0.6.33
 
 - Earth Dice are a darker brown (they read gold before): the dice mesh colours are shaded down to 60% on top of the Earth palette.
