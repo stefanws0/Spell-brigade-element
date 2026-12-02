@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.40
+
+- Earth Dice darker still (mesh colours at 45% instead of 60%): the frame edge still read gold in round 60.
+- The 720 "Live look:" lines also cover the Fist (its Earth punches still looked pale yellow in round 60).
+
 ## 0.6.39
 
 - Earth/Air Dice: the yellow danger ring under a rolling die is its own prefab; the die now spawns a recoloured copy of it (and of its explosion/charge effects when those are outside prefabs).

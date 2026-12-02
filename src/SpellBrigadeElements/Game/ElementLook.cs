@@ -117,7 +117,7 @@ internal static class ElementLook
 
     // Stefan (2 Dec): the Earth Dice read gold, not brown. Its body colour maps to a light tan that the gold dice
     // texture keeps golden, so the dice's own mesh materials (not its particles) are darkened further.
-    private const float DiceEarthShade = 0.6f;
+    private const float DiceEarthShade = 0.45f; // 0.6 in 0.6.33: the frame edge still read gold (round 60)
 
     private static void Darken(GameObject copy, float shade)
     {

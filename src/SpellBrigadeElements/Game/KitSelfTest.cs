@@ -369,10 +369,10 @@ internal static class KitSelfTest
             var lines = 0;
             foreach (var r in UnityEngine.Object.FindObjectsOfType<Renderer>())
             {
-                if (r == null || lines >= 40) continue;
+                if (r == null || lines >= 60) continue;
                 var root = r.transform.root.name;
                 var low = root.ToLowerInvariant();
-                if (!low.Contains("dice") && !low.Contains("energy") && !low.Contains("zone")) continue;
+                if (!low.Contains("dice") && !low.Contains("energy") && !low.Contains("zone") && !low.Contains("fist")) continue;
                 var mats = new List<string>();
                 try
                 {
@@ -419,7 +419,7 @@ internal static class KitSelfTest
                 ModLog.Info("Live look: " + line);
                 lines++;
             }
-            Mark($"live look: {lines} renderer(s) of Dice/Energy Zone logged");
+            Mark($"live look: {lines} renderer(s) of Dice/Energy Zone/Fist logged");
         }
         catch (Exception ex)
         {
