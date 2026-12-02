@@ -101,6 +101,11 @@ internal static class ElementLook
             var e = Map(d.emissionColor, p);
             if (p == EarthPalette) e = new Color(e.r * DiceEarthShade, e.g * DiceEarthShade, e.b * DiceEarthShade, e.a);
             d.emissionColor = e;
+            // Round 59: the danger ring (DiceDangerIndicator_Default) is its own prefab, spawned from this reference,
+            // so it stayed yellow. Hand the die a recoloured copy of it (and of any other outside effect prefab).
+            if (d.dangerIndicator != null && !IsInside(d.dangerIndicator, copy)) d.dangerIndicator = Variant(d.dangerIndicator, p);
+            if (d.explosionVfx != null && !IsInside(d.explosionVfx, copy)) d.explosionVfx = Variant(d.explosionVfx, p);
+            if (d.chargeVfx != null && !IsInside(d.chargeVfx, copy)) d.chargeVfx = Variant(d.chargeVfx, p);
             n.other++;
         }
         if (_registered) copy.AddComponent<LookApplier>();
@@ -134,6 +139,8 @@ internal static class ElementLook
             r.sharedMaterials = mats;
         }
     }
+
+    private static bool IsInside(GameObject go, GameObject root) => go.transform.root == root.transform.root;
 
     private static void Register()
     {

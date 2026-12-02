@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.39
+
+- Earth/Air Dice: the yellow danger ring under a rolling die is its own prefab; the die now spawns a recoloured copy of it (and of its explosion/charge effects when those are outside prefabs).
+- Step 720 always gives Energy Zone Air (Dice stays Earth).
+
 ## 0.6.38
 
 - Fix: Summon and Fist with Earth or Air lost hits to an ArgumentOutOfRangeException in the game's random-element roll (19x in round 57). The roll now keeps the spell's own new element.
