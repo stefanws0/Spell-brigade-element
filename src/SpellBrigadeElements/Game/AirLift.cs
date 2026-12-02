@@ -11,7 +11,7 @@ using UnityEngine;
 /// along an arc, and it takes extra damage (<see cref="Hooks"/> patches <c>Hitbox.Hit</c>). When it lands, enemies
 /// under it take a thud through the game's own <c>Hitbox.Hit</c>. Air + Air juggles and slams (<see cref="Airborne{T}"/>).
 /// Freeze-immune enemies (bosses) are never lifted; they take the damage bonus for the lift time instead.
-/// Landing hits carry no element, so they never lift anything. Only the local player's hits are handled, on this PC.
+/// Landing hits carry no element, so they never lift anything. Every player's hits are handled on every PC, as the game does with spells.
 /// </summary>
 internal static class AirLift
 {
@@ -50,8 +50,8 @@ internal static class AirLift
         {
             var player = info.TryCast<PlayerSpellDamageInfo>();
             if (player == null || target == null || target.CurrentHealth <= 0f) return;
-            var local = PlayerAccess.Local(Time.unscaledTime);
-            if (local == null || player.OwnerClientId != local.OwnerClientId) return;
+            // Every player's Air hits, on every PC (see EarthBursts): the host's lift stops the enemy for everyone.
+            if (PlayerAccess.Of(player.OwnerClientId, Time.unscaledTime) == null) return;
 
             var key = target.Pointer.ToInt64();
             var now = Time.time;
@@ -206,9 +206,8 @@ internal static class AirLift
         if (enemy == null || enemy.WasCollected) return;
         var center = enemy.transform.position;
 
-        var local = PlayerAccess.Local(Time.unscaledTime);
-        var stats = local?.stats;
-        if (local == null || stats == null || local.OwnerClientId != s.Payload!.Owner || landing.Damage <= 0f) return;
+        var stats = PlayerAccess.Of(s.Payload!.Owner, Time.unscaledTime)?.stats; // the caster's, also a teammate's
+        if (stats == null || landing.Damage <= 0f) return;
         var enemies = Enemy.AllEnemies;
         if (enemies == null) return;
         var r2 = landing.Radius * landing.Radius;

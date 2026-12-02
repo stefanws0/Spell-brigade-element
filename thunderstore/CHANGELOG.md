@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.44
+
+- **Co-op:** every player's Earth and Air now count, not only the host's, and you see each other's cracks and lifts. Earth and Air are only offered when everyone in the run has the mod. Not yet tested with two players.
+
 ## 0.6.43
 
 - **Stoneskin is a shield now:** each Earth burst that hits something adds 40 HP to a stone shield (up to 200, or 320 with Earth + Earth). It takes damage before your health and shows as a brown bar next to your health bar.

@@ -46,7 +46,7 @@ Every combo also keeps both halves: Magma still burns, Fault Charge still chains
 
 ## Co-op
 
-Built for solo. **Co-op hasn't been tested yet.** If you try it, everyone needs the mod. Earth and Air effects don't sync between players yet, so they may only work for the host. Co-op support comes in a later version.
+Everyone needs the mod, at the same version. If someone in the run doesn't have it, Earth and Air aren't offered that run. Every player's Earth and Air count, and you see each other's cracks and lifts. **Co-op hasn't been tested with two players yet**, so let me know if something's off.
 
 ## Settings
 

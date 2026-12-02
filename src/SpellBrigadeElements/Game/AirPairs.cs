@@ -123,14 +123,12 @@ internal static class AirPairs
         if (Strikes.Count == 0) return;
         var list = Strikes.ToArray();
         Strikes.Clear();
-        var local = PlayerAccess.Local(Time.unscaledTime);
-        var stats = local?.stats;
-        if (local == null || stats == null) return;
         foreach (var s in list)
         {
             try
             {
-                if (s.Enemy == null || s.Enemy.WasCollected || s.Owner != local.OwnerClientId) continue;
+                var stats = PlayerAccess.Of(s.Owner, Time.unscaledTime)?.stats; // the caster's, also a teammate's
+                if (stats == null || s.Enemy == null || s.Enemy.WasCollected) continue;
                 var health = s.Enemy.hitbox == null ? null : s.Enemy.hitbox.HealthContainer;
                 if (health == null || health.CurrentHealth <= 0f) continue;
                 var lightning = EarthPairs.Handlers(s.Enemy)?.lightningEffectHandler;
