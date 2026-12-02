@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.47
+
+- New public show-only API for other mods, `SpellBrigadeElements.ElementsVisuals`: `ShowEarth(GameObject enemy, float radius)`, `ShowEarthAt(Vector3 position, float radius)` (radius 0 = configured) and `ShowAir(GameObject enemy, float strength)`. They play the crack + burst or the lift + whirlwind only: no Hitbox.Hit, damage, freeze, landing thud or Stoneskin. For Hourglass to show its cog hits' Earth/Air on joining players (whose PCs never see that host-made hit).
+
 ## 0.6.46
 
 - Performance: player lookups (local wizard, teammates, co-op hello) read GameplayPlayerManager.Instance.Identities instead of a FindObjectsOfType scene search twice a second (it ran whenever no wizard was cached, e.g. in menus, and on every co-op check). The Stoneskin bar's HUD lookup retries every 5 s instead of 1 s; the Air tornado art search retries at most 6 times, 30 s apart (was 20, 10 s apart). The Stoneskin log reads health from the local identity.

@@ -32,6 +32,40 @@ internal static class EarthBursts
     public static bool Bursting => _bursting;
     private static int _blockedInBurst;
 
+    // Show-only cracks (ElementsVisuals.ShowEarth): the look of a crack and its burst, nothing else.
+    private static readonly System.Collections.Generic.List<(Vector3 At, float Radius, Visuals.Decal? Decal, float Due)> Shown = new();
+
+    public static bool ShowOnly(Vector3 at, float radius)
+    {
+        if (Shown.Count >= 40) return false;
+        if (radius <= 0f) radius = _tuning.BurstRadius;
+        var decal = Visuals.StartCrack(at, radius, _tuning.CrackDelay);
+        Shown.Add((at, radius, decal, Time.time + _tuning.CrackDelay));
+        if (ModConfig.VerboseLog.Value && _loggedShown++ < 3)
+            ModLog.Info(FormattableString.Invariant($"Earth: show-only crack at {at} (another mod's hit), bursts in {_tuning.CrackDelay:0.##} s."));
+        return true;
+    }
+
+    private static int _loggedShown;
+
+    private static void UpdateShown(float now)
+    {
+        for (var i = Shown.Count - 1; i >= 0; i--)
+        {
+            var s = Shown[i];
+            if (now < s.Due) continue;
+            Shown.RemoveAt(i);
+            try
+            {
+                Visuals.Burst(s.At, s.Radius, s.Decal, true);
+            }
+            catch (Exception ex)
+            {
+                ModLog.ErrorThrottled("show-earth-burst", ex, Time.unscaledTime);
+            }
+        }
+    }
+
     /// <summary>Called from the damage hook. Must never throw.</summary>
     public static void OnEarthHit(float damage, DamageInfo info, HealthContainer target, bool isDouble)
     {
@@ -118,6 +152,7 @@ internal static class EarthBursts
         Visuals.Update(now);
         EarthPairs.Update(now);
         Stoneskin.Update(now, _tuning);
+        if (Shown.Count > 0) UpdateShown(now);
         if (Schedule.Count == 0) return;
         foreach (var burst in Schedule.Due(now, _tuning))
         {
@@ -135,6 +170,7 @@ internal static class EarthBursts
     public static void Clear()
     {
         Schedule.Clear();
+        Shown.Clear();
         Visuals.Clear();
         EarthSpikes.Clear();
         EarthPairs.Clear();

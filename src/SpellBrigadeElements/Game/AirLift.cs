@@ -43,6 +43,29 @@ internal static class AirLift
 
     public static float DamageBonus => _tuning.DamageTakenBonus;
 
+    /// <summary>
+    /// Show-only lift (ElementsVisuals.ShowAir): the model rises with the whirlwind and comes down without a thud.
+    /// No freeze stack (the host's real lift freezes the enemy), no damage.
+    /// </summary>
+    public static bool ShowOnly(GameObject go, float strength)
+    {
+        var enemy = go.GetComponent<Enemy>() ?? go.GetComponentInParent<Enemy>();
+        var health = enemy?.hitbox?.HealthContainer;
+        if (enemy == null || health == null || health.CurrentHealth <= 0f) return false;
+        var key = health.Pointer.ToInt64();
+        var payload = new Info { Owner = ulong.MaxValue, Enemy = enemy, Visuals = enemy.visualsRoot };
+        var pos = enemy.transform.position;
+        var result = Air.Hit(key, pos.x, pos.z, 1f, false, true, false, Time.time, _tuning, payload,
+            float.IsNaN(strength) || strength <= 0f ? 1f : Math.Min(1f, strength), true);
+        if (result != LiftResult.Lifted) return false;
+        if (payload.Visuals != null) payload.BaseLocal = payload.Visuals.localPosition;
+        if (ModConfig.VerboseLog.Value && _loggedShown++ < 3)
+            ModLog.Info($"Air: show-only lift of '{enemy.EnemyType}' (another mod's hit).");
+        return true;
+    }
+
+    private static int _loggedShown;
+
     /// <summary>Called from the damage hook. Must never throw.</summary>
     public static void OnAirHit(float damage, DamageInfo info, HealthContainer target, bool isDouble)
     {
