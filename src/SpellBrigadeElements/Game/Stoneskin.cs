@@ -77,9 +77,8 @@ internal static class Stoneskin
     {
         try
         {
-            var h = Object.FindObjectsOfType<PlayerHealthContainer>();
-            foreach (var p in h)
-                if (p != null && p.IsLocalPlayer()) return FormattableString.Invariant($"{p.CurrentHealth:0}/{p.MaxHealth:0}");
+            var p = PlayerAccess.Local(Time.unscaledTime)?.GetComponentInChildren<PlayerHealthContainer>();
+            if (p != null) return FormattableString.Invariant($"{p.CurrentHealth:0}/{p.MaxHealth:0}");
         }
         catch
         {
@@ -146,7 +145,7 @@ internal static class Stoneskin
         {
             _bar = null;
             if (Time.unscaledTime < _nextLookup) return false;
-            _nextLookup = Time.unscaledTime + 1f;
+            _nextLookup = Time.unscaledTime + 5f; // a whole-scene search: rare retries only
             _display = Object.FindObjectOfType<PlayerHealthDisplay>();
             if (_display == null) return false;
         }

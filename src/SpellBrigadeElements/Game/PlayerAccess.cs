@@ -1,13 +1,11 @@
 namespace SpellBrigadeElements.Game;
 
 using System.Collections.Generic;
-using Il2CppInterop.Runtime;
-using Object = UnityEngine.Object;
 
 /// <summary>
 /// The wizards in the mission, by their network client id. The game runs every player's spells on every PC (only the
 /// host's copy really damages enemies), so Earth and Air handle every player's hits, each with that player's stats.
-/// Looked up at most twice a second (a new identity per player every level).
+/// Read from the game's GameplayPlayerManager at most twice a second (a new identity per player every level).
 /// </summary>
 internal static class PlayerAccess
 {
@@ -66,16 +64,20 @@ internal static class PlayerAccess
         }
     }
 
+    // 0.6.46 (performance): the game's GameplayPlayerManager keeps the identities, so no whole-scene search
+    // (FindObjectsOfType walked 200k+ objects twice a second, a dropped frame on a weak laptop).
     private static void Refresh(float now)
     {
         if (now < _nextLookup) return;
         _nextLookup = now + 0.5f;
         ByClient.Clear();
-        var found = Object.FindObjectsOfType(Il2CppType.Of<GameplayPlayerIdentity>());
-        if (found == null) return;
-        foreach (var obj in found)
+        var manager = GameplayPlayerManager.Instance;
+        if (manager == null) return;
+        var list = manager.Identities;
+        if (list == null) return;
+        for (var i = 0; i < list.Count; i++)
         {
-            var identity = obj?.TryCast<GameplayPlayerIdentity>();
+            var identity = list[i]?.TryCast<GameplayPlayerIdentity>();
             if (!Alive(identity)) continue;
             ByClient[identity!.OwnerClientId] = identity;
             if (identity.IsOwner) _local = identity;

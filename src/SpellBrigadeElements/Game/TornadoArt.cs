@@ -26,8 +26,8 @@ internal static class TornadoArt
     public static GameObject? Template(Transform root, float now)
     {
         if (_template != null) return _template;
-        if (now < _nextScan || _scans >= 20) return null;
-        _nextScan = now + 10f;
+        if (now < _nextScan || _scans >= 6) return null; // 0.6.46: fewer whole-scene searches (was 20 every 10 s)
+        _nextScan = now + 30f;
         _scans++;
         var source = FromTornadoPrefab() ?? ByName("Tornado_Default");
         if (source == null)

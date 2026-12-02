@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.46
+
+- Performance: player lookups (local wizard, teammates, co-op hello) read GameplayPlayerManager.Instance.Identities instead of a FindObjectsOfType scene search twice a second (it ran whenever no wizard was cached, e.g. in menus, and on every co-op check). The Stoneskin bar's HUD lookup retries every 5 s instead of 1 s; the Air tornado art search retries at most 6 times, 30 s apart (was 20, 10 s apart). The Stoneskin log reads health from the local identity.
+
 ## 0.6.45
 
 - Performance (performance thread, PR #3): a recoloured spell copy stops its per-frame property-block check after 10 quiet frames when it has no Animator and no Dice; the Stoneskin bar text is only rewritten when the whole number changes.
