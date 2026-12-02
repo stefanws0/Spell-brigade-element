@@ -501,8 +501,17 @@ public class LookApplier : MonoBehaviour
     private Il2CppSystem.Collections.Generic.List<Renderer>? _renderers;
     private static MaterialPropertyBlock? _block;
 
+    // Most spell copies (plain projectiles) have no animator and never get a property block: after a few frames
+    // without one, the per-frame check stops for this spawn (it would read every renderer every frame for nothing).
+    private const int QuietFrames = 10;
+    private int _frames;
+    private bool _sawBlock, _idle;
+
     public void OnEnable()
     {
+        _frames = 0;
+        _sawBlock = false;
+        _idle = false;
         try
         {
             ElementLook.ApplyOnSpawn(gameObject);
@@ -518,7 +527,7 @@ public class LookApplier : MonoBehaviour
     // which overrides the recoloured material. Map any unmapped property-block colour after the animators ran.
     public void LateUpdate()
     {
-        if (_palette == null) return;
+        if (_palette == null || _idle) return;
         try
         {
             if (_renderers == null)
@@ -532,6 +541,7 @@ public class LookApplier : MonoBehaviour
             {
                 var r = _renderers[i];
                 if (r == null || !r.HasPropertyBlock()) continue;
+                _sawBlock = true;
                 var m = r.sharedMaterial;
                 if (m == null) continue;
                 r.GetPropertyBlock(_block);
@@ -548,6 +558,9 @@ public class LookApplier : MonoBehaviour
                 }
                 if (changed) r.SetPropertyBlock(_block);
             }
+
+            if (!_sawBlock && _frames < QuietFrames && ++_frames == QuietFrames)
+                _idle = GetComponentsInChildren<Animator>(true).Length == 0; // an animator may start writing later: keep checking
         }
         catch (Exception)
         {
