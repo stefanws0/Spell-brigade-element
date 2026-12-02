@@ -34,16 +34,20 @@ public sealed class EarthTuning
     /// <summary>A burst hits at most this many enemies, nearest to the crack first. 0 = no limit.</summary>
     public int BurstMaxTargets { get; set; } = 4;
 
-    /// <summary>Armor added per Stoneskin stack.</summary>
-    public float ArmorPerStack { get; set; } = 2f;
+    /// <summary>Stoneskin: shield HP each burst that hits something adds.</summary>
+    public float ShieldPerBurst { get; set; } = 40f;
 
-    /// <summary>How long one Stoneskin stack lasts, in seconds.</summary>
-    public float StackSeconds { get; set; } = 4f;
+    /// <summary>Stoneskin: most shield HP with Earth.</summary>
+    public float MaxShield { get; set; } = 200f;
 
-    public int MaxStacks { get; set; } = 5;
+    /// <summary>Stoneskin: most shield HP with Earth + Earth.</summary>
+    public float MaxShieldDouble { get; set; } = 320f;
 
-    /// <summary>Earth + Earth's higher stack cap.</summary>
-    public int MaxStacksDouble { get; set; } = 8;
+    /// <summary>Stoneskin: seconds the shield holds after the last burst that added to it.</summary>
+    public float ShieldHoldSeconds { get; set; } = 5f;
+
+    /// <summary>Stoneskin: seconds the shield then takes to crumble away.</summary>
+    public float ShieldFadeSeconds { get; set; } = 1.5f;
 
     // ---- pairs ----
 

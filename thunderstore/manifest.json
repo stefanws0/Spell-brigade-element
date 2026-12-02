@@ -1,6 +1,6 @@
 {
   "name": "Elements",
-  "version_number": "0.6.42",
+  "version_number": "0.6.43",
   "website_url": "https://github.com/stefanws0/Spell-brigade-element",
   "description": "Earth and Air elements for spell infusions, with doubles and 11 combos. Earth cracks and bursts, Air throws enemies up.",
   "dependencies": [

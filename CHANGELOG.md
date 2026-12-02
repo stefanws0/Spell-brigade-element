@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.43
+
+- Stoneskin is a shield now (Stefan, 2 Dec): each Earth burst that hits something adds 40 shield HP (cap 200, Earth + Earth 320). Damage comes out of the shield before your health (prefix on PlayerHealthContainer.RemoveHealthOnOwner, runs on the wizard's own PC, so co-op players each guard only themselves). It holds 5 s after the last top-up, then crumbles over 1.5 s. The old armor stacks and their [Stoneskin] config keys are gone; new keys under [Stoneskin shield] and Visuals.StoneskinBar.
+- The shield shows as a brown copy of the health bar to the right of it, with the shield HP as its number.
+- Self-test step 730: builds a shield with an Earth spell, captures the bar, sends a test hit through RemoveHealthOnOwner and checks the shield took it.
+
 ## 0.6.42
 
 - Same code as 0.6.41. Player-facing store texts: new README (Earth, Air, doubles, combos, shop rules, looks, co-op status), manifest description and a player changelog (thunderstore/CHANGELOG.md, now the one packed into the zip).

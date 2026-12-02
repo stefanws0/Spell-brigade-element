@@ -41,8 +41,9 @@ internal static class KitSelfTest
             add.Invoke(null, new object[] { Mod, "Dark combos (Air + Dark, Earth + Dark)", 700, (Func<IEnumerator>)DarkCombos });
             add.Invoke(null, new object[] { Mod, "element names (escape menu)", 710, (Func<IEnumerator>)Names });
             add.Invoke(null, new object[] { Mod, "Earth/Air spell look audit (every spell)", 720, (Func<IEnumerator>)LookAudit });
+            add.Invoke(null, new object[] { Mod, "Stoneskin shield and its bar", 730, (Func<IEnumerator>)ShieldBar });
             BepInEx.Logging.Logger.Listeners.Add(Watch);
-            ModLog.Info("Self-test: Test Kit found, Elements steps registered (orders 698, 700, 710, 720).");
+            ModLog.Info("Self-test: Test Kit found, Elements steps registered (orders 698, 700, 710, 720, 730).");
         }
         catch (Exception ex)
         {
@@ -441,6 +442,60 @@ internal static class KitSelfTest
         {
             Mark($"live look failed ({ex.GetType().Name}: {ex.Message})");
         }
+    }
+
+    /// <summary>
+    /// Step 730: Stoneskin as a shield (0.6.43). Makes sure one spell is Earth, waits for bursts to build the shield,
+    /// captures the brown bar next to the health bar, then sends a hit through RemoveHealthOnOwner: the shield prefix
+    /// runs first and takes it (the Test Kit's god mode then skips the game's health removal).
+    /// </summary>
+    private static IEnumerator ShieldBar()
+    {
+        var stats = PlayerAccess.Local(Time.unscaledTime)?.stats;
+        if (stats == null) throw new InvalidOperationException("no local player stats");
+        var manager = NetworkSingleton<ImprovementsManager>.Instance;
+        if (manager == null) throw new InvalidOperationException("no ImprovementsManager");
+        var spells = stats.GetEquippedSpells();
+        var earth = 0;
+        SpellType? free = null;
+        for (var i = 0; i < spells.Count; i++)
+        {
+            var e = stats.GetElement(spells[i]);
+            if (Elements.IsEarth(e)) earth++;
+            if (e == ElementType.None && free == null) free = spells[i];
+        }
+        if (earth == 0 && free != null)
+        {
+            manager.AddSpellInfusion(free.Value, Elements.Earth);
+            earth = 1;
+            yield return 0.5f;
+        }
+        Mark($"{earth} Earth spell(s) for the shield");
+        Check(earth > 0, "a spell has Earth");
+
+        var gameUntil = Time.time + 25f;
+        var until = Time.realtimeSinceStartup + 28f;
+        yield return (Func<bool>)(() => Time.time > gameUntil || Time.realtimeSinceStartup > until || Stoneskin.Value >= 100f);
+        yield return 0.3f;
+        Mark($"shield {Stoneskin.Value:0}/{Stoneskin.Cap:0} after the wait");
+        Capture("stoneskin-bar");
+        Check(Stoneskin.Value > 0f, $"bursts built a shield ({Stoneskin.Value:0}/{Stoneskin.Cap:0})");
+        Check(Stoneskin.BarShowing, "the brown shield bar is showing");
+
+        PlayerHealthContainer? me = null;
+        foreach (var p in UnityEngine.Object.FindObjectsOfType<PlayerHealthContainer>())
+            if (p != null && p.IsLocalPlayer()) me = p;
+        if (me == null) throw new InvalidOperationException("no local PlayerHealthContainer");
+        var hit = Mathf.Min(60f, Stoneskin.Value * 0.5f);
+        var before = Stoneskin.Value;
+        var absorbedBefore = Stoneskin.AbsorbedTotal;
+        var health = me.CurrentHealth;
+        me.RemoveHealthOnOwner(hit, me.LastDamageInfo);
+        var took = Stoneskin.AbsorbedTotal - absorbedBefore;
+        Mark($"test hit {hit:0.#}: shield {before:0} -> {Stoneskin.Value:0}, took {took:0.#}; health {health:0} -> {me.CurrentHealth:0}");
+        Check(Mathf.Abs(took - hit) < 0.5f, $"the shield took the whole {hit:0.#} hit (took {took:0.#})");
+        yield return 0.2f;
+        Capture("stoneskin-bar-after-hit");
     }
 
     private static IEnumerator DarkCombos()

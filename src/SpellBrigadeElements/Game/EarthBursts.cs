@@ -218,7 +218,7 @@ internal static class EarthBursts
         {
             _loggedBursts++;
             ModLog.Info(FormattableString.Invariant(
-                $"Earth: burst {burst.Index + 1} for {burst.Damage:0.#} hit {hits} enemy(ies) ({capped} already hit by another burst); Stoneskin stacks: {Stoneskin.Count}."));
+                $"Earth: burst {burst.Index + 1} for {burst.Damage:0.#} hit {hits} enemy(ies) ({capped} already hit by another burst); Stoneskin shield: {Stoneskin.Value:0}."));
         }
     }
 

@@ -73,7 +73,9 @@ public class ElementsRunner : MonoBehaviour
 
     public void LateUpdate()
     {
-        if (!_started || !ModConfig.AirEnabled.Value) return;
+        if (!_started) return;
+        if (ModConfig.EarthEnabled.Value) Stoneskin.LateUpdate();
+        if (!ModConfig.AirEnabled.Value) return;
         try
         {
             AirLift.LateUpdate(Time.time);

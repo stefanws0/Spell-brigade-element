@@ -51,6 +51,10 @@ internal static class Hooks
         // with a TrailAndParticleResetter whose trail or particle list holds a dead reference, and Reset() throws a
         // NullReferenceException for every shot (Player.log stack: ProjectileController.ResetProjectile). The guard
         // drops dead entries and resets what is left, so the pool keeps working.
+        // Stoneskin's shield takes damage first. Runs on the wizard's own PC (co-op too); First so the Test Kit's god
+        // mode, which skips this method, can't hide it from the self-test.
+        Patch("stoneskin-shield", typeof(PlayerHealthContainer), nameof(PlayerHealthContainer.RemoveHealthOnOwner),
+            new[] { typeof(float), typeof(DamageInfo) }, prefix: nameof(ShieldPrefix), priority: Priority.First);
         Patch("projectile-reset", typeof(TrailAndParticleResetter), nameof(TrailAndParticleResetter.Reset),
             Type.EmptyTypes, prefix: nameof(ResetterPrefix));
         // Round 57: Summon and Fist with Earth/Air threw ArgumentOutOfRangeException in the game's random-element roll
@@ -142,7 +146,7 @@ internal static class Hooks
     }
 
     private static void Patch(string key, Type type, string name, Type[] args, string? prefix = null, string? postfix = null,
-        string? finalizer = null)
+        string? finalizer = null, int priority = -1)
     {
         Installed[key] = false;
         var label = $"{type.Name}.{name}";
@@ -163,7 +167,7 @@ internal static class Hooks
 
             ModLog.Step($"Patch '{key}': {label} ({why})");
             Plugin.Harmony.Patch(method,
-                prefix: prefix == null ? null : new HarmonyMethod(AccessTools.Method(typeof(Hooks), prefix)),
+                prefix: prefix == null ? null : new HarmonyMethod(AccessTools.Method(typeof(Hooks), prefix), priority),
                 postfix: postfix == null ? null : new HarmonyMethod(AccessTools.Method(typeof(Hooks), postfix)),
                 finalizer: finalizer == null ? null : new HarmonyMethod(AccessTools.Method(typeof(Hooks), finalizer)));
             ModLog.Step($"Patch '{key}': ok");
@@ -378,6 +382,20 @@ internal static class Hooks
     }
 
     private static int _resetterFixes;
+
+    private static void ShieldPrefix(PlayerHealthContainer __instance, ref float amount)
+    {
+        try
+        {
+            if (!ModConfig.EarthEnabled.Value || Stoneskin.Value <= 0f || amount <= 0f) return;
+            if (__instance == null || !__instance.IsLocalPlayer()) return;
+            amount = Stoneskin.Absorb(amount);
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("stoneskin-shield", ex, UnityEngine.Time.unscaledTime);
+        }
+    }
 
     private static bool ResetterPrefix(TrailAndParticleResetter __instance)
     {

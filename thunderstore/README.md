@@ -5,8 +5,8 @@ Two new elements for The Spell Brigade's spell infusions: **Earth** and **Air**.
 ## Earth: Aftershock and Stoneskin
 
 - **Aftershock:** an Earth hit cracks the ground under the enemy. A second later the crack bursts and damages the enemies around it, for 30% of the hit.
-- **Stoneskin:** every burst that hits something gives you a few seconds of armor (+2 armor per stack, 4 seconds each, up to 5 stacks).
-- **Earth + Earth:** each crack bursts twice, and you can hold up to 8 Stoneskin stacks.
+- **Stoneskin:** every burst that hits something adds 40 HP to a stone shield (up to 200). The shield takes damage before your health and shows as a brown bar next to your health bar. It holds for 5 seconds after the last burst, then crumbles.
+- **Earth + Earth:** each crack bursts twice, and the shield holds up to 320.
 
 ## Air: Updraft
 
@@ -50,4 +50,4 @@ Built for solo. **Co-op hasn't been tested yet.** If you try it, everyone needs 
 
 ## Settings
 
-Everything is tunable in `BepInEx/config/com.stefanws0.spellbrigadeelements.cfg`: damage, radius, timings, Stoneskin, each combo, and the visuals. Set `Earth` or `Air` to false to turn an element off. Edit the file with the game closed, because the game rewrites it on exit.
+Everything is tunable in `BepInEx/config/com.stefanws0.spellbrigadeelements.cfg`: damage, radius, timings, the Stoneskin shield, each combo, and the visuals. Set `Earth` or `Air` to false to turn an element off. Edit the file with the game closed, because the game rewrites it on exit.

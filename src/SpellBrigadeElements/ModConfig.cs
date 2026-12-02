@@ -49,10 +49,12 @@ internal static class ModConfig
     public static ConfigEntry<int> BurstMaxTargets = null!;
     public static ConfigEntry<int> BalanceVersion = null!;
 
-    public static ConfigEntry<float> ArmorPerStack = null!;
-    public static ConfigEntry<float> StackSeconds = null!;
-    public static ConfigEntry<int> MaxStacks = null!;
-    public static ConfigEntry<int> MaxStacksDouble = null!;
+    public static ConfigEntry<float> ShieldPerBurst = null!;
+    public static ConfigEntry<float> MaxShield = null!;
+    public static ConfigEntry<float> MaxShieldDouble = null!;
+    public static ConfigEntry<float> ShieldHoldSeconds = null!;
+    public static ConfigEntry<float> ShieldFadeSeconds = null!;
+    public static ConfigEntry<bool> ShieldBar = null!;
 
     public static ConfigEntry<bool> AnimatedArt = null!;
     public static ConfigEntry<bool> UnityEffects = null!;
@@ -161,14 +163,19 @@ internal static class ModConfig
             "Internal: which balance migration ran on this file. Don't edit.");
         MigrateBalance();
 
-        ArmorPerStack = cfg.Bind("Stoneskin", "ArmorPerStack", 2f,
-            new ConfigDescription("Armor per Stoneskin stack.", new AcceptableValueRange<float>(0f, 50f)));
-        StackSeconds = cfg.Bind("Stoneskin", "StackSeconds", 4f,
-            new ConfigDescription("How long one stack lasts.", new AcceptableValueRange<float>(0.5f, 30f)));
-        MaxStacks = cfg.Bind("Stoneskin", "MaxStacks", 5,
-            new ConfigDescription("Stack cap with Earth.", new AcceptableValueRange<int>(0, 50)));
-        MaxStacksDouble = cfg.Bind("Stoneskin", "MaxStacksDouble", 8,
-            new ConfigDescription("Stack cap with Earth + Earth.", new AcceptableValueRange<int>(0, 50)));
+        // 0.6.43: Stoneskin is a shield now (Stefan, 2 Dec). The old armor keys ([Stoneskin]) are no longer read.
+        ShieldPerBurst = cfg.Bind("Stoneskin shield", "ShieldPerBurst", 40f,
+            new ConfigDescription("Shield HP each Earth burst that hits something adds. The shield takes damage before your HP.",
+                new AcceptableValueRange<float>(0f, 1000f)));
+        MaxShield = cfg.Bind("Stoneskin shield", "MaxShield", 200f,
+            new ConfigDescription("Most shield HP with Earth.", new AcceptableValueRange<float>(0f, 5000f)));
+        MaxShieldDouble = cfg.Bind("Stoneskin shield", "MaxShieldDouble", 320f,
+            new ConfigDescription("Most shield HP with Earth + Earth.", new AcceptableValueRange<float>(0f, 5000f)));
+        ShieldHoldSeconds = cfg.Bind("Stoneskin shield", "HoldSeconds", 5f,
+            new ConfigDescription("Seconds the shield holds after the last burst that added to it.", new AcceptableValueRange<float>(0.5f, 60f)));
+        ShieldFadeSeconds = cfg.Bind("Stoneskin shield", "FadeSeconds", 1.5f,
+            new ConfigDescription("Seconds the shield then takes to crumble away.", new AcceptableValueRange<float>(0f, 30f)));
+        ShieldBar = cfg.Bind("Visuals", "StoneskinBar", true, "Show the Stoneskin shield as a brown bar to the right of your health bar.");
 
         GameArt = cfg.Bind("Visuals", "GameArt", true, "Dress the Earth effects in the game's own crack, smoke and rock art (found at runtime).");
         UnityEffects = cfg.Bind("Visuals", "UnityEffects", true, "Use the Unity-built particle effects for the crack and burst when this build has them.");
@@ -232,9 +239,10 @@ internal static class ModConfig
         BurstHitCooldown = BurstHitCooldown.Value,
         MaxPendingCracks = MaxPendingCracks.Value,
         BurstMaxTargets = BurstMaxTargets.Value,
-        ArmorPerStack = ArmorPerStack.Value,
-        StackSeconds = StackSeconds.Value,
-        MaxStacks = MaxStacks.Value,
-        MaxStacksDouble = MaxStacksDouble.Value,
+        ShieldPerBurst = ShieldPerBurst.Value,
+        MaxShield = MaxShield.Value,
+        MaxShieldDouble = MaxShieldDouble.Value,
+        ShieldHoldSeconds = ShieldHoldSeconds.Value,
+        ShieldFadeSeconds = ShieldFadeSeconds.Value,
     };
 }
