@@ -160,7 +160,13 @@ internal static class KitSelfTest
         }
         var until = Time.realtimeSinceStartup + 15f;
         yield return (Func<bool>)(() => ShopRules.Written.Count > 0 || Time.realtimeSinceStartup > until);
-        yield return 2.5f; // round 38: the cards were on screen (still fading in) 2 s after their text was written
+        // Round 55: the capture showed no shop at all. Wait (in real time) until the shop panel is really up, give
+        // its cards 1.5 s to fade in, and say in the log whether it was up at the shot.
+        var panelUntil = Time.realtimeSinceStartup + 10f;
+        yield return (Func<bool>)(() => ShopPanelUp() || Time.realtimeSinceStartup > panelUntil);
+        var settle = Time.realtimeSinceStartup + 1.5f;
+        yield return (Func<bool>)(() => Time.realtimeSinceStartup > settle);
+        Mark($"shop panel {(ShopPanelUp() ? "up" : "NOT up")} at the card capture");
         Capture("shop-card-text");
         ShopRules.TestCards = false;
         var texts = new List<string>(ShopRules.Written);
@@ -176,6 +182,12 @@ internal static class KitSelfTest
         // No pick and no close here: StoreManager.ExitStoreRpc doesn't exist in this game build (round 28:
         // MissingMethodException failed the whole step). The Test Kit closes the leftover shop before step 700.
         yield return 1f;
+    }
+
+    private static bool ShopPanelUp()
+    {
+        try { return NetworkSingleton<StoreManager>.Instance?.IsShopPanelActive == true; }
+        catch { return false; }
     }
 
     private static bool NoShopPending()

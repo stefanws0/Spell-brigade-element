@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.35
+
+- Self-test step 698 waits (real time) until the infusion shop panel is up plus 1.5 s before its card capture, and logs whether the panel was up (round 55 captured no shop).
+
 ## 0.6.34
 
 - Self-test step 720 always gives Dice Earth, so the Earth Dice shade shows up in its captures.
