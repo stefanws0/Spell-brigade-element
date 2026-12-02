@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.32
+
+- The Earth and Air shop cards get their own colours again (panel lines, highlight, frame): Air was still Lightning blue. The recolour was switched off in 0.6.29 over NullReferenceExceptions that turned out to come from the Turret projectile pool (fixed in 0.6.31).
+
 ## 0.6.31
 
 - Fix: a Turret infused Dark and then Air no longer spams NullReferenceExceptions. Its pooled projectiles came back with a dead trail or particle reference and the game's projectile reset threw on every shot; the reset now drops dead references first (logs the first few). The Turret diagnostics from 0.6.30 are removed.

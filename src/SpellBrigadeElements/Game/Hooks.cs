@@ -557,8 +557,9 @@ internal static class Hooks
             }
             if (infusion != null) infusion._Element_k__BackingField = __state;
             ShopRules.WriteCardText(__instance, __state);
-            // CardColours is off: 0.6.28 (with it) logged 105 bare NullReferenceExceptions from the shop step on, and
-            // 0.6.27 (without it) none (rounds 41/42). Kept for a safer retry.
+            // Back on in 0.6.32: the NREs blamed on it in 0.6.29 came from the Turret projectile pool (fixed in 0.6.31).
+            try { CardColours(__instance, __state); }
+            catch (Exception ex) { ModLog.Warn($"Shop card colours: {ex.Message}"); }
         }
         catch (Exception ex)
         {
