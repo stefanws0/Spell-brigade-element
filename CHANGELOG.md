@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.38
+
+- Fix: Summon and Fist with Earth or Air lost hits to an ArgumentOutOfRangeException in the game's random-element roll (19x in round 57). The roll now keeps the spell's own new element.
+- Energy Zone in Earth/Air: its floor colour comes from a property block the animator writes every frame (yellow). Recoloured spells now map unmapped property-block colours after the animators run (also covers the Dice face glow).
+- Step 720: with Dice forced to Earth, the other spells alternate on their own (Air first), so the Energy Zone gets Air.
+
 ## 0.6.37
 
 - Earth/Air Dice: the face glow (Dice.emissionColor, gold, applied at runtime) is mapped into the element palette too; Earth darkened like the body.

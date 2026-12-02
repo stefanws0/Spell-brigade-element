@@ -432,6 +432,15 @@ internal static class ElementLook
     }
 
     /// <summary>Re-applies the VFX graph colours when a spell copy is spawned, in case the graph resets them.</summary>
+    /// <summary>The palette of a recoloured copy's instance (by its name suffix), or null.</summary>
+    public static Palette? PaletteOf(GameObject go)
+    {
+        var name = go.name;
+        foreach (var kv in BySuffix)
+            if (name.Contains(kv.Key)) return kv.Value;
+        return null;
+    }
+
     public static void ApplyOnSpawn(GameObject go)
     {
         var name = go.name;
@@ -481,15 +490,61 @@ public class LookApplier : MonoBehaviour
     {
     }
 
+    private ElementLook.Palette? _palette;
+    private Il2CppSystem.Collections.Generic.List<Renderer>? _renderers;
+    private static MaterialPropertyBlock? _block;
+
     public void OnEnable()
     {
         try
         {
             ElementLook.ApplyOnSpawn(gameObject);
+            _palette = ElementLook.PaletteOf(gameObject);
         }
         catch (Exception)
         {
             // never break a spell over its colours
+        }
+    }
+
+    // Round 57: the Energy Zone floor is coloured through a property block its animator writes every frame (yellow),
+    // which overrides the recoloured material. Map any unmapped property-block colour after the animators ran.
+    public void LateUpdate()
+    {
+        if (_palette == null) return;
+        try
+        {
+            if (_renderers == null)
+            {
+                _renderers = new Il2CppSystem.Collections.Generic.List<Renderer>();
+                foreach (var r in GetComponentsInChildren<Renderer>(true))
+                    if (r.TryCast<MeshRenderer>() != null || r.TryCast<SkinnedMeshRenderer>() != null) _renderers.Add(r);
+            }
+            _block ??= new MaterialPropertyBlock();
+            for (var i = 0; i < _renderers.Count; i++)
+            {
+                var r = _renderers[i];
+                if (r == null || !r.HasPropertyBlock()) continue;
+                var m = r.sharedMaterial;
+                if (m == null) continue;
+                r.GetPropertyBlock(_block);
+                var changed = false;
+                foreach (var id in ElementLook.ColorIds(m))
+                {
+                    if (!_block.HasColor(id)) continue;
+                    var c = _block.GetColor(id);
+                    var max = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+                    var k = max > 1f ? max : 1f;
+                    if (_palette.IsMapped(c.r / k, c.g / k, c.b / k)) continue;
+                    _block.SetColor(id, ElementLook.Map(c, _palette));
+                    changed = true;
+                }
+                if (changed) r.SetPropertyBlock(_block);
+            }
+        }
+        catch (Exception)
+        {
+            _palette = null; // stop trying on this object
         }
     }
 }

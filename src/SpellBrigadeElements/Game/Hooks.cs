@@ -53,6 +53,10 @@ internal static class Hooks
         // drops dead entries and resets what is left, so the pool keeps working.
         Patch("projectile-reset", typeof(TrailAndParticleResetter), nameof(TrailAndParticleResetter.Reset),
             Type.EmptyTypes, prefix: nameof(ResetterPrefix));
+        // Round 57: Summon and Fist with Earth/Air threw ArgumentOutOfRangeException in the game's random-element roll
+        // (19x, from CreateSpellDamageInfo), so those hits were lost. A new element simply keeps its own element.
+        Patch("random-element", typeof(RandomElementDeterminer), nameof(RandomElementDeterminer.Determine),
+            new[] { typeof(SpellType) }, finalizer: nameof(DetermineFinalizer));
         Patch("popup", typeof(DamagePopupFactory), nameof(DamagePopupFactory.CreateEnemyDamagePopup),
             new[] { typeof(ElementType), typeof(bool) }, prefix: nameof(PopupPrefix), postfix: nameof(PopupPostfix));
         // The pools are keyed by the stand-in element (Earth + Dark -> Dark), so the "which elements are active" set
@@ -350,6 +354,27 @@ internal static class Hooks
                         $"(mod hit: {AirLift.Landing != 0}): {__exception}");
         }
         return __exception;
+    }
+
+    private static int _determineFixes;
+
+    private static Exception? DetermineFinalizer(Exception? __exception, RandomElementDeterminer __instance, SpellType spellType,
+        ref ElementType __result)
+    {
+        if (__exception == null) return null;
+        try
+        {
+            var element = __instance.playerStats.GetElement(spellType);
+            if (!Elements.IsNew(element)) return __exception;
+            __result = element;
+            if (_determineFixes++ < 3)
+                ModLog.Warn($"Random element roll for {spellType} with {Elements.DisplayName(element)} failed in the game; it keeps {Elements.DisplayName(element)} ({_determineFixes}).");
+            return null;
+        }
+        catch
+        {
+            return __exception;
+        }
     }
 
     private static int _resetterFixes;
