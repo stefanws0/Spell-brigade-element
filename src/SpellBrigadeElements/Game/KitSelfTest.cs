@@ -387,6 +387,29 @@ internal static class KitSelfTest
                 {
                     mats.Add($"({ex.GetType().Name})");
                 }
+                try
+                {
+                    // Animators and scripts colour through property blocks, which override the material's colours.
+                    if (r.HasPropertyBlock())
+                    {
+                        var block = new MaterialPropertyBlock();
+                        r.GetPropertyBlock(block);
+                        var m0 = r.sharedMaterial;
+                        if (m0 != null)
+                            foreach (var id in ElementLook.ColorIds(m0))
+                            {
+                                if (!block.HasColor(id)) continue;
+                                var c = block.GetColor(id);
+                                mats.Add($"block #{id} ({c.r:0.##},{c.g:0.##},{c.b:0.##})");
+                            }
+                    }
+                    var anim = r.GetComponentInParent<Animator>();
+                    if (anim != null) mats.Add($"animator {anim.name}");
+                }
+                catch (Exception ex)
+                {
+                    mats.Add($"(block {ex.GetType().Name})");
+                }
                 var line = $"{root}/{r.name} {r.GetIl2CppType().Name}: {string.Join("; ", mats)}";
                 if (!seen.Add(line)) continue;
                 ModLog.Info("Live look: " + line);

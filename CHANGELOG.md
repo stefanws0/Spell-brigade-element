@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.37
+
+- Earth/Air Dice: the face glow (Dice.emissionColor, gold, applied at runtime) is mapped into the element palette too; Earth darkened like the body.
+- The 720 "Live look:" lines also show property-block colours and animators, which override material colours.
+
 ## 0.6.36
 
 - Self-test step 720 logs what the live Dice and Energy Zone objects render with ("Live look:" lines): round 56 showed the Earth Dice still gold and the Air Energy Zone rim yellow although the audit passed.

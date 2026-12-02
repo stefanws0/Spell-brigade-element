@@ -95,6 +95,14 @@ internal static class ElementLook
         BySuffix["_" + p.Name] = p;
         var n = Restyle(copy, p);
         if (p == EarthPalette && prefab.name.StartsWith("Dice", StringComparison.OrdinalIgnoreCase)) Darken(copy, DiceEarthShade);
+        // The dice faces glow in Dice.emissionColor, set at runtime through a property block (gold), not a material.
+        foreach (var d in copy.GetComponentsInChildren<Dice>(true))
+        {
+            var e = Map(d.emissionColor, p);
+            if (p == EarthPalette) e = new Color(e.r * DiceEarthShade, e.g * DiceEarthShade, e.b * DiceEarthShade, e.a);
+            d.emissionColor = e;
+            n.other++;
+        }
         if (_registered) copy.AddComponent<LookApplier>();
         Built++;
         if (_logs++ < 8)
