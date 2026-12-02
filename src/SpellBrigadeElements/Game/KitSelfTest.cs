@@ -385,6 +385,22 @@ internal static class KitSelfTest
                             var ids = ElementLook.ColorIds(m);
                             var c = ids.Length > 0 ? m.GetColor(ids[0]) : Color.clear;
                             mats.Add($"{m.name} [{m.shader?.name}] ({c.r:0.##},{c.g:0.##},{c.b:0.##})");
+                            // Round 61: Fist and Dice meshes still read yellow/gold with a brown first colour. List every
+                            // colour and texture property of their mesh materials.
+                            if ((low.Contains("fist") || low.Contains("dice")) && (r.TryCast<MeshRenderer>() != null || r.TryCast<SkinnedMeshRenderer>() != null))
+                            {
+                                var all = new List<string>();
+                                foreach (var id in ids) { var v = m.GetColor(id); all.Add($"#{id}=({v.r:0.##},{v.g:0.##},{v.b:0.##})"); }
+                                var sh = m.shader;
+                                if (sh != null)
+                                    for (var pi = 0; pi < sh.GetPropertyCount(); pi++)
+                                        if (sh.GetPropertyType(pi) == UnityEngine.Rendering.ShaderPropertyType.Texture)
+                                        {
+                                            var t = m.GetTexture(sh.GetPropertyNameId(pi));
+                                            all.Add($"tex#{sh.GetPropertyNameId(pi)}={(t == null ? "-" : t.name)}");
+                                        }
+                                mats.Add("all: " + string.Join(" ", all));
+                            }
                         }
                 }
                 catch (Exception ex)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.41
+
+- The 720 "Live look:" lines list every colour and texture property of the Fist and Dice mesh materials (both still read yellow/gold in round 61).
+
 ## 0.6.40
 
 - Earth Dice darker still (mesh colours at 45% instead of 60%): the frame edge still read gold in round 60.
