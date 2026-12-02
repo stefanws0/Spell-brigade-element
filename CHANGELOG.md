@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.36
+
+- Self-test step 720 logs what the live Dice and Energy Zone objects render with ("Live look:" lines): round 56 showed the Earth Dice still gold and the Air Energy Zone rim yellow although the audit passed.
+
 ## 0.6.35
 
 - Self-test step 698 waits (real time) until the infusion shop panel is up plus 1.5 s before its card capture, and logs whether the panel was up (round 55 captured no shop).

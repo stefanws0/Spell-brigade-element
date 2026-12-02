@@ -340,6 +340,7 @@ internal static class KitSelfTest
             Capture("earth-air-spells");
             yield return 4f;
             Capture("earth-air-spells-b");
+            LiveLook();
         }
         try
         {
@@ -350,6 +351,52 @@ internal static class KitSelfTest
         catch (Exception ex)
         {
             Mark($"couldn't put the spells' elements back ({ex.GetType().Name})");
+        }
+    }
+
+    // Round 56: the Earth Dice and the Air Energy Zone still looked gold/yellow in the capture although the audit
+    // passed. Log what the live objects really render with (renderer type, materials, first colour), to see whether
+    // they use the recoloured copies at all.
+    private static void LiveLook()
+    {
+        try
+        {
+            var seen = new HashSet<string>();
+            var lines = 0;
+            foreach (var r in UnityEngine.Object.FindObjectsOfType<Renderer>())
+            {
+                if (r == null || lines >= 40) continue;
+                var root = r.transform.root.name;
+                var low = root.ToLowerInvariant();
+                if (!low.Contains("dice") && !low.Contains("energy") && !low.Contains("zone")) continue;
+                var mats = new List<string>();
+                try
+                {
+                    var vfx = r.GetComponent<UnityEngine.VFX.VisualEffect>();
+                    if (vfx != null) mats.Add($"VFX {(vfx.visualEffectAsset == null ? "?" : vfx.visualEffectAsset.name)}");
+                    else
+                        foreach (var m in r.sharedMaterials)
+                        {
+                            if (m == null) { mats.Add("null"); continue; }
+                            var ids = ElementLook.ColorIds(m);
+                            var c = ids.Length > 0 ? m.GetColor(ids[0]) : Color.clear;
+                            mats.Add($"{m.name} [{m.shader?.name}] ({c.r:0.##},{c.g:0.##},{c.b:0.##})");
+                        }
+                }
+                catch (Exception ex)
+                {
+                    mats.Add($"({ex.GetType().Name})");
+                }
+                var line = $"{root}/{r.name} {r.GetIl2CppType().Name}: {string.Join("; ", mats)}";
+                if (!seen.Add(line)) continue;
+                ModLog.Info("Live look: " + line);
+                lines++;
+            }
+            Mark($"live look: {lines} renderer(s) of Dice/Energy Zone logged");
+        }
+        catch (Exception ex)
+        {
+            Mark($"live look failed ({ex.GetType().Name}: {ex.Message})");
         }
     }
 
