@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.49
+
+- Stoneskin bar: the brown sprite copy reads only the sprite's own rectangle, not the whole atlas (round 66c: one 299 ms frame when the bar was built).
+- Step 730 tops the shield up when bursts found too few enemies (round 66c: shield 0 after the wait), and says so in the marks.
+
 ## 0.6.48
 
 - Stoneskin bar (round 66 captures): the copy came out dark red (the fill art is orange-red, so a tint can't make brown) and carried the game's yellow Frenzy markers. The fill sprites now get a brown copy (brightness times Earth brown), the Frenzy markers are hidden, and the bar is copied under an inactive holder with every non-UI script stripped (copying the live bar threw a bare NullReferenceException once).

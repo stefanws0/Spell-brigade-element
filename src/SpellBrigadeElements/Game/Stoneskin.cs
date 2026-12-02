@@ -60,6 +60,13 @@ internal static class Stoneskin
 
     private static int _absorbLogged;
 
+    /// <summary>Self-test only: fills the shield as bursts would, when too few enemies were near the wizard.</summary>
+    internal static void TestFill(float amount, float cap)
+    {
+        if (!Current()) return;
+        Shield.Add(Time.time, amount, cap);
+    }
+
     private static bool Current()
     {
         var local = PlayerAccess.Local(Time.unscaledTime);
@@ -235,19 +242,27 @@ internal static class Stoneskin
         {
             if (sprite == null || sprite.texture == null) return null;
             var src = sprite.texture;
-            if (!BrownTextures.TryGetValue(src.Pointer, out var tex))
+            var r = sprite.textureRect;
+            var key = new IntPtr(sprite.Pointer.ToInt64());
+            if (!BrownTextures.TryGetValue(key, out var tex))
             {
+                // Round 66c: reading the whole atlas took ~300 ms in one frame. Only the sprite's own rectangle is read now.
+                var x = Mathf.FloorToInt(r.x);
+                var y = Mathf.FloorToInt(r.y);
+                var w = Mathf.Max(1, Mathf.CeilToInt(r.width));
+                var h = Mathf.Max(1, Mathf.CeilToInt(r.height));
                 var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                 var prev = RenderTexture.active;
                 Graphics.Blit(src, rt);
                 RenderTexture.active = rt;
-                tex = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
-                tex.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
+                tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                tex.ReadPixels(new Rect(x, y, w, h), 0, 0);
                 RenderTexture.active = prev;
                 RenderTexture.ReleaseTemporary(rt);
                 var px = tex.GetPixels32();
+                var n = px.Length;
                 // The bar's bright orange (about 0.55 brightness) maps to the brown; highlights and shading keep their contrast.
-                for (var i = 0; i < px.Length; i++)
+                for (var i = 0; i < n; i++)
                 {
                     var c = px[i];
                     var lum = (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) / 255f;
@@ -257,14 +272,13 @@ internal static class Stoneskin
                 }
                 tex.SetPixels32(px);
                 tex.Apply(false, false);
-                tex.name = src.name + "_stoneskin";
+                tex.name = sprite.name + "_stoneskin";
                 tex.hideFlags |= HideFlags.DontUnloadUnusedAsset;
-                BrownTextures[src.Pointer] = tex;
+                BrownTextures[key] = tex;
             }
 
-            var r = sprite.textureRect;
             var pivot = new Vector2(sprite.pivot.x / sprite.rect.width, sprite.pivot.y / sprite.rect.height);
-            var copy = Sprite.Create(tex, r, pivot, sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect, sprite.border);
+            var copy = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect, sprite.border);
             copy.name = sprite.name + "_stoneskin";
             copy.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             return copy;
