@@ -99,6 +99,8 @@ internal static class Stoneskin
     private static GameObject? _bar;
     private static Slider? _slider;
     private static TMP_Text? _text;
+    private static int _shownValue = -1;
+    private static IntPtr _shownOn;
     private static float _nextLookup;
     private static bool _described;
 
@@ -113,7 +115,16 @@ internal static class Stoneskin
             Show(show);
             if (!show || _slider == null) return;
             _slider.value = Mathf.Clamp01(Shield.Value / Shield.Cap);
-            if (_text != null) _text.text = Mathf.CeilToInt(Shield.Value).ToString();
+            if (_text != null)
+            {
+                var whole = Mathf.CeilToInt(Shield.Value);
+                if (whole != _shownValue || _text.Pointer != _shownOn)
+                {
+                    _shownValue = whole;
+                    _shownOn = _text.Pointer;
+                    _text.text = whole.ToString();
+                }
+            }
         }
         catch (Exception ex)
         {
