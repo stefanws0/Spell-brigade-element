@@ -30,7 +30,7 @@
 
 ## 0.6.43
 
-- Stoneskin is a shield now (Stefan, 2 Dec): each Earth burst that hits something adds 40 shield HP (cap 200, Earth + Earth 320). Damage comes out of the shield before your health (prefix on PlayerHealthContainer.RemoveHealthOnOwner, runs on the wizard's own PC, so co-op players each guard only themselves). It holds 5 s after the last top-up, then crumbles over 1.5 s. The old armor stacks and their [Stoneskin] config keys are gone; new keys under [Stoneskin shield] and Visuals.StoneskinBar.
+- Stoneskin is a shield now: each Earth burst that hits something adds 40 shield HP (cap 200, Earth + Earth 320). Damage comes out of the shield before your health (prefix on PlayerHealthContainer.RemoveHealthOnOwner, runs on the wizard's own PC, so co-op players each guard only themselves). It holds 5 s after the last top-up, then crumbles over 1.5 s. The old armor stacks and their [Stoneskin] config keys are gone; new keys under [Stoneskin shield] and Visuals.StoneskinBar.
 - The shield shows as a brown copy of the health bar to the right of it, with the shield HP as its number.
 - Self-test step 730: builds a shield with an Earth spell, captures the bar, sends a test hit through RemoveHealthOnOwner and checks the shield took it.
 
@@ -238,18 +238,18 @@
 
 ## 0.5.2
 
-- Balance (Stefan's pick "Cap Air"): an Air landing thud hits at most 6 enemies and an Air + Air slam at most 8, nearest first (config Air.ThudMaxTargets / Air.SlamMaxTargets, 0 = no limit). In the test-kit run a single thud hit 20 enemies.
+- Balance: an Air landing thud hits at most 6 enemies and an Air + Air slam at most 8, nearest first (config Air.ThudMaxTargets / Air.SlamMaxTargets, 0 = no limit). In the test-kit run a single thud hit 20 enemies.
 
 ## 0.5.1
 
-- Balance (Stefan): an enemy can be lifted by Air at most once per landing plus 2 s (was 0.6 s), so the same enemy isn't thrown up over and over. New config key Air.LiftCooldown (the old Air.RelandImmunity is no longer read).
+- Balance: an enemy can be lifted by Air at most once per landing plus 2 s (was 0.6 s), so the same enemy isn't thrown up over and over. New config key Air.LiftCooldown (the old Air.RelandImmunity is no longer read).
 - For other mods: `SpellBrigadeElements.ElementScale.Set(strength, noLanding)` / `Reset()` scale Elements' on-hit effects for hits dealt in between. For Air, strength scales the lift's height, airtime and thud, a scaled hop never juggles, and noLanding drops the thud.
 - For other mods: `SpellBrigadeElements.DamageSource.Current` names the Elements effect dealing damage right now ("Earth burst", "Air thud", "Air slam"; null otherwise), so a damage log can label those hits.
 - Log clean-up: no more Unity errors or warnings from Elements at startup. VFX Graph outputs are no longer given material copies (Unity ignored them: 10 "not allowed to set the material of a VFXRenderer" warnings and 2 "doesn't have a color property '_Color'" errors on Clap), and the self-test and Earth crack textures no longer read or write `_MainTex` on Shader Graph materials that only have `_BaseMap` ("doesn't have a texture property '_MainTex'" error on EarthRock). Looks are unchanged: VFX colours were already restyled through the VisualEffect.
 
 ## 0.5.0
 
-- Balance pass (Stefan's pick from the balance study, 2026-11-30). Earth was worth about 3x Lightning in a normal pack, because every burst hit the whole pack and rolled crit a second time.
+- Balance pass (2026-11-30). Earth was worth about 3x Lightning in a normal pack, because every burst hit the whole pack and rolled crit a second time.
   - Earth bursts deal 0.3x the hit (was 0.6) and hit at most 4 enemies, nearest first (new config Earth.BurstMaxTargets, 0 = no limit). Earth + Earth's second burst deals 0.6 of the first (was 0.75).
   - Earth bursts and Air landing hits (thud and slam) no longer roll crit again: the hit that made them already did.
   - Existing config files move to the new numbers once, only where the old default was still set (Debug.BalanceVersion records it).
@@ -257,11 +257,11 @@
 
 ## 0.4.9
 
-- Balance (Stefan's pick): an enemy takes at most one Air landing hit (thud or Air + Air slam) per 0.5 s, however many landings overlap it (config Air.LandingHitCooldown, 0 = off). Before, many enemies landing in a crowd each thudded the whole crowd, so the damage grew with the crowd squared.
+- Balance: an enemy takes at most one Air landing hit (thud or Air + Air slam) per 0.5 s, however many landings overlap it (config Air.LandingHitCooldown, 0 = off). Before, many enemies landing in a crowd each thudded the whole crowd, so the damage grew with the crowd squared.
 
 ## 0.4.8
 
-- Balance (Stefan's pick): an enemy takes at most one Earth burst per 0.45 s, however many cracks overlap it (config Earth.BurstHitCooldown, 0 = off). Before, one volley into a crowd cracked many enemies and every burst hit the whole crowd, so the bonus grew with the crowd squared. Earth + Earth's second burst (0.5 s later) still lands.
+- Balance: an enemy takes at most one Earth burst per 0.45 s, however many cracks overlap it (config Earth.BurstHitCooldown, 0 = off). Before, one volley into a crowd cracked many enemies and every burst hit the whole crowd, so the bonus grew with the crowd squared. Earth + Earth's second burst (0.5 s later) still lands.
 
 ## 0.4.7
 
@@ -312,7 +312,7 @@
 
 - 2-4 boulders heave up inside the cracked area at each burst, then sink (config Visuals.Boulders).
 - The crack now matches the real hit area: its edge sits at 0.9-0.98 of the burst radius (it reached up to 1.2x before).
-- Default burst radius 2.5 -> 2.0 (Stefan found the area too big).
+- Default burst radius 2.5 -> 2.0 (the area was too big).
 - Burst rock chunks only use the plain rock meshes (some others mapped onto orange parts of the texture).
 
 ## 0.3.5
