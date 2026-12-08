@@ -50,6 +50,15 @@ internal static class Stoneskin
         var before = Shield.Value;
         var left = Shield.Absorb(amount);
         AbsorbedTotal += before - Shield.Value;
+        try
+        {
+            var cam = Camera.main;
+            if (cam != null) Sounds.Play(Shield.Value <= 0f ? Sounds.Kind.ShieldBreak : Sounds.Kind.ShieldHit, cam.transform.position + cam.transform.forward * 2f);
+        }
+        catch
+        {
+            // sound only
+        }
         if (ModConfig.VerboseLog.Value && _absorbLogged < 8)
         {
             _absorbLogged++;

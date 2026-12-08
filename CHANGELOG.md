@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.50
+
+- Earth and Air now make sound, borrowed from the game's own effects: a crack bursting, an enemy being lifted, a slam, and the Stoneskin shield breaking. Many at once play as one sound, never a wall of noise.
+- New [Sound] settings: on/off, volume, and which game sound each effect uses.
+
 ## 0.6.49
 
 - Stoneskin bar: the brown sprite copy reads only the sprite's own rectangle, not the whole atlas (round 66c: one 299 ms frame when the bar was built).

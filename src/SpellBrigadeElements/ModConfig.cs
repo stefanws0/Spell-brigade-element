@@ -63,6 +63,16 @@ internal static class ModConfig
     public static ConfigEntry<bool> CrackSpikes = null!;
     public static ConfigEntry<bool> Boulders = null!;
     public static ConfigEntry<bool> SpellLook = null!;
+    public static ConfigEntry<bool> Sounds = null!;
+    public static ConfigEntry<float> SoundVolume = null!;
+    public static ConfigEntry<string> SoundCrack = null!;
+    public static ConfigEntry<string> SoundBurst = null!;
+    public static ConfigEntry<string> SoundLift = null!;
+    public static ConfigEntry<string> SoundLand = null!;
+    public static ConfigEntry<string> SoundSlam = null!;
+    public static ConfigEntry<string> SoundShieldHit = null!;
+    public static ConfigEntry<string> SoundShieldBreak = null!;
+    public static ConfigEntry<bool> DumpSoundEvents = null!;
     public static ConfigEntry<bool> TestHotkeys = null!;
     public static ConfigEntry<bool> DumpSprites = null!;
     public static ConfigEntry<bool> SelfTest = null!;
@@ -184,6 +194,18 @@ internal static class ModConfig
         Boulders = cfg.Bind("Visuals", "Boulders", true, "2-4 boulders heave up inside the cracked area at each burst.");
         SpellLook = cfg.Bind("Visuals", "SpellLook", true, "Earth-infused spells get their own brown look (a recoloured copy of the plain spell).");
         LiveDust = cfg.Bind("Visuals", "LiveDust", true, "Sand puffs and pebbles fly out of each burst.");
+        const string how = " One of the game's own sounds: words from its event name, or a full event:/ path. Empty = silent.";
+        Sounds = cfg.Bind("Sound", "Enabled", true, "Earth and Air effects make sound (borrowed from the game's own sounds).");
+        SoundVolume = cfg.Bind("Sound", "Volume", 0.7f,
+            new ConfigDescription("Volume of the Earth and Air sounds (1 = as loud as the game plays that sound).", new AcceptableValueRange<float>(0f, 1f)));
+        SoundCrack = cfg.Bind("Sound", "EarthCrack", "event:/Enemies/Boss_Hydra/SFX_Hydra_Spike_Emerge", "The ground cracking under an enemy." + how);
+        SoundBurst = cfg.Bind("Sound", "EarthBurst", "event:/Spells/Tremors/Impact/SFX_Spell_Tremor_Impact", "An Earth crack bursting." + how);
+        SoundLift = cfg.Bind("Sound", "AirLift", "event:/Enemies/Boss_Toad/SFX_Toad_Dive_Swoosh", "Air lifting an enemy." + how);
+        SoundLand = cfg.Bind("Sound", "AirLanding", "event:/Enemies/BounceEvent/SFX_BounceEvent_Impact", "A lifted enemy landing." + how);
+        SoundSlam = cfg.Bind("Sound", "AirSlam", "event:/Enemies/Boss_Toad/SFX_Toad_Land_Impact", "An Air + Air slam." + how);
+        SoundShieldHit = cfg.Bind("Sound", "StoneskinHit", "event:/Objectives/PetrifiedEnemies/SFX_Objective_PetrifiedEnemies_Impact", "The Stoneskin shield taking a hit." + how);
+        SoundShieldBreak = cfg.Bind("Sound", "StoneskinBreak", "event:/Objectives/PetrifiedEnemies/SFX_Objective_PetrifiedEnemies_DeStroy", "The Stoneskin shield breaking." + how);
+        DumpSoundEvents = cfg.Bind("Debug", "DumpSoundEvents", false, "Write the names of all the game's sound events to BepInEx/SpellBrigadeElements-debug/fmod-events.txt.");
         SelfTest = cfg.Bind("Debug", "SelfTest", true, "10 s after start, load the Earth effects, spawn a crack and burst out of sight and log whether everything loaded.");
         DumpSprites = cfg.Bind("Debug", "DumpSprites", true, "Write the brown Earth sprite copies (and their Fire sources) as PNGs to BepInEx/SpellBrigadeElements-debug.");
         TestHotkeys = cfg.Bind("Debug", "TestHotkeys", true,

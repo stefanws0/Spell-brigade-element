@@ -41,6 +41,7 @@ public class ElementsRunner : MonoBehaviour
             ModLog.ErrorThrottled("coop", ex, Time.unscaledTime);
         }
 
+        Sounds.Tick(Time.unscaledTime);
         try
         {
             EarthBursts.Update(Time.time);

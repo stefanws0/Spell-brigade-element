@@ -41,6 +41,7 @@ internal static class EarthBursts
         if (radius <= 0f) radius = _tuning.BurstRadius;
         var decal = Visuals.StartCrack(at, radius, _tuning.CrackDelay);
         Shown.Add((at, radius, decal, Time.time + _tuning.CrackDelay));
+        Sounds.Play(Sounds.Kind.Crack, at);
         if (ModConfig.VerboseLog.Value && _loggedShown++ < 3)
             ModLog.Info(FormattableString.Invariant($"Earth: show-only crack at {at} (another mod's hit), bursts in {_tuning.CrackDelay:0.##} s."));
         return true;
@@ -58,6 +59,7 @@ internal static class EarthBursts
             try
             {
                 Visuals.Burst(s.At, s.Radius, s.Decal, true);
+                Sounds.Play(Sounds.Kind.Burst, s.At);
             }
             catch (Exception ex)
             {
@@ -92,6 +94,7 @@ internal static class EarthBursts
             if (crack == null) return;
             if (pair == NewElements.EarthLightning) FaultCracks(target, pos, damage, player, now);
             crack.Payload.Decal = Visuals.StartCrack(new Vector3(pos.x, pos.y, pos.z), _tuning.BurstRadius, _tuning.CrackDelay);
+            Sounds.Play(Sounds.Kind.Crack, pos);
             if (ModConfig.VerboseLog.Value && _loggedCracks < 5)
             {
                 _loggedCracks++;
@@ -182,6 +185,7 @@ internal static class EarthBursts
         var lastBurst = burst.Index + 1 >= (c.Double ? 2 : 1);
         var center = c.Payload.Decal != null ? c.Payload.Decal.Position : new Vector3(c.X, 0f, c.Z);
         Visuals.Burst(center, _tuning.BurstRadius, c.Payload.Decal, lastBurst);
+        Sounds.Play(Sounds.Kind.Burst, center, burst.Index > 0 ? 0.8f : 1f);
 
         var stats = PlayerAccess.Of(c.Payload.Owner, Time.unscaledTime)?.stats; // the caster's, also a teammate's
         if (stats == null) return;
