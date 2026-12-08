@@ -68,6 +68,13 @@ internal static class KitSelfTest
             Mark($"sound {k}: {Sounds.PathOf(k) ?? "none"} (played {Sounds.Played(k) - before}x now, {Sounds.Played(k)}x this run)");
             Check(Sounds.PathOf(k) != null && Sounds.Played(k) > before, $"{k} sound resolved and played");
         }
+
+        yield return 0.5f;
+        int shakes = Shake.Count;
+        Shake.Play(at, 0.15f, 25f, 0.12f);
+        yield return 0.3f;
+        Mark($"screen shake: {Shake.Count - shakes} started now, {Shake.Count} this run");
+        Check(Shake.Count > shakes, "the game's camera shake started");
     }
 
     public static void CountHit(ElementType element)

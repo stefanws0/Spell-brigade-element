@@ -65,6 +65,7 @@ internal static class ModConfig
     public static ConfigEntry<bool> SpellLook = null!;
     public static ConfigEntry<bool> Sounds = null!;
     public static ConfigEntry<float> SoundVolume = null!;
+    public static ConfigEntry<float> ScreenShake = null!;
     public static ConfigEntry<string> SoundCrack = null!;
     public static ConfigEntry<string> SoundBurst = null!;
     public static ConfigEntry<string> SoundLift = null!;
@@ -196,6 +197,8 @@ internal static class ModConfig
         LiveDust = cfg.Bind("Visuals", "LiveDust", true, "Sand puffs and pebbles fly out of each burst.");
         const string how = " One of the game's own sounds: words from its event name, or a full event:/ path. Empty = silent.";
         Sounds = cfg.Bind("Sound", "Enabled", true, "Earth and Air effects make sound (borrowed from the game's own sounds).");
+        ScreenShake = cfg.Bind("Feel", "ScreenShake", 1f,
+            new ConfigDescription("Strength of the short camera shake on an Air slam (0 = off; the game's own screen-shake setting also applies).", new AcceptableValueRange<float>(0f, 3f)));
         SoundVolume = cfg.Bind("Sound", "Volume", 0.7f,
             new ConfigDescription("Volume of the Earth and Air sounds (1 = as loud as the game plays that sound).", new AcceptableValueRange<float>(0f, 1f)));
         SoundCrack = cfg.Bind("Sound", "EarthCrack", "event:/Enemies/Boss_Hydra/SFX_Hydra_Spike_Emerge", "The ground cracking under an enemy." + how);
