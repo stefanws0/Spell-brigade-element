@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.50
+
+- Earth and Air now make sound, borrowed from the game's own effects: a crack bursting, an enemy being lifted, a slam, and the Stoneskin shield breaking. Many at once play as one sound, never a wall of noise. Each sound can be changed or switched off under [Sound].
+
 ## 0.6.44
 
 - **Co-op:** every player's Earth and Air now count, not only the host's, and you see each other's cracks and lifts. Earth and Air are only offered when everyone in the run has the mod. Not yet tested with two players.

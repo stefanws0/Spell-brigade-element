@@ -42,12 +42,31 @@ internal static class KitSelfTest
             add.Invoke(null, new object[] { Mod, "element names (escape menu)", 710, (Func<IEnumerator>)Names });
             add.Invoke(null, new object[] { Mod, "Earth/Air spell look audit (every spell)", 720, (Func<IEnumerator>)LookAudit });
             add.Invoke(null, new object[] { Mod, "Stoneskin shield and its bar", 730, (Func<IEnumerator>)ShieldBar });
+            add.Invoke(null, new object[] { Mod, "Earth and Air sounds", 735, (Func<IEnumerator>)SoundsStep });
             BepInEx.Logging.Logger.Listeners.Add(Watch);
             ModLog.Info("Self-test: Test Kit found, Elements steps registered (orders 698, 700, 710, 720, 730).");
         }
         catch (Exception ex)
         {
             ModLog.Warn($"Self-test: couldn't register with the Test Kit ({ex.GetType().Name}: {ex.Message}).");
+        }
+    }
+
+    /// <summary>Step 735: every Earth/Air sound resolved to one of the game's events and plays once without an error.</summary>
+    private static IEnumerator SoundsStep()
+    {
+        yield return (Func<bool>)(() => Sounds.Ready || Time.unscaledTime > 90f);
+        Check(Sounds.Ready, "the game's sound events were read");
+        var cam = Camera.main;
+        var at = cam != null ? cam.transform.position + cam.transform.forward * 3f : Vector3.zero;
+        foreach (Sounds.Kind k in Enum.GetValues(typeof(Sounds.Kind)))
+        {
+            var before = Sounds.Played(k);
+            yield return 1.1f; // longer than every kind's own rate limit
+            Sounds.Play(k, at);
+            yield return 0.4f;
+            Mark($"sound {k}: {Sounds.PathOf(k) ?? "none"} (played {Sounds.Played(k) - before}x now, {Sounds.Played(k)}x this run)");
+            Check(Sounds.PathOf(k) != null && Sounds.Played(k) > before, $"{k} sound resolved and played");
         }
     }
 

@@ -113,6 +113,7 @@ internal static class AirLift
             if (result == LiftResult.Lifted && payload != null)
             {
                 payload.Freeze?.AddFreezeStack(FreezeSource);
+                Sounds.Play(Sounds.Kind.Lift, pos);
                 if (payload.Visuals != null) payload.BaseLocal = payload.Visuals.localPosition;
                 if (NewElements.IsPair(payload.Pair) && ElementScale.Strength >= 1f && Air.TryGet(key, out var st))
                     payload.Twist = AirPairs.OnLift(payload.Pair, payload.Enemy, st, _tuning);
@@ -228,6 +229,7 @@ internal static class AirLift
         var enemy = s.Payload?.Enemy;
         if (enemy == null || enemy.WasCollected) return;
         var center = enemy.transform.position;
+        Sounds.Play(landing.Slam ? Sounds.Kind.Slam : Sounds.Kind.Land, center);
 
         var stats = PlayerAccess.Of(s.Payload!.Owner, Time.unscaledTime)?.stats; // the caster's, also a teammate's
         if (stats == null || landing.Damage <= 0f) return;
