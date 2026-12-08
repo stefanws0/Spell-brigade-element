@@ -230,6 +230,7 @@ internal static class AirLift
         if (enemy == null || enemy.WasCollected) return;
         var center = enemy.transform.position;
         Sounds.Play(landing.Slam ? Sounds.Kind.Slam : Sounds.Kind.Land, center);
+        if (landing.Slam) Shake.Play(center, 0.15f, 25f, 0.12f);
 
         var stats = PlayerAccess.Of(s.Payload!.Owner, Time.unscaledTime)?.stats; // the caster's, also a teammate's
         if (stats == null || landing.Damage <= 0f) return;

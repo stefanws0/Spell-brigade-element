@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.51
+
+- An Air slam now gives the camera a short shake, like the game's own heavy hits. New setting [Feel] ScreenShake (0 = off).
+- The borrowed sounds now vary slightly in pitch, so the same sound many times in a row does not sound stamped.
+
 ## 0.6.50
 
 - Earth and Air now make sound, borrowed from the game's own effects: a crack bursting, an enemy being lifted, a slam, and the Stoneskin shield breaking. Many at once play as one sound, never a wall of noise. Each sound can be changed or switched off under [Sound].
